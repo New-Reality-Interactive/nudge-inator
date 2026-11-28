@@ -84,16 +84,17 @@ final class ProModel {
         await firstCheck?.value
     }
 
-    /// Reads the App Store's answer again, and returns it. Checks can overlap (a transaction
-    /// change, App opened, a Buy), and their answers can come back out of order: an older answer
-    /// that comes back after a newer check started is dropped.
-    @discardableResult
-    func check() async -> Bool {
+    /// Reads the App Store's answer again. Checks can overlap (a transaction change, App opened, a
+    /// Buy, a Restore), and their answers can come back out of order: an older answer that comes
+    /// back after a newer check started is dropped. A newer answer that brings Pro also takes back
+    /// a Restore's "nothing to restore".
+    func check() async {
         checks += 1
         let this = checks
         let owns = await purchasing.ownsPro()
-        if this == checks { isPro = owns }
-        return owns
+        guard this == checks else { return }
+        isPro = owns
+        if owns, message == .nothingToRestore { message = nil }
     }
 
     /// The person's Buy: Apple's purchase sheet, shown by `sheet`, then Pro at once if it went
@@ -125,7 +126,9 @@ final class ProModel {
             message = .restoreFailed
             return
         }
-        if await !check() { message = .nothingToRestore }
+        await check()
+        // The newest answer so far, which may not be this Restore's own.
+        if !isPro { message = .nothingToRestore }
     }
 
     /// The Pro screen has shown `message`.

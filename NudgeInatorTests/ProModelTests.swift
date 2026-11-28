@@ -115,10 +115,35 @@ struct ProModelTests {
         let newer = Task { await model.check() }
         await waitUntil { purchasing.heldChecks.count == 2 }
         purchasing.answerHeldCheck(1)
-        _ = await newer.value
+        await newer.value
         purchasing.answerHeldCheck(0)
-        _ = await older.value
+        await older.value
         #expect(model.isPro)
+    }
+
+    /// Which held check answers first: Restore's own, or the newer one.
+    nonisolated static let answerOrders: [[Int]] = [[1, 0], [0, 0]]
+
+    /// Restore's check is overtaken by a newer one that finds Pro, as when the restored purchase
+    /// also arrives as a transaction change: whichever answers first, no "nothing to restore" stays.
+    @Test(arguments: answerOrders)
+    func aRestoreOvertakenByANewerCheckThatFindsProSaysNothing(answerOrder: [Int]) async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.holdsAnswers = true
+        let model = ProModel(purchasing: purchasing)
+        let restoring = Task { await model.restore() }
+        await waitUntil { purchasing.heldChecks.count == 1 }
+        purchasing.owns = true
+        let newer = Task { await model.check() }
+        await waitUntil { purchasing.heldChecks.count == 2 }
+        for index in answerOrder {
+            purchasing.answerHeldCheck(index)
+            await waitUntil { false }
+        }
+        await restoring.value
+        await newer.value
+        #expect(model.isPro)
+        #expect(model.message == nil)
     }
 
     /// Yields until `condition` holds, for a change that reaches the model through its own task.
