@@ -33,6 +33,7 @@ struct AppModelTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         return (model, notifications)
@@ -159,6 +160,7 @@ struct AppModelTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(),
             doneQueue: queue,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
 

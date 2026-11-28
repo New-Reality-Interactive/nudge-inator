@@ -39,5 +39,9 @@ The app makes no CloudKit request until Connections is opened or an invite is ac
   collected data types stay empty. If sharing ever gains a server of ours, this is revisited.
 - The Apple pages never state the iCloud case outright; this is the definition applied, not a quote.
   Apple's "Manage app privacy" page (App Store Connect Help) was also reached and has no definition.
-- The privacy policy (`docs/privacy-policy.md`) still says the app makes no network connections and
-  that nothing leaves the iPhone; #327 updates it, with the label.
+- Buying Pro (#475) changes none of this. StoreKit 2 is Apple's framework: the purchase, the
+  payment and the Apple Account are Apple's, and "You are not responsible for disclosing data
+  collected by Apple" applies. The app checks the purchase on the iPhone with StoreKit's own
+  verification and sends nothing of its own anywhere, so the label stays **Data Not Collected**.
+  The privacy policy says so under "Buying Pro". A server check of purchases, or any purchase
+  analytics, would change the label: this is revisited first.

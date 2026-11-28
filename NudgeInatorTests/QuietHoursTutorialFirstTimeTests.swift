@@ -27,6 +27,7 @@ final class QuietHoursTutorialFirstTimeTests {
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: clock),
             settingsRecords: SettingsRecords(defaults: defaults),
             doneQueue: .temporary,
+            pro: .free,
             quietHoursTutorial: QuietHoursTutorialRecord(defaults: defaults),
             timeZone: NewYork.timeZone
         )

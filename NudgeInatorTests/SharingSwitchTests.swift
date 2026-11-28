@@ -38,6 +38,7 @@ final class SharingSwitchTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(),
             doneQueue: .temporary,
+            pro: .free,
             sharingSwitch: record,
             makeSharing: { [unowned self] in
                 let adapter = FakeSharingAdapter()
@@ -244,6 +245,7 @@ final class SharingSwitchTests {
             notifications: NotificationAdapter(center: center, clock: clock),
             alarms: AlarmAdapter(manager: manager, clock: clock),
             doneQueue: .temporary,
+            pro: .free,
             sharingSwitch: SharingSwitchRecord(defaults: defaults),
             makeSharing: { [clock] in SharingModel(adapter: FakeSharingAdapter(), clock: clock) { try SharingStore(location: .inMemory) } },
             timeZone: NewYork.timeZone

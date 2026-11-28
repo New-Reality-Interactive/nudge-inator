@@ -1,0 +1,137 @@
+import Foundation
+import Observation
+import os
+import StoreKit
+
+/// How a Buy ended, short of an error.
+enum ProPurchaseOutcome: Sendable, Equatable {
+    case bought
+    case cancelled
+    /// Waiting for someone's approval, such as Ask to Buy. If it is approved, the change comes
+    /// through `transactionChanges()`.
+    case pending
+}
+
+/// How a Restore ended, short of an error.
+enum ProRestoreOutcome: Sendable, Equatable {
+    /// The App Store was asked again.
+    case synced
+    /// The person closed Apple's sign-in prompt.
+    case cancelled
+}
+
+/// Shows Apple's purchase sheet for a product: the Pro screen's `PurchaseAction`, which Apple's
+/// docs ask SwiftUI apps to buy through, since it shows the sheet in the screen's own scene.
+typealias ProPurchaseSheet = @MainActor (Product) async throws -> Product.PurchaseResult
+
+/// The one door to the App Store for Pro (#475): the app model's `ProModel` asks it, and nothing
+/// else touches StoreKit. Tests fake it as free, Pro and revoked.
+@MainActor
+protocol ProPurchasing: AnyObject {
+    /// Whether the App Store says this person owns Pro now: bought, restored, or shared by their
+    /// family. A refunded or revoked purchase isn't owned.
+    func ownsPro() async -> Bool
+    /// Buys Pro through `sheet` and says how it ended.
+    func buy(using sheet: ProPurchaseSheet) async throws -> ProPurchaseOutcome
+    /// Asks the App Store for this person's purchases again, which shows Apple's sign-in prompt.
+    /// Only for the person's Restore Purchases.
+    func restore() async throws -> ProRestoreOutcome
+    /// Yields each time a transaction changes while the app runs: a purchase on another device, an
+    /// approval, a refund, a family member removed.
+    func transactionChanges() -> AsyncStream<Void>
+}
+
+/// Whether this person has Pro (GLOSSARY.md), and Buy and Restore (#475). Everything that needs to
+/// know asks `isPro` here.
+@MainActor
+@Observable
+final class ProModel {
+    private(set) var isPro = false
+    /// What the last Buy or Restore that didn't bring Pro has to say, until it is shown.
+    private(set) var message: ProMessage?
+    private let purchasing: any ProPurchasing
+    /// Listens for transaction changes, made at launch.
+    private var listening: Task<Void, Never>?
+    /// The check `start()` makes.
+    private var firstCheck: Task<Void, Never>?
+    /// Counts the checks made, so only the newest one's answer is kept.
+    private var checks = 0
+
+    init(purchasing: any ProPurchasing) {
+        self.purchasing = purchasing
+    }
+
+    /// At launch: checks, and from then on checks again on each transaction change, so a purchase
+    /// approved, made on another phone, refunded or revoked from the family shows while the app
+    /// runs. Apple asks for the listener as soon as the app launches, or a purchase made outside it
+    /// can be missed. Nothing waits for the App Store: the person is free until it answers. Calling
+    /// it again does nothing.
+    func start() {
+        guard listening == nil else { return }
+        // Listening first, so no change between the check and the listener is missed.
+        let changes = purchasing.transactionChanges()
+        listening = Task { [weak self] in
+            for await _ in changes {
+                guard let self else { return }
+                await check()
+            }
+        }
+        firstCheck = Task { [weak self] in await self?.check() }
+    }
+
+    /// Returns once the check `start()` made has its answer, for `AppModel.waitUntilApplied()`.
+    func waitUntilStarted() async {
+        await firstCheck?.value
+    }
+
+    /// Reads the App Store's answer again, and returns it. Checks can overlap (a transaction
+    /// change, App opened, a Buy), and their answers can come back out of order: an older answer
+    /// that comes back after a newer check started is dropped.
+    @discardableResult
+    func check() async -> Bool {
+        checks += 1
+        let this = checks
+        let owns = await purchasing.ownsPro()
+        if this == checks { isPro = owns }
+        return owns
+    }
+
+    /// The person's Buy: Apple's purchase sheet, shown by `sheet`, then Pro at once if it went
+    /// through.
+    func buy(using sheet: ProPurchaseSheet) async {
+        message = nil
+        do {
+            switch try await purchasing.buy(using: sheet) {
+            case .bought: break
+            case .cancelled: message = .purchaseCancelled
+            case .pending: message = .purchasePending
+            }
+        } catch {
+            Self.logger.error("The Pro purchase failed: \(error, privacy: .public)")
+            message = .purchaseFailed
+        }
+        await check()
+    }
+
+    /// The person's Restore Purchases: the App Store is asked again, so Pro bought on another
+    /// phone, or before a reinstall, comes back. Closing Apple's sign-in prompt changes nothing
+    /// and says nothing: the person backed out themselves.
+    func restore() async {
+        message = nil
+        do {
+            guard try await purchasing.restore() == .synced else { return }
+        } catch {
+            Self.logger.error("Restoring purchases failed: \(error, privacy: .public)")
+            message = .restoreFailed
+            return
+        }
+        if await !check() { message = .nothingToRestore }
+    }
+
+    /// The Pro screen has shown `message`.
+    func messageShown() {
+        message = nil
+    }
+
+    private static let logger = Logger(subsystem: "com.newrealityinteractive.nudgeinator", category: "Pro")
+}

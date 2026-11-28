@@ -57,6 +57,7 @@ struct SharingAdapterTests {
                 alarms: AlarmAdapter(manager: manager, clock: clock),
                 settingsRecords: .temporary(defaultAlarmSound: DefaultAlarmSoundRecord(defaults: UserDefaults(suiteName: settingsSuite)!)),
                 doneQueue: .temporary,
+                pro: .free,
                 sharing: SharingModel(adapter: adapter, clock: clock) {
                     guard opens() else { throw StoreWouldNotOpen() }
                     return try SharingStore(location: .file(sharingFile.url))
@@ -356,6 +357,7 @@ struct SharingAdapterTests {
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: clock),
             settingsRecords: .temporary(),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await model.launch()

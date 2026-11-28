@@ -118,6 +118,7 @@ final class HowItNudgesTutorialTests {
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: clock),
             settingsRecords: .temporary(defaultPace: DefaultPaceRecord(defaults: try #require(UserDefaults(suiteName: suiteName)))),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
     }

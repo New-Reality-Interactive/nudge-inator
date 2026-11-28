@@ -41,6 +41,7 @@ final class MissedNoteTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(quietHours: QuietHoursRecord(defaults: try #require(UserDefaults(suiteName: suiteName)))),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await model.launch()
