@@ -38,6 +38,8 @@ enum Design {
         static let card: CGFloat = 12
         /// Tag tokens, drawn by the system.
         static let token: CGFloat = 7
+        /// The Pro screen's star tile (the mockup's `.pro-top .ico`).
+        static let proTile: CGFloat = 14
         /// A 7-day history cell's today fill (the mockup's `.hday`).
         static let historyCell: CGFloat = 7
         /// Sheet tops, set by the system.

@@ -51,6 +51,16 @@ struct ProModelTests {
         #expect(model.price == .available("$4.99"))
     }
 
+    @Test func aLaterLoadThatFailsKeepsThePrice() async {
+        let purchasing = FakeProPurchasing()
+        purchasing.priceAnswer = "$4.99"
+        let model = ProModel(purchasing: purchasing)
+        await model.loadPrice()
+        purchasing.priceAnswer = nil
+        await model.loadPrice()
+        #expect(model.price == .available("$4.99"))
+    }
+
     // MARK: Buy
 
     @Test func buyingMarksProAtOnce() async {

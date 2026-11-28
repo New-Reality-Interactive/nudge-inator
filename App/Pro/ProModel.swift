@@ -29,6 +29,11 @@ enum ProPrice: Equatable {
     case available(String)
     /// The App Store has no Pro product, or can't be reached.
     case unavailable
+
+    /// The price, once the App Store has given one.
+    var amount: String? {
+        if case .available(let amount) = self { amount } else { nil }
+    }
 }
 
 /// Shows Apple's purchase sheet for a product: the Pro screen's `PurchaseAction`, which Apple's
@@ -113,9 +118,11 @@ final class ProModel {
         if owns, message == .nothingToRestore { message = nil }
     }
 
-    /// Asks the App Store for Pro's price, each time the Pro screen shows.
+    /// Asks the App Store for Pro's price, each time the Pro screen shows. A price it gave before
+    /// stays when a later ask fails, so Buy isn't dimmed by a moment without a connection.
     func loadPrice() async {
-        price = await purchasing.displayPrice().map(ProPrice.available) ?? .unavailable
+        let answer = await purchasing.displayPrice()
+        price = (answer ?? price.amount).map(ProPrice.available) ?? .unavailable
     }
 
     /// The person's Buy: Apple's purchase sheet, shown by `sheet`, then Pro at once if it went

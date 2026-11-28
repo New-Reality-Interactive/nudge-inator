@@ -73,7 +73,7 @@ struct ProScreen: View {
                     buyLabel.frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(isBusy || !hasPrice)
+                .disabled(isBusy || pro.price.amount == nil)
                 if pro.price == .unavailable {
                     Text("The price couldn't be loaded. Try again later.",
                          comment: "Pro screen: under the dimmed Buy button when the App Store gave no price for Pro.")
@@ -85,6 +85,8 @@ struct ProScreen: View {
                     Text("Restore Purchases", comment: "Pro screen: asks the App Store again for Pro bought before, on this or another iPhone.")
                         .frame(maxWidth: .infinity)
                 }
+                // Borderless, so a tap on Restore doesn't count as a tap on the row Buy shares.
+                .buttonStyle(.borderless)
                 .disabled(isBusy)
             }
             .controlSize(.large)
@@ -93,12 +95,8 @@ struct ProScreen: View {
         .listRowInsets(EdgeInsets()) // the buttons fill the row on a clear background
     }
 
-    private var hasPrice: Bool {
-        if case .available = pro.price { true } else { false }
-    }
-
     @ViewBuilder private var buyLabel: some View {
-        if case .available(let price) = pro.price {
+        if let price = pro.price.amount {
             Text("Buy Pro for \(price)", comment: "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\".")
         } else {
             Text("Buy Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price.")
@@ -106,17 +104,17 @@ struct ProScreen: View {
     }
 
     private func buy() {
-        isBusy = true
-        Task {
-            await pro.buy(using: { try await purchase($0) })
-            isBusy = false
-        }
+        whileBusy { await pro.buy(using: { try await purchase($0) }) }
     }
 
     private func restore() {
+        whileBusy { await pro.restore() }
+    }
+
+    private func whileBusy(_ work: @escaping @MainActor () async -> Void) {
         isBusy = true
         Task {
-            await pro.restore()
+            await work()
             isBusy = false
         }
     }
@@ -131,7 +129,7 @@ private struct ProScreenHeader: View {
 
     var body: some View {
         VStack(spacing: Design.Spacing.s2) {
-            SquareTile(symbol: "star", color: .tileGray, size: tile)
+            SquareTile(symbol: "star", color: .tileGray, size: tile, cornerRadius: Design.Radius.proTile)
                 .padding(.bottom, Design.Spacing.s1)
             heading
                 .font(.title2.bold())

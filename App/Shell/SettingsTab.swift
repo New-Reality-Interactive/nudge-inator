@@ -1,9 +1,9 @@
 import NudgeEngine
 import SwiftUI
 
-/// Settings: the permission banners, About, Purchase Pro, what the app may send (notifications, alarms and
-/// badges), a way to open iOS Settings when something is off, Send a Test Nudge, the Default Pace,
-/// Quiet Hours, the Default Alarm Sound, the Tutorials, and Delete All Data.
+/// Settings: the permission banners, About, Purchase Pro, what the app may send (notifications,
+/// alarms and badges), a way to open iOS Settings when something is off, Send a Test Nudge, the
+/// Default Pace, Quiet Hours, the Default Alarm Sound, the Tutorials, and Delete All Data.
 struct SettingsTab: View {
     let state: ScreenState
     /// What previews show, since they have no app model: the permissions and how they leave
