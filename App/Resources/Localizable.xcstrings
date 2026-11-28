@@ -2313,6 +2313,9 @@
     "No One to Send To" : {
       "comment" : "Reminders tab, Sent: title when this person is connected with no one."
     },
+    "No Pro purchase was found for this Apple Account." : {
+      "comment" : "Pro screen: message after Restore Purchases found no Pro purchase to bring back."
+    },
     "No Reminders" : {
       "comment" : "A tag's screen when no reminder has the tag.\nReminders tab: title when there are no reminders at all."
     },
@@ -2795,6 +2798,9 @@
     "Pulse" : {
       "comment" : "Alarm sound name: a pulsing beep tone that ships with the app."
     },
+    "Purchases couldn't be restored. Try again later." : {
+      "comment" : "Pro screen: message after Restore Purchases failed, for example with no connection to the App Store."
+    },
     "Quiet Hours" : {
       "comment" : "Settings: the row that opens the Quiet Hours page, and that page's title."
     },
@@ -3234,6 +3240,15 @@
     },
     "The invite still works. Try again." : {
       "comment" : "An invited person's page: under Couldn't Cancel the Invite."
+    },
+    "The purchase couldn't be completed. Try again later." : {
+      "comment" : "Pro screen: message after a Pro purchase failed, for example with no connection to the App Store. It doesn't say whether the person was charged, since that isn't known."
+    },
+    "The purchase is waiting for approval. Pro unlocks once it's approved." : {
+      "comment" : "Pro screen: message after a Pro purchase that needs someone's approval first, such as Ask to Buy."
+    },
+    "The purchase was canceled. You weren't charged." : {
+      "comment" : "Pro screen: message after the person canceled Apple's purchase sheet for Pro."
     },
     "The repeat ends before it starts. Change its end date." : {
       "comment" : "Under the reminder form's start when End Repeat's end date is before the start, so Save is disabled. VoiceOver also speaks it when it appears, and after the dimmed Save's or Add's name."

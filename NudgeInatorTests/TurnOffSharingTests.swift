@@ -59,6 +59,7 @@ final class TurnOffSharingTests {
                 alarms: AlarmAdapter(manager: manager, clock: clock),
                 settingsRecords: .temporary(),
                 doneQueue: .temporary,
+                pro: .free,
                 sharingSwitch: record,
                 sharingTutorial: tutorial,
                 makeSharing: { [unowned self] in

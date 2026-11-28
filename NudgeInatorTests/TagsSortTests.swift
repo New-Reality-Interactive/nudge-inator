@@ -38,6 +38,7 @@ final class TagsSortTests {
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: clock),
             settingsRecords: .temporary(remindersSort: try remindersRecord(), tagsSort: try record()),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
     }

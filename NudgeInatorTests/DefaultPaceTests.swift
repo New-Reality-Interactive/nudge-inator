@@ -32,6 +32,7 @@ final class DefaultPaceTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(defaultPace: try record()),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
     }

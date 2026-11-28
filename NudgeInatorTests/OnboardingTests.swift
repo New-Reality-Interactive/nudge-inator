@@ -34,6 +34,7 @@ final class OnboardingTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             onboardingRecord: OnboardingRecord(defaults: defaults),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await model.launch()
@@ -146,6 +147,7 @@ final class OnboardingTests {
             alarms: AlarmAdapter(manager: manager, clock: clock, authorizationReadLimit: .milliseconds(50)),
             onboardingRecord: OnboardingRecord(defaults: defaults),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await model.launch()

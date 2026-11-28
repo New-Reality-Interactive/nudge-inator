@@ -31,6 +31,7 @@ final class QuietHoursRecordTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(quietHours: QuietHoursRecord(defaults: try defaults())),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
     }

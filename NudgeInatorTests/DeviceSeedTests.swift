@@ -137,6 +137,7 @@ struct ModelSeedTargetTests {
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: clock),
             settingsRecords: .temporary(),
             doneQueue: .temporary,
+            pro: .free,
             quietHoursTutorial: quietHoursTutorial,
             timeZone: NewYork.timeZone
         )
