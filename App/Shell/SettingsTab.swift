@@ -1,7 +1,7 @@
 import NudgeEngine
 import SwiftUI
 
-/// Settings: the permission banners, About, what the app may send (notifications, alarms and
+/// Settings: the permission banners, About, Purchase Pro, what the app may send (notifications, alarms and
 /// badges), a way to open iOS Settings when something is off, Send a Test Nudge, the Default Pace,
 /// Quiet Hours, the Default Alarm Sound, the Tutorials, and Delete All Data.
 struct SettingsTab: View {
@@ -140,13 +140,33 @@ struct SettingsTab: View {
                     title: Text("About", comment: "Settings: row that opens the page with the privacy policy, support and the app's version and build number.")
                 )
             }
+            if let pro = model?.pro {
+                NavigationLink {
+                    ProScreen(pro: pro)
+                } label: {
+                    proRow(isPro: pro.isPro)
+                }
+            }
         } header: {
             // The banners under the title, as the mockup's `viewSettings` puts them.
             VStack(alignment: .leading, spacing: Design.Spacing.s5) {
                 PermissionBanners(reach: reach)
-                Text("General", comment: "Settings: header of the first section, with the About row.")
+                Text("General", comment: "Settings: header of the first section, with the About and Pro rows.")
             }
         }
+    }
+
+    /// Purchase Pro, after About (#476), which opens the Pro screen. Once Pro is owned it reads
+    /// Pro, Unlocked.
+    private func proRow(isPro: Bool) -> SettingsRow {
+        SettingsRow(
+            tile: .tileGray,
+            symbol: "star",
+            title: isPro
+                ? Text("Pro", comment: "Settings: the row that opens the Pro screen, for a person who has Pro.")
+                : Text("Purchase Pro", comment: "Settings: the row that opens the Pro screen, where Pro is bought or restored."),
+            status: isPro ? Text("Unlocked", comment: "Settings: the Pro row's status once Pro is owned.") : nil
+        )
     }
 
     /// The Sharing switch (#387), and Connections (ticket 194) and Share Activity (#397) only while

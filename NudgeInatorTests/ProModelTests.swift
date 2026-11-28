@@ -18,6 +18,39 @@ struct ProModelTests {
         #expect(!model.isPro)
     }
 
+    // MARK: Price (#476)
+
+    @Test func thePriceIsLoadingUntilTheAppStoreAnswers() {
+        let model = ProModel(purchasing: FakeProPurchasing())
+        #expect(model.price == .loading)
+    }
+
+    @Test func thePriceIsTheAppStoresOnceLoaded() async {
+        let purchasing = FakeProPurchasing()
+        purchasing.priceAnswer = "$4.99"
+        let model = ProModel(purchasing: purchasing)
+        await model.loadPrice()
+        #expect(model.price == .available("$4.99"))
+    }
+
+    @Test func withNoProductThePriceIsUnavailable() async {
+        let purchasing = FakeProPurchasing()
+        purchasing.priceAnswer = nil
+        let model = ProModel(purchasing: purchasing)
+        await model.loadPrice()
+        #expect(model.price == .unavailable)
+    }
+
+    @Test func aLaterLoadFindsThePrice() async {
+        let purchasing = FakeProPurchasing()
+        purchasing.priceAnswer = nil
+        let model = ProModel(purchasing: purchasing)
+        await model.loadPrice()
+        purchasing.priceAnswer = "$4.99"
+        await model.loadPrice()
+        #expect(model.price == .available("$4.99"))
+    }
+
     // MARK: Buy
 
     @Test func buyingMarksProAtOnce() async {

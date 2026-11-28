@@ -1,3 +1,4 @@
+import os
 import StoreKit
 
 /// The purchase seam over StoreKit 2 (#475), the only code that talks to the App Store. Purchases
@@ -25,6 +26,15 @@ final class StoreKitProPurchasing: ProPurchasing {
             }
         }
         return false
+    }
+
+    func displayPrice() async -> String? {
+        do {
+            return try await Product.products(for: [Self.productID]).first?.displayPrice
+        } catch {
+            Self.logger.error("Pro's price couldn't be read: \(error, privacy: .public)")
+            return nil
+        }
     }
 
     func buy(using sheet: ProPurchaseSheet) async throws -> ProPurchaseOutcome {
@@ -79,4 +89,6 @@ final class StoreKitProPurchasing: ProPurchasing {
             continuation.onTermination = { _ in task.cancel() }
         }
     }
+
+    private static let logger = Logger(subsystem: "com.newrealityinteractive.nudgeinator", category: "Pro")
 }

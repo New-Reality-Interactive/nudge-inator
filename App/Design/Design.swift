@@ -78,6 +78,8 @@ enum Design {
         static let tagTileLarge: CGFloat = 84
         /// The rounded icon tile in a Settings row (the mockup's `.ico`), at the default text size.
         static let settingsTile: CGFloat = 29
+        /// The Pro screen's star tile (the mockup's `.pro-top .ico`, 3.75rem), at the default text size.
+        static let proTile: CGFloat = 60
         /// How Sharing Works: a numbered step's circle and a page dot (the mockup's `.tut-steps` and
         /// `.tut-dots`), at the default text size.
         static let stepNumber: CGFloat = 26

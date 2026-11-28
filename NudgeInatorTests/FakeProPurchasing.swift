@@ -12,6 +12,8 @@ final class FakeProPurchasing: ProPurchasing {
     /// What Restore answers. It never changes `owns` by itself, since a test sets what the App
     /// Store holds.
     var restoreResult: Result<ProRestoreOutcome, any Error> = .success(.synced)
+    /// The price the App Store gives Pro, or nil when it has no product or can't be reached.
+    var priceAnswer: String? = "$4.99"
     /// While true, each `ownsPro()` waits until `answerHeldCheck(_:)` lets it answer.
     var holdsAnswers = false
     private(set) var buyCount = 0
@@ -38,6 +40,10 @@ final class FakeProPurchasing: ProPurchasing {
     /// Lets the held check at `index` (oldest first, among those still held) answer.
     func answerHeldCheck(_ index: Int) {
         heldChecks.remove(at: index).resume()
+    }
+
+    func displayPrice() async -> String? {
+        priceAnswer
     }
 
     func buy(using sheet: ProPurchaseSheet) async throws -> ProPurchaseOutcome {
