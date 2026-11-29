@@ -24,9 +24,6 @@ struct SharingConnection: Equatable, Identifiable {
     var invitedAt: Date? = nil
     /// When the connection was made on this iPhone, or `nil` while it is an invite.
     var connectedAt: Date? = nil
-    /// When this person first sent the other person a reminder, or `nil` before they have (#477).
-    /// Deleting what they sent leaves it: the Free connection is about the connection.
-    var firstSentAt: Date? = nil
 
     enum State: Equatable {
         /// The invite is sent and not accepted yet.
@@ -198,42 +195,6 @@ extension SharingData {
             return true
         case .none, .lost, .reminder:
             return false
-        }
-    }
-
-    /// The Free connection (GLOSSARY.md, #477): the one Connection a person without Pro sends
-    /// reminders to, or `nil` while none is held. It is the earliest Invite this person sent that is
-    /// still waiting or connected; with none, the connected Connection they first sent a reminder
-    /// to. Cancelling the Invite or ending the Connection takes it off the list, which frees it;
-    /// deleting what they sent doesn't, since `firstSentAt` stays. An Invite this person accepted
-    /// has no `invitedAt`, so it never holds it.
-    var freeConnectionID: UUID? {
-        let live = connections.filter { $0.state != .ended }
-        let invites = live.compactMap { connection in connection.invitedAt.map { (connection.id, $0) } }
-        if let invite = invites.min(by: { $0.1 < $1.1 }) { return invite.0 }
-        let sentTo = live.filter { $0.state == .connected }.compactMap { connection in connection.firstSentAt.map { (connection.id, $0) } }
-        return sentTo.min { $0.1 < $1.1 }?.0
-    }
-
-    /// The Free connection a send to `recipients` would use: the one held, or, while none is, the
-    /// first of `recipients`, which the send makes the Free connection.
-    func freeConnectionID(choosing recipients: [UUID]) -> UUID? {
-        freeConnectionID ?? recipients.first
-    }
-
-    /// Whether a reminder may go to every Connection in `connectionIDs` (#477): always with Pro;
-    /// without it, only to the Free connection the send would use.
-    func maySend(to connectionIDs: [UUID], isPro: Bool) -> Bool {
-        if isPro { return true }
-        let free = freeConnectionID(choosing: connectionIDs)
-        return connectionIDs.allSatisfy { $0 == free }
-    }
-
-    /// Records that this person has now sent a reminder to each of `connectionIDs` (#477): a
-    /// Connection's first send keeps its time, and a later one changes nothing.
-    mutating func noteSent(to connectionIDs: [UUID], at time: Date) {
-        for index in connections.indices where connectionIDs.contains(connections[index].id) && connections[index].firstSentAt == nil {
-            connections[index].firstSentAt = time
         }
     }
 

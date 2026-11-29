@@ -173,7 +173,7 @@ The whole feature of sending reminders to people and receiving theirs: Connectio
 _Avoid_: Shared reminders (for the feature), social, family sharing
 
 **Connection**:
-Two people who have agreed to send each other reminders, set up by one accepted Invite. It works both ways, and either person can end it. A person without Pro sends over only their Free connection; each of their other Connections is receive-only for them.
+Two people who have agreed to send each other reminders, set up by one accepted Invite. It works both ways, and either person can end it. Sending needs Pro: a person without it receives from every Connection and sends over none.
 _Avoid_: Friend, contact, share, follower
 
 **Invite**:
@@ -192,12 +192,8 @@ _Avoid_: Disconnected (for the other person's side)
 The one-time purchase that unlocks the paid features. A person has it once they buy it, restore it, or a member of their family group bought it, and loses it only when Apple refunds it or they leave that family. Without it, a person is free.
 _Avoid_: Premium, upgrade, subscription, paid tier
 
-**Free connection**:
-The one Connection a person without Pro can send reminders to. It is the Connection they started with their own Invite, held from the moment the Invite is sent; with none, the first Connection they send a reminder to. Ending it, or cancelling the waiting Invite, frees it, and the next Invite or first send picks the next one. Deleting the reminders sent over it doesn't: it belongs to the Connection, not to what was sent. After losing Pro, the person picks it themselves. Receiving and accepting Invites never use it.
-_Avoid_: Sending connection, slot, free slot
-
 **Pro screen**:
-The screen that says what Pro adds, shows its price, and offers Buy and Restore. It opens from Settings, and from every place that asks for Pro, such as a receive-only Connection on Send To.
+The screen that says what Pro adds, shows its price, and offers Buy and Restore. It opens from Settings, and from every place that asks for Pro, such as a Connection on Send To or Invite Someone for a person without Pro.
 _Avoid_: Paywall, upgrade screen, store
 
 **Sender**:

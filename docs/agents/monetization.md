@@ -17,25 +17,23 @@ The developer decided this on 2026-11-20. On 2026-11-27 they moved the App Store
 - Reminders, repeats, strengths and paces, Break through Focus, tags, My Day and Sent.
 - The bundled alarm tones and the Default Alarm Sound.
 - Quiet hours and the other 1.6.0 items, localization and accessibility.
-- **Receiving** reminders, from any number of Connections, and accepting Invites: always free, and they never use the free connection.
-- **One free connection**: the one Connection a person without Pro sends reminders to.
+- **Receiving** reminders, from any number of Connections, and accepting Invites: always free.
+- Cancelling a reminder already sent, cancelling a waiting Invite, and Disconnect: always free.
 
 ## Pro
 
-- Sending to more than one Connection: the sender pays. Receiving stays free so every Pro sender brings in free recipients who install the app.
+- **Sending** reminders and Invites, and changing a reminder already sent: the sender pays. Receiving stays free so every Pro sender brings in free recipients who install the app.
 - Siri and Shortcuts (1.8.0), Apple Watch (1.9.0) and accent color (1.10.0).
 
-Sending beyond the free connection is gated from 1.7.0; before it, sharing shipped ungated in TestFlight builds only. Every later Pro feature ships gated from its first version: its spec says `Tier: Pro`, and its gate ticket sits in its own milestone.
+Sending is gated from 1.7.0; before it, sharing shipped ungated in TestFlight builds only. Every later Pro feature ships gated from its first version: its spec says `Tier: Pro`, and its gate ticket sits in its own milestone.
 
 ## Connections
 
-The developer decided these on 2026-11-28 (spec #474). The terms are in `GLOSSARY.md` (Pro, Free connection, Pro screen).
+The developer decided these on 2026-11-28 (spec #474), and on 2026-11-29 that a person without Pro can't send at all (#540), which replaced one free connection. The terms are in `GLOSSARY.md` (Pro, Pro screen).
 
-- A person without Pro can be connected with any number of people, and receives from all of them. They send reminders to one Connection only, their **free connection**; every other Connection is receive-only for them. Accepting an Invite and receiving never use it.
-- The free connection is the Connection they started with their own Invite, held from the moment the Invite is sent (cancelling it frees it). With none, it is the first Connection they send a reminder to.
-- Ending the free connection frees it, and nothing is picked automatically: the next Invite or the next first send picks it.
-- On Send To, a receive-only Connection shows a Pro badge, and tapping it opens the Pro screen.
-- Losing Pro (Apple refunds it, or the person leaves the family that bought it) puts the person back to one free connection, which they pick: on the next open, a sheet asks which Connection to keep sending to (none when they have only one). Until they pick, every Connection has the Pro badge, and the sheet returns on each open. Reminders already sent stay on the recipients' phones; changing one counts as sending; cancelling and Disconnect always work.
+- A person without Pro can be connected with any number of people, and receives from all of them. They send no reminders and no Invites: they connect only by accepting an Invite from someone with Pro.
+- On Send To, every Connection shows a Pro badge, under one footer line ("Sending reminders needs Pro. You can still receive them."), and tapping one opens the Pro screen. Invite Someone opens the Pro screen instead of the Invite sheet.
+- Losing Pro (Apple refunds it, or the person leaves the family that bought it) is the same as never having had it: sending stops, and nothing asks them anything. Reminders already sent stay on the recipients' phones; changing one counts as sending; cancelling and Disconnect always work. An Invite sent while they had Pro stays open, and accepting it still connects them.
 - TestFlight testers get Pro free with a one-time offer code the developer sends at launch. The app has no tester rule: in TestFlight, the first-installed version always reads "1.0".
 
 ## Each new feature

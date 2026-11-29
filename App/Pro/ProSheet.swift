@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Pro screen in a sheet of its own, with Cancel to close it: what Invite Someone opens for a
-/// person without Pro who already holds their Free connection (#477).
+/// person without Pro (#540).
 struct ProSheet: View {
     let pro: ProModel
 

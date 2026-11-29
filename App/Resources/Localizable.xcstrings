@@ -3042,6 +3042,9 @@
     "Send to Everyone" : {
       "comment" : "Pro screen: what Pro adds, sending reminders to more than one Connection."
     },
+    "Sending reminders needs Pro. You can still receive them." : {
+      "comment" : "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen."
+    },
     "Sent" : {
       "comment" : "An invited person's page: when the invite was sent.\nReminders tab: the Mine | Sent control's choice that shows the reminders the person sent to others.\nSettings: shown beside Send a Test Nudge for a few seconds after it was tapped, while the test nudge is on its way."
     },
@@ -3718,15 +3721,6 @@
     },
     "With Status Sharing on, you see whether it's Done, Paused, Missed or Removed. With it off, you see only that it was Delivered." : {
       "comment" : "How Sharing Works, Who Sees What: under \"Status is their choice\". Done, Paused, Missed, Removed and Delivered are a sent reminder's statuses."
-    },
-    "Without Pro, you can only send to one Connection." : {
-      "comment" : "VoiceOver hint on a Send To row the person can't send to without Pro: tapping it opens the Pro screen. The same words as the page's footer."
-    },
-    "Without Pro, you can only send to one Connection. Each gets their own copy, at this strength, and it won't nudge you." : {
-      "comment" : "Under the Send To page's list of people, for a person without Pro whose one Connection isn't chosen yet or is still an Invite."
-    },
-    "Without Pro, you send to %@. Each gets their own copy, at this strength, and it won't nudge you." : {
-      "comment" : "Under the Send To page's list of people, for a person without Pro. The argument is the whole name of the one Connection they can send to, such as \"Maya Torres\"."
     },
     "Yearly" : {
       "comment" : "The Custom repeat page's frequency."
