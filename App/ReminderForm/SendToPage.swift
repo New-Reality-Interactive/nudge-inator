@@ -107,7 +107,7 @@ struct SendToPage: View {
                     Text("Without Pro, you send to \(name). Each gets their own copy, at this strength, and it won't nudge you.",
                          comment: "Under the Send To page's list of people, for a person without Pro. The argument is the whole name of the one Connection they can send to, such as \"Maya Torres\".")
                 case .oneConnection:
-                    Text("Without Pro, you send to one Connection. Each gets their own copy, at this strength, and it won't nudge you.",
+                    Text("Without Pro, you can only send to one Connection. Each gets their own copy, at this strength, and it won't nudge you.",
                          comment: "Under the Send To page's list of people, for a person without Pro whose one Connection isn't chosen yet or is still an Invite.")
                 }
             }
@@ -136,7 +136,7 @@ private struct ReceiveOnlyRow: View {
         }
         // "Sam Okafor, Pro", then why, in the footer's words.
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("Without Pro, you send to one Connection.", comment: "VoiceOver hint on a Send To row the person can't send to without Pro: tapping it opens the Pro screen. The same words as the page's footer."))
+        .accessibilityHint(Text("Without Pro, you can only send to one Connection.", comment: "VoiceOver hint on a Send To row the person can't send to without Pro: tapping it opens the Pro screen. The same words as the page's footer."))
     }
 }
 

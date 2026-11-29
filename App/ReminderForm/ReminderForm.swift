@@ -276,8 +276,8 @@ final class ReminderForm: Identifiable {
         case anyNumber
         /// "Without Pro, you send to Maya Torres.": the Free connection, listed with others.
         case freeConnection(name: String)
-        /// "Without Pro, you send to one Connection.": with others badged and the Free connection
-        /// not listed (a waiting Invite holds it), or not chosen yet.
+        /// "Without Pro, you can only send to one Connection.": with others badged and the Free
+        /// connection not listed (a waiting Invite holds it), or not chosen yet.
         case oneConnection
     }
 
