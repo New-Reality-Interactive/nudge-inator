@@ -59,7 +59,8 @@ final class TurnOffSharingTests {
                 alarms: AlarmAdapter(manager: manager, clock: clock),
                 settingsRecords: .temporary(),
                 doneQueue: .temporary,
-                pro: .free,
+                // Pro, as sharing was before the Free connection (#477): these phones send to everyone.
+                pro: ProModel(purchasing: FakeProPurchasing(owns: true)),
                 sharingSwitch: record,
                 sharingTutorial: tutorial,
                 makeSharing: { [unowned self] in

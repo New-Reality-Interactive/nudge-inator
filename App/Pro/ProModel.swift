@@ -60,6 +60,13 @@ protocol ProPurchasing: AnyObject {
     func transactionChanges() -> AsyncStream<Void>
 }
 
+/// What holds the person's `ProModel`: the app model, which hands it to sharing for the Free
+/// connection's rules (#477).
+@MainActor
+protocol ProOwning: AnyObject {
+    var pro: ProModel { get }
+}
+
 /// Whether this person has Pro (GLOSSARY.md), and Buy and Restore (#475). Everything that needs to
 /// know asks `isPro` here.
 @MainActor

@@ -90,6 +90,15 @@ final class SharingModel {
     /// right all the same.
     @ObservationIgnored weak var noticePoster: (any SenderNoticePosting)?
 
+    /// Whether this person has Pro, for the Free connection's rules (#477): the app model's, set
+    /// while the model is on show. Held weakly; with none set, the person counts as free, so
+    /// nothing beyond the Free connection is sent by mistake.
+    @ObservationIgnored weak var pro: ProModel?
+
+    /// Whether this person has Pro (GLOSSARY.md). Read in a view's body, it updates the view when
+    /// Pro changes.
+    var isPro: Bool { pro?.isPro ?? false }
+
     /// Tells the sender how each copy this person holds is going (ticket 206).
     let statusReporter = StatusReporter()
 
@@ -260,13 +269,14 @@ final class SharingModel {
     /// each getting a copy of their own. It is kept as sent, with one sent copy per person, and never
     /// joins this person's own reminders, so it doesn't nudge them (spec #127, Decisions, Q2). Its
     /// tags stay here: a sent reminder has none. Sending to no one sends nothing. Throws, keeping and
-    /// sending nothing, if one of them isn't connected any more, sharing is paused (ticket 210), or
-    /// the store can't keep the send.
+    /// sending nothing, if one of them isn't connected any more, sharing is paused (ticket 210),
+    /// one of them is receive-only for a person without Pro (#477), or the store can't keep the send.
     func send(_ reminder: Reminder, to connectionIDs: [UUID]) throws {
         var kept = try currentData()
         guard !connectionIDs.isEmpty else { return }
         guard pause == nil else { throw SharingPaused() }
         guard connectionIDs.allSatisfy({ connection($0) != nil }) else { throw NotConnected() }
+        guard kept.maySend(to: connectionIDs, isPro: isPro) else { throw NeedsPro() }
         var stripped = reminder
         stripped.tagIDs = []
         stripped.origin = .mine
@@ -278,13 +288,24 @@ final class SharingModel {
         for connectionID in connectionIDs {
             kept.sentCopies.append(SentCopy(connectionID: connectionID, reminderID: stripped.id, createdAt: clock.now, receipt: .notDelivered, statusRecord: nil))
         }
+        kept.noteSent(to: connectionIDs, at: clock.now)
         kept.addToOutbox(changes.map(\.entry))
         try keep(kept)
         changes.forEach(adapter.submit)
     }
 
+    /// The Free connection a send to `recipients` would use (#477): the one held, or, while none
+    /// is, the first of them. `nil` with Pro, which has none.
+    func freeConnectionID(choosing recipients: [UUID]) -> UUID? {
+        isPro ? nil : data.freeConnectionID(choosing: recipients)
+    }
+
     /// Someone chosen in Send To is no longer connected, so nothing was sent.
     struct NotConnected: Error {}
+
+    /// The person has no Pro, and this would send beyond their Free connection (#477): nothing was
+    /// sent, and the Pro screen says what Pro adds.
+    struct NeedsPro: Error {}
 
     /// Sharing is paused without iCloud (ticket 210), so nothing was sent and no one invited.
     struct SharingPaused: Error {}
@@ -293,7 +314,8 @@ final class SharingModel {
     /// the next revision, and sends that to each person still connected who has a copy. What their
     /// copy does with it, and the change note, are `receive`'s (ticket 204). It keeps no tags, and its
     /// creation date stays the send's. A change to nothing sends nothing. Throws, changing and sending
-    /// nothing, if the sent reminder was deleted meanwhile, or the store can't keep it.
+    /// nothing, if the sent reminder was deleted meanwhile, it went to a Connection that is
+    /// receive-only for a person without Pro (#477), or the store can't keep it.
     func reviseSent(_ edited: Reminder) throws {
         var kept = try currentData()
         guard let index = kept.sentReminders.firstIndex(where: { $0.reminder.id == edited.id }) else { throw SentReminderGone() }
@@ -306,6 +328,8 @@ final class SharingModel {
         kept.sentReminders[index].revision += 1
         let revised = kept.sentReminders[index]
         let recipients = kept.sentCopies.filter { $0.reminderID == edited.id }.map(\.connectionID)
+        // A change is a send to each person who has a copy (#477).
+        guard kept.maySend(to: recipients.filter { connection($0) != nil }, isPro: isPro) else { throw NeedsPro() }
         try keep(kept, sending: recipients) { .revise(revised, for: $0) }
     }
 
@@ -355,10 +379,12 @@ final class SharingModel {
     /// made and the outcome names them. An invite to someone already Invited, or Invite Again from
     /// the invite with `replacedID`, takes the old invite's place and revokes it. Throws, keeping
     /// nothing, if the store can't be opened or sharing is paused (ticket 210), both checked before
-    /// any iCloud work, or the store can't keep the invite, or the invite couldn't be made.
+    /// any iCloud work, or the person has no Pro and holds a Free connection (#477), or the store
+    /// can't keep the invite, or the invite couldn't be made.
     func invite(to person: InvitedPerson, via route: InviteRoute, replacing replacedID: UUID? = nil) async throws -> InviteOutcome {
         _ = try openedStore()
         guard pause == nil else { throw SharingPaused() }
+        guard try mayInvite(person, replacing: replacedID, in: currentData()) else { throw NeedsPro() }
         if let already = try currentData().connections.first(where: { $0.state == .connected && $0.isSamePerson(as: person) }) {
             return .alreadyConnected(already)
         }
@@ -382,6 +408,21 @@ final class SharingModel {
             adapter.revokeInvite(connectionID)
             throw error
         }
+    }
+
+    /// Whether Invite Someone sends an Invite, or Invite Again the one with `replacedID` (#477):
+    /// always with Pro. Without it, only while no Free connection is held, or to replace the
+    /// waiting Invite that holds it. Otherwise the Pro screen shows instead, and nothing is sent.
+    func mayInvite(replacing replacedID: UUID? = nil) -> Bool {
+        mayInvite(nil, replacing: replacedID, in: data)
+    }
+
+    /// `mayInvite(replacing:)`, where inviting `person` again also replaces their waiting Invite.
+    private func mayInvite(_ person: InvitedPerson?, replacing replacedID: UUID?, in data: SharingData) -> Bool {
+        guard !isPro, let free = data.freeConnectionID else { return true }
+        if free == replacedID { return true }
+        guard let person else { return false }
+        return data.connections.contains { $0.id == free && $0.state == .invited && $0.isSamePerson(as: person) }
     }
 
     /// What Settings › Connections lists, now by the model's clock, with days in `calendar`.

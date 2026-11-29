@@ -152,3 +152,15 @@ sharing paused and offline banner.
   `icloud.slash`, `wifi.slash`, `minus`. Also used here: `pause` and `info.circle`. How Sharing Works
   uses `iphone`, `arrow.forward` (it flips in right to left), `icloud`, `paperplane`, `eye`, `hand.raised`, `lock`, `clock`, `person.2`,
   `person.badge.plus`, `list.bullet.rectangle`, `checkmark.circle.fill`, `bell` and `info.circle`.
+- **Pro badge** (#477, the mockup `2026-11-28-pro-screen`): for a person without Pro, a Send To row
+  they can't send to has a `Pro` capsule (caption semibold, secondary label, the strength badge's
+  neutral border) in place of a checkmark, and tapping it opens the Pro screen as a page of the
+  sheet. VoiceOver reads "<name>, Pro" with the hint "Without Pro, you send to one Connection.",
+  the footer's words. The footer names the Free connection when it is listed with others:
+  "Without Pro, you send to <name>. Each gets their own copy, at this strength, and it won't nudge
+  you." When someone is badged but the Free connection isn't listed (a waiting Invite holds it) or
+  isn't chosen yet, it reads "Without Pro, you send to one Connection." with the same second
+  sentence (two states the mockup doesn't draw). With Pro, or with no one badged, it is the usual
+  "Choose one or more people." Invite Someone, for such a person who already holds it, opens the
+  Pro screen in a sheet with Cancel instead of the Invite sheet; buying Pro there turns it into the
+  Invite sheet.

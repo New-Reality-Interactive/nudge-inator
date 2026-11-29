@@ -69,14 +69,20 @@ struct SendToSection: View {
 struct SendToPage: View {
     @Bindable var form: ReminderForm
     @Binding var isInviting: Bool
+    /// Opens the Pro screen as a page of the sheet: a receive-only Connection's row (#477).
+    let showPro: () -> Void
 
     var body: some View {
         Form {
             Section {
                 ForEach(form.sendToChoices) { connection in
-                    // The person's own name, never translated.
-                    CheckmarkRow(title: Text(verbatim: connection.name), isChecked: form.isRecipient(connection.id)) {
-                        form.toggleRecipient(connection.id)
+                    if form.needsPro(toSendTo: connection.id) {
+                        ReceiveOnlyRow(name: connection.name, showPro: showPro)
+                    } else {
+                        // The person's own name, never translated.
+                        CheckmarkRow(title: Text(verbatim: connection.name), isChecked: form.isRecipient(connection.id)) {
+                            form.toggleRecipient(connection.id)
+                        }
                     }
                 }
                 Button {
@@ -93,13 +99,44 @@ struct SendToPage: View {
             } header: {
                 SharingBannerView(banner: form.sendToBanner)
             } footer: {
-                Text("Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you.",
-                     comment: "Under the Send To page's list of people.")
+                switch form.sendToFooter {
+                case .anyNumber:
+                    Text("Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you.",
+                         comment: "Under the Send To page's list of people.")
+                case .freeConnection(let name):
+                    Text("Without Pro, you send to \(name). Each gets their own copy, at this strength, and it won't nudge you.",
+                         comment: "Under the Send To page's list of people, for a person without Pro. The argument is the whole name of the one Connection they can send to, such as \"Maya Torres\".")
+                case .oneConnection:
+                    Text("Without Pro, you send to one Connection. Each gets their own copy, at this strength, and it won't nudge you.",
+                         comment: "Under the Send To page's list of people, for a person without Pro whose one Connection isn't chosen yet or is still an Invite.")
+                }
             }
         }
         .centeredInReadableColumn()
         .navigationTitle(Text("Send To", comment: "Title of the reminder form's Send To page."))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A Connection the person can't send to without Pro (#477): their name and the Pro badge in place
+/// of a checkmark. Tapping it opens the Pro screen and chooses no one.
+private struct ReceiveOnlyRow: View {
+    let name: String
+    let showPro: () -> Void
+
+    var body: some View {
+        Button(action: showPro) {
+            HStack {
+                // The person's own name, never translated.
+                Text(verbatim: name)
+                    .foregroundStyle(Color(uiColor: .label))
+                Spacer()
+                ProBadge()
+            }
+        }
+        // "Sam Okafor, Pro", then why, in the footer's words.
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("Without Pro, you send to one Connection.", comment: "VoiceOver hint on a Send To row the person can't send to without Pro: tapping it opens the Pro screen. The same words as the page's footer."))
     }
 }
 
@@ -113,11 +150,11 @@ struct SendToPage: View {
 }
 
 #Preview("Send To page") {
-    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) }
+    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) {} }
 }
 
 #Preview("Send To page, largest text") {
-    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) }
+    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) {} }
         .environment(\.dynamicTypeSize, .accessibility5)
 }
 #endif

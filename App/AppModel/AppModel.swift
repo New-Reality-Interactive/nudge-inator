@@ -1110,6 +1110,8 @@ extension AppModel: SenderNoticePosting {
     }
 }
 
+extension AppModel: ProOwning {}
+
 extension AppModel {
     static let logger = Logger(subsystem: "com.newrealityinteractive.nudgeinator", category: "AppModel")
 }
