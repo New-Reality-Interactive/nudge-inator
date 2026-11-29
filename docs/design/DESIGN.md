@@ -256,7 +256,9 @@ Increased Contrast and dark Increased Contrast values (frontmatter suffixes).
   actions are `{colors.tile-green}` (Done), `{colors.tile-red}` (Delete), `{colors.tile-blue}` (Edit) and `{colors.tile-teal}` (Reminders, on a tag's row). Settings rows: red (Notifications, Badges, Delete All Data), orange
   (Alarms), gray (About, Purchase Pro, Default Pace, Default Alarm Sound, the Tutorials rows, and About's Privacy Policy
   and Support), blue (Send a Test Nudge, Sharing). The Pro screen: a 60 pt gray `star` tile with
-  14 pt corners over its heading, then blue (Send to Everyone) and gray (Future Pro Features). Tiles are icons for rows, not
+  14 pt corners over its heading, then, under a Premium Features header, blue (Send to Everyone)
+  and gray (Future Pro Features); each row says what the feature does (the developer, on #476's
+  phone check, after the mockup). Tiles are icons for rows, not
   statuses, so "one color, one meaning" does not apply to them.
 
 Rules:
