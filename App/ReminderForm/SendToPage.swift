@@ -67,6 +67,10 @@ struct SendToSection: View {
 /// while the page is open, the paused banner leads it and Invite Someone New is off. People can
 /// still be chosen: Add checks sharing and says why it can't send.
 struct SendToPage: View {
+    /// The page's footer without Pro, and each row's VoiceOver hint (the approved
+    /// `2026-11-29-sending-needs-pro` mockup).
+    static let sendingNeedsPro = LocalizedStringResource("Sending reminders needs Pro. You can still receive them.", comment: "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen.")
+
     @Bindable var form: ReminderForm
     @Binding var isInviting: Bool
     /// Opens the Pro screen as a page of the sheet: a Connection's row without Pro (#540).
@@ -77,7 +81,7 @@ struct SendToPage: View {
             Section {
                 ForEach(form.sendToChoices) { connection in
                     if form.sendingNeedsPro {
-                        ReceiveOnlyRow(name: connection.name, showPro: showPro)
+                        ProBadgedRow(name: connection.name, showPro: showPro)
                     } else {
                         // The person's own name, never translated.
                         CheckmarkRow(title: Text(verbatim: connection.name), isChecked: form.isRecipient(connection.id)) {
@@ -104,7 +108,7 @@ struct SendToPage: View {
                     Text("Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you.",
                          comment: "Under the Send To page's list of people.")
                 case .needsPro:
-                    Text(ReceiveOnlyRow.needsPro)
+                    Text(SendToPage.sendingNeedsPro)
                 }
             }
         }
@@ -116,13 +120,9 @@ struct SendToPage: View {
 
 /// A Connection, for a person without Pro (#540): their name and the Pro badge in place of a
 /// checkmark. Tapping it opens the Pro screen and chooses no one.
-private struct ReceiveOnlyRow: View {
+private struct ProBadgedRow: View {
     let name: String
     let showPro: () -> Void
-
-    /// The page's footer without Pro, and each row's VoiceOver hint (the approved
-    /// `2026-11-29-sending-needs-pro` mockup).
-    static let needsPro = LocalizedStringResource("Sending reminders needs Pro. You can still receive them.", comment: "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen.")
 
     var body: some View {
         Button(action: showPro) {
@@ -136,7 +136,7 @@ private struct ReceiveOnlyRow: View {
         }
         // "Sam Okafor, Pro", then why, in the footer's words.
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text(Self.needsPro))
+        .accessibilityHint(Text(SendToPage.sendingNeedsPro))
     }
 }
 

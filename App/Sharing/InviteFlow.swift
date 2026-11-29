@@ -39,30 +39,57 @@ private struct InviteFlow: ViewModifier {
     }
 }
 
-/// Invite Someone's sheet, or for a person without Pro the Pro screen in its place, so no Invite is
-/// sent (#540). It turns into the Invite sheet once Pro is bought, and into the Pro screen if an
-/// Invite is turned down for needing Pro (Pro lost while the sheet was open).
+/// What Invite Someone's sheet shows (#540): the Invite sheet, or for a person without Pro the Pro
+/// screen in its place, so no Invite is sent. Buying or restoring Pro there turns it into the
+/// Invite sheet; an Invite turned down for needing Pro (Pro lost while the sheet was open) turns it
+/// into the Pro screen.
+@MainActor
+struct InviteOrPro {
+    enum Page: Equatable {
+        case invite
+        case pro
+    }
+
+    /// Whether the Pro screen stands in for the Invite sheet while the person has no Pro.
+    private var offersPro: Bool
+
+    /// As the sheet opens.
+    init(sharing: SharingModel) {
+        offersPro = !sharing.isPro
+    }
+
+    /// The page for the person's Pro as it is now.
+    func page(pro: ProModel) -> Page {
+        offersPro && !pro.isPro ? .pro : .invite
+    }
+
+    /// The Invite sheet's Send was turned down for needing Pro.
+    mutating func inviteNeededPro() {
+        offersPro = true
+    }
+}
+
 private struct InviteOrProSheet: View {
     let sharing: SharingModel
     let replacing: UUID?
     let onInvited: (SharingConnection) -> Void
 
     @Environment(AppModel.self) private var model: AppModel?
-    @State private var showsPro: Bool
+    @State private var choice: InviteOrPro
 
     init(sharing: SharingModel, replacing: UUID?, onInvited: @escaping (SharingConnection) -> Void) {
         self.sharing = sharing
         self.replacing = replacing
         self.onInvited = onInvited
-        _showsPro = State(initialValue: !sharing.isPro)
+        _choice = State(initialValue: InviteOrPro(sharing: sharing))
     }
 
     var body: some View {
-        if showsPro, let pro = model?.pro, !pro.isPro {
+        if let pro = model?.pro, choice.page(pro: pro) == .pro {
             ProSheet(pro: pro)
         } else {
             InviteSheet(sharing: sharing, locked: replacing.flatMap(sharing.listedConnection), onInvited: onInvited) {
-                showsPro = true
+                choice.inviteNeededPro()
             }
         }
     }

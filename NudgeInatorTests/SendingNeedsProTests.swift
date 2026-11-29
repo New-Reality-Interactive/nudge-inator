@@ -309,6 +309,49 @@ struct SendingNeedsProFormTests {
         #expect(phone.sharing.data.sentReminders.isEmpty)
     }
 
+    /// Invite Someone New, on the form's Send To row and page, opens Invite Someone's sheet.
+    func inviteSomeoneNew(from form: ReminderForm) throws -> InviteOrPro {
+        InviteOrPro(sharing: try #require(form.sharing))
+    }
+
+    @Test func withoutProInviteSomeoneNewOpensTheProScreen() async throws {
+        let phone = try await phone(pro: false, connections: [])
+        let sheet = try inviteSomeoneNew(from: newForm(on: phone))
+
+        #expect(sheet.page(pro: phone.model.pro) == .pro)
+    }
+
+    @Test func withProInviteSomeoneNewOpensTheInviteSheet() async throws {
+        let phone = try await phone(pro: true, connections: [])
+        let sheet = try inviteSomeoneNew(from: newForm(on: phone))
+
+        #expect(sheet.page(pro: phone.model.pro) == .invite)
+    }
+
+    @Test func buyingProOnInviteSomeoneNewsProScreenTurnsItIntoTheInviteSheet() async throws {
+        let phone = try await phone(pro: false, connections: [])
+        let sheet = try inviteSomeoneNew(from: newForm(on: phone))
+        phone.purchasing.transactionChanged(owns: true)
+        await phone.model.pro.check()
+
+        #expect(sheet.page(pro: phone.model.pro) == .invite)
+    }
+
+    /// Opened with Pro, which is gone by Send (a refund while the sheet was open).
+    @Test func anInviteTurnedDownAfterLosingProTurnsTheSheetIntoTheProScreen() async throws {
+        let phone = try await phone(pro: true, connections: [])
+        var sheet = try inviteSomeoneNew(from: newForm(on: phone))
+        phone.purchasing.transactionChanged(owns: false)
+        await phone.model.pro.check()
+        #expect(sheet.page(pro: phone.model.pro) == .invite)
+
+        await #expect(throws: SharingModel.NeedsPro.self) { try await phone.sharing.invite(to: InvitedPerson(name: "Jordan Lee", address: "jordan.lee@icloud.com"), via: .copyLink) }
+        sheet.inviteNeededPro()
+
+        #expect(sheet.page(pro: phone.model.pro) == .pro)
+        #expect(phone.sharing.data.connections.isEmpty)
+    }
+
     @Test func savingAChangeToASentReminderAfterLosingProAsksForTheProScreen() async throws {
         let phone = try await phone(pro: true)
         let sent = reminder("Water the plants")

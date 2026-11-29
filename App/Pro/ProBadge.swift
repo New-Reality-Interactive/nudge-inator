@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Pro badge (#477, the mockup `2026-11-28-pro-screen`, its Pro badge state): an outlined
-/// capsule reading Pro, in caption and secondary text with the strength badge's neutral border. On
-/// Send To it stands in a receive-only Connection's row in place of a checkmark.
+/// The Pro badge (the mockup `2026-11-28-pro-screen`, its Pro badge state): an outlined capsule
+/// reading Pro, in caption and secondary text with the strength badge's neutral border. On Send To,
+/// for a person without Pro, it stands in every Connection's row in place of a checkmark (#540).
 struct ProBadge: View {
     var body: some View {
         Text("Pro", comment: "The badge on a Send To row the person can't send to without Pro. Also what VoiceOver reads after the person's name.")
