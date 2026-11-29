@@ -2807,6 +2807,9 @@
     "Plays when a nudge arrives as an alarm. Other nudges use the standard notification sound." : {
       "comment" : "Under the alarm sound list, and under the reminder form's Sound row."
     },
+    "Premium Features" : {
+      "comment" : "Pro screen: the header over the list of what Pro adds."
+    },
     "Previous Day" : {
       "comment" : "My Day: the button (a back arrow) before the day label that shows the day before. Dimmed on the first day My Day can show."
     },
@@ -3031,7 +3034,7 @@
       "comment" : "Settings: row that sends a notification in a few seconds, to see how a nudge looks."
     },
     "Send reminders to all your Connections." : {
-      "comment" : "Pro screen, for a person with Pro: under Send to Everyone."
+      "comment" : "Pro screen: under Send to Everyone, what the feature does."
     },
     "Send the Invite" : {
       "comment" : "How Sharing Works, Connect: the second numbered step."
@@ -3715,9 +3718,6 @@
     },
     "With Status Sharing on, you see whether it's Done, Paused, Missed or Removed. With it off, you see only that it was Delivered." : {
       "comment" : "How Sharing Works, Who Sees What: under \"Status is their choice\". Done, Paused, Missed, Removed and Delivered are a sent reminder's statuses."
-    },
-    "Without Pro, you send to one Connection." : {
-      "comment" : "Pro screen, for a person without Pro: under Send to Everyone."
     },
     "Yearly" : {
       "comment" : "The Custom repeat page's frequency."

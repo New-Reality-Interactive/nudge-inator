@@ -18,8 +18,13 @@ struct ProScreen: View {
             Section {
                 benefitRows
             } header: {
-                ProScreenHeader(isPro: pro.isPro)
-                    .textCase(nil)
+                // The star and heading sit in the header, over its words, as Settings' banners sit
+                // over General: as a row of their own they started low in landscape (#476's phone check).
+                VStack(alignment: .leading, spacing: 0) {
+                    ProScreenHeader(isPro: pro.isPro)
+                        .textCase(nil)
+                    Text("Premium Features", comment: "Pro screen: the header over the list of what Pro adds.")
+                }
             } footer: {
                 if !pro.isPro {
                     Text("Receiving reminders, and everything else, stays free.",
@@ -52,9 +57,7 @@ struct ProScreen: View {
             tile: .tileBlue,
             symbol: "person.2",
             title: Text("Send to Everyone", comment: "Pro screen: what Pro adds, sending reminders to more than one Connection."),
-            value: pro.isPro
-                ? Text("Send reminders to all your Connections.", comment: "Pro screen, for a person with Pro: under Send to Everyone.")
-                : Text("Without Pro, you send to one Connection.", comment: "Pro screen, for a person without Pro: under Send to Everyone."),
+            value: Text("Send reminders to all your Connections.", comment: "Pro screen: under Send to Everyone, what the feature does."),
             valueFont: .subheadline
         )
         SettingsRow(
@@ -141,7 +144,9 @@ private struct ProScreenHeader: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Design.Spacing.s4)
+        // No top padding: the list already leaves a gap above its first header, and with more the
+        // star started low in landscape (#476's phone check).
+        .padding(.bottom, Design.Spacing.s4)
     }
 
     private var heading: Text {
