@@ -28,6 +28,9 @@ struct SharingAdapterTests {
         let settingsSuite = "SharingAdapterTests.Phone.\(UUID().uuidString)"
         /// Fails to open the sharing store while set, as a locked or damaged file would.
         var sharingStoreOpens = true
+        /// The purchase seam faked (#475): Pro unless a test says otherwise, as sharing was before
+        /// the Free connection (#477), so a sharing test can send to everyone.
+        let purchasing: FakeProPurchasing
         private(set) var model: AppModel!
 
         struct StoreWouldNotOpen: Error {}
@@ -36,7 +39,8 @@ struct SharingAdapterTests {
             UserDefaults().removePersistentDomain(forName: settingsSuite)
         }
 
-        init(seed: SharingData = SharingData()) throws {
+        init(seed: SharingData = SharingData(), ownsPro: Bool = true) throws {
+            purchasing = FakeProPurchasing(owns: ownsPro)
             try SharingStore(location: .file(sharingFile.url)).save(seed)
             model = makeModel()
         }
@@ -57,7 +61,7 @@ struct SharingAdapterTests {
                 alarms: AlarmAdapter(manager: manager, clock: clock),
                 settingsRecords: .temporary(defaultAlarmSound: DefaultAlarmSoundRecord(defaults: UserDefaults(suiteName: settingsSuite)!)),
                 doneQueue: .temporary,
-                pro: .free,
+                pro: ProModel(purchasing: purchasing),
                 sharing: SharingModel(adapter: adapter, clock: clock) {
                     guard opens() else { throw StoreWouldNotOpen() }
                     return try SharingStore(location: .file(sharingFile.url))

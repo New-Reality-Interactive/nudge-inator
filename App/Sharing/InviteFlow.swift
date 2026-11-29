@@ -34,8 +34,39 @@ private struct InviteFlow: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $isPresented) {
-                InviteSheet(sharing: sharing, locked: replacing.flatMap(sharing.listedConnection), onInvited: onInvited)
+                InviteOrProSheet(sharing: sharing, replacing: replacing, onInvited: onInvited)
             }
+    }
+}
+
+/// Invite Someone's sheet, or for a person without Pro who already holds their Free connection,
+/// the Pro screen in its place, so no Invite is sent (#477). Which one is settled as the sheet
+/// opens: an Invite sent from it holds the Free connection, and mustn't turn it into the Pro screen.
+/// It turns into the Invite sheet once Pro is bought, and into the Pro screen if an Invite is
+/// turned down for needing Pro (the Free connection taken while the sheet was open).
+private struct InviteOrProSheet: View {
+    let sharing: SharingModel
+    let replacing: UUID?
+    let onInvited: (SharingConnection) -> Void
+
+    @Environment(AppModel.self) private var model: AppModel?
+    @State private var showsPro: Bool
+
+    init(sharing: SharingModel, replacing: UUID?, onInvited: @escaping (SharingConnection) -> Void) {
+        self.sharing = sharing
+        self.replacing = replacing
+        self.onInvited = onInvited
+        _showsPro = State(initialValue: !sharing.mayInvite(replacing: replacing))
+    }
+
+    var body: some View {
+        if showsPro, let pro = model?.pro, !pro.isPro {
+            ProSheet(pro: pro)
+        } else {
+            InviteSheet(sharing: sharing, locked: replacing.flatMap(sharing.listedConnection), onInvited: onInvited) {
+                showsPro = true
+            }
+        }
     }
 }
 
@@ -90,6 +121,8 @@ private struct InviteSheet: View {
     /// The invite being sent again: its person can't be changed.
     let locked: SharingConnection?
     let onInvited: (SharingConnection) -> Void
+    /// Shows the Pro screen in the sheet's place: the Invite was turned down for needing Pro (#477).
+    let needsPro: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -422,6 +455,8 @@ private struct InviteSheet: View {
             case .alreadyConnected(let connection): alreadyConnected = connection
             case .canceled: break
             }
+        } catch is SharingModel.NeedsPro {
+            needsPro()
         } catch {
             failed = true
         }

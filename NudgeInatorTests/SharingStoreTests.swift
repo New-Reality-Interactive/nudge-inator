@@ -233,8 +233,9 @@ struct SharingStoreTests {
 
     /// Every kind of record at once, so none is read back as another's.
     @Test func everyKindOfRecordTogetherReadsBackEqual() throws {
-        let connection = SharingConnection(id: UUID(), name: "Sam", state: .connected)
         let reminder = Reminder(title: "Call the plumber", dueTime: Date(timeIntervalSince1970: 1_791_000_000), strength: .firm, createdAt: Date(timeIntervalSince1970: 1_790_900_000))
+        // Sent to, so it has the first send's time as a send keeps it (#477).
+        let connection = SharingConnection(id: UUID(), name: "Sam", state: .connected, firstSentAt: reminder.createdAt)
         let saved = SharingData(
             connections: [connection],
             sentReminders: [SentReminder(reminder: reminder, revision: 1)],

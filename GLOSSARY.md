@@ -193,7 +193,7 @@ The one-time purchase that unlocks the paid features. A person has it once they 
 _Avoid_: Premium, upgrade, subscription, paid tier
 
 **Free connection**:
-The one Connection a person without Pro can send reminders to. It is the Connection they started with their own Invite, held from the moment the Invite is sent; with none, the first Connection they send a reminder to. Ending it, or cancelling the waiting Invite, frees it, and the next Invite or first send picks the next one. After losing Pro, the person picks it themselves. Receiving and accepting Invites never use it.
+The one Connection a person without Pro can send reminders to. It is the Connection they started with their own Invite, held from the moment the Invite is sent; with none, the first Connection they send a reminder to. Ending it, or cancelling the waiting Invite, frees it, and the next Invite or first send picks the next one. Deleting the reminders sent over it doesn't: it belongs to the Connection, not to what was sent. After losing Pro, the person picks it themselves. Receiving and accepting Invites never use it.
 _Avoid_: Sending connection, slot, free slot
 
 **Pro screen**:

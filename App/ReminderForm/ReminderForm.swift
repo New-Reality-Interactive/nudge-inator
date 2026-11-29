@@ -51,6 +51,9 @@ final class ReminderForm: Identifiable {
     /// Why Add couldn't send it, when it was because sharing is paused without iCloud (ticket
     /// 210): the message says why instead of only "try again". `nil` for any other failure.
     var couldntSendPause: SharingReach.Pause?
+    /// Set when Add or Save was turned down because it would send beyond the person's Free
+    /// connection (#477): the sheet shows the Pro screen as one of its pages, and nothing was sent.
+    var needsProToSend = false
     /// Set when Save found the sent reminder deleted while the form was open (ticket 201): there is
     /// nothing left to save, so the sheet says so and closes.
     var isShowingDeletedMeanwhile = false
@@ -249,13 +252,42 @@ final class ReminderForm: Identifiable {
         recipients.contains(connectionID)
     }
 
-    /// A row on the Send To page: chooses the person, or unchooses them.
+    /// A row on the Send To page: chooses the person, or unchooses them. A Connection with the Pro
+    /// badge can't be chosen: its row opens the Pro screen instead.
     func toggleRecipient(_ connectionID: UUID) {
         if let index = chosen.firstIndex(of: connectionID) {
             chosen.remove(at: index)
-        } else {
+        } else if !needsPro(toSendTo: connectionID) {
             chosen.append(connectionID)
         }
+    }
+
+    /// Whether the Connection `connectionID` is receive-only for this person (#477): Send To shows
+    /// it with the Pro badge, and tapping it opens the Pro screen. Every Connection but the Free
+    /// connection a send would use is, for a person without Pro.
+    func needsPro(toSendTo connectionID: UUID) -> Bool {
+        guard let free = sharing?.freeConnectionID(choosing: recipients) else { return false }
+        return connectionID != free
+    }
+
+    /// What the Send To page's footer says about who the reminder can go to (#477).
+    enum SendToFooter: Equatable {
+        /// "Choose one or more people.": with Pro, or with no one shown the Pro badge.
+        case anyNumber
+        /// "Without Pro, you send to Maya Torres.": the Free connection, listed with others.
+        case freeConnection(name: String)
+        /// "Without Pro, you can only send to one Connection.": with others badged and the Free
+        /// connection not listed (a waiting Invite holds it), or not chosen yet.
+        case oneConnection
+    }
+
+    var sendToFooter: SendToFooter {
+        guard let sharing, !sharing.isPro else { return .anyNumber }
+        let free = sharing.freeConnectionID(choosing: recipients)
+        if let free, let listed = sendToChoices.first(where: { $0.id == free }) {
+            return sendToChoices.count > 1 ? .freeConnection(name: listed.name) : .anyNumber
+        }
+        return free != nil || sendToChoices.count > 1 ? .oneConnection : .anyNumber
     }
 
     /// The chosen people's whole names (#194), in the order Send To lists them.
@@ -558,6 +590,8 @@ final class ReminderForm: Identifiable {
             do {
                 // Sharing leaves the tags out: a sent reminder has none.
                 try model.send(draft(tagIDs: tagIDs), to: recipients)
+            } catch is SharingModel.NeedsPro {
+                return turnedDownForPro()
             } catch {
                 couldntSendPause = error is SharingModel.SharingPaused ? sendToPause : nil
                 isShowingCouldntSend = true
@@ -591,14 +625,16 @@ final class ReminderForm: Identifiable {
     }
 
     /// The sender's Save of a reminder they sent (ticket 201): the draft goes to its recipients
-    /// through sharing. `false`, with the form saying so, if sharing couldn't keep it or it was
-    /// deleted meanwhile.
+    /// through sharing. `false`, with the form saying so, if sharing couldn't keep it, it was
+    /// deleted meanwhile, or it went to a Connection that is receive-only without Pro (#477).
     private func saveSent(to model: AppModel) -> Bool {
         do {
             try model.reviseSent(draft(tagIDs: []))
         } catch is SharingModel.SentReminderGone {
             isShowingDeletedMeanwhile = true
             return false
+        } catch is SharingModel.NeedsPro {
+            return turnedDownForPro()
         } catch {
             couldntSendPause = nil
             isShowingCouldntSend = true
@@ -606,6 +642,12 @@ final class ReminderForm: Identifiable {
         }
         isSaved = true
         return true
+    }
+
+    /// A send turned down for needing Pro (#477): the sheet shows the Pro screen. Always `false`.
+    private func turnedDownForPro() -> Bool {
+        needsProToSend = true
+        return false
     }
 
     /// A received reminder's Save: the reminder as it is, with the chosen tags and alarm sound,

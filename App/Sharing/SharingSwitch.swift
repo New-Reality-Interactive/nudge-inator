@@ -33,7 +33,7 @@ final class SharingSwitch {
     /// Makes the sharing model, or `nil` where the app has none to make.
     @ObservationIgnored private let make: () -> SharingModel?
     /// What a model on show reports to: the app model.
-    @ObservationIgnored private weak var host: (any ReceivedReminders & SenderNoticePosting)?
+    @ObservationIgnored private weak var host: (any ReceivedReminders & SenderNoticePosting & ProOwning)?
 
     /// `model` is on for this launch whatever the record says (the Debug stand-in, and tests). The
     /// record isn't written until the switch changes.
@@ -44,7 +44,7 @@ final class SharingSwitch {
     }
 
     /// Hands the model on show, if any, what it reports to, then makes sharing as the record says.
-    func start(reportingTo host: any ReceivedReminders & SenderNoticePosting) {
+    func start(reportingTo host: any ReceivedReminders & SenderNoticePosting & ProOwning) {
         self.host = host
         if case .on(let model) = state { adopt(model) }
         makeAsRecorded()
@@ -92,6 +92,7 @@ final class SharingSwitch {
         guard case .on(let model) = state else { return }
         model.receivedReminders = nil
         model.noticePoster = nil
+        model.pro = nil
         windDown(model)
     }
 
@@ -106,6 +107,7 @@ final class SharingSwitch {
     private func adopt(_ model: SharingModel) {
         model.receivedReminders = host
         model.noticePoster = host
+        model.pro = host?.pro
     }
 
     private func persist() {

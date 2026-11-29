@@ -13,11 +13,34 @@ struct SharingStore {
     let container: ModelContainer
     private var context: ModelContext { container.mainContext }
 
+    /// Opens the store, migrating one saved under an older schema.
     init(location: StoreLocation) throws {
         container = try ModelContainer(for: Self.schema, migrationPlan: SharingMigrationPlan.self, configurations: Self.configuration(for: location))
+        try backfillFirstSends()
     }
 
-    nonisolated private static let schema = Schema(versionedSchema: SharingSchemaV1.self)
+    nonisolated private static let schema = Schema(versionedSchema: SharingSchemaV2.self)
+
+    /// Gives each connection from before schema version 2 that this person had sent to the time of
+    /// its earliest sent copy, so a free person keeps the Free connection they already send to
+    /// (#477). The lightweight stage can only add the property empty; a connection never sent to
+    /// stays empty, and a later open finds nothing to fill.
+    private func backfillFirstSends() throws {
+        let connections = try context.fetch(FetchDescriptor<ConnectionRecord>(predicate: #Predicate { $0.firstSentAt == nil }))
+        guard !connections.isEmpty else { return }
+        let copies = try context.fetch(FetchDescriptor<SentCopyRecord>())
+        var earliest: [UUID: Date] = [:]
+        for copy in copies {
+            earliest[copy.connectionID] = min(earliest[copy.connectionID] ?? copy.createdAt, copy.createdAt)
+        }
+        var filled = false
+        for connection in connections {
+            guard let first = earliest[connection.id] else { continue }
+            connection.firstSentAt = first
+            filled = true
+        }
+        if filled { try context.save() }
+    }
 
     /// The store's file name in the App Group, which isn't the reminder store's: SwiftData's default
     /// name would open the reminder store's file.
@@ -76,6 +99,7 @@ struct SharingStore {
             record.address = connection.address
             record.invitedAt = connection.invitedAt
             record.connectedAt = connection.connectedAt
+            record.firstSentAt = connection.firstSentAt
         }
         records.values.forEach(context.delete)
     }
@@ -159,7 +183,8 @@ struct SharingStore {
                     theirLastSynced: $0.theirLastSynced,
                     address: $0.address,
                     invitedAt: $0.invitedAt,
-                    connectedAt: $0.connectedAt
+                    connectedAt: $0.connectedAt,
+                    firstSentAt: $0.firstSentAt
                 )
             },
             sentReminders: try sentReminders.map { try $0.sentReminder() },
