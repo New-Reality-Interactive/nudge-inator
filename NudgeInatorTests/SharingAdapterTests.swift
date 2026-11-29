@@ -29,7 +29,7 @@ struct SharingAdapterTests {
         /// Fails to open the sharing store while set, as a locked or damaged file would.
         var sharingStoreOpens = true
         /// The purchase seam faked (#475): Pro unless a test says otherwise, as sharing was before
-        /// the Free connection (#477), so a sharing test can send to everyone.
+        /// sending needed Pro (#477, #540), so a sharing test can send to everyone.
         let purchasing: FakeProPurchasing
         private(set) var model: AppModel!
 

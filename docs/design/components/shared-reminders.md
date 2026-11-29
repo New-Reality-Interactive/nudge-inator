@@ -152,16 +152,12 @@ sharing paused and offline banner.
   `icloud.slash`, `wifi.slash`, `minus`. Also used here: `pause` and `info.circle`. How Sharing Works
   uses `iphone`, `arrow.forward` (it flips in right to left), `icloud`, `paperplane`, `eye`, `hand.raised`, `lock`, `clock`, `person.2`,
   `person.badge.plus`, `list.bullet.rectangle`, `checkmark.circle.fill`, `bell` and `info.circle`.
-- **Pro badge** (#477, the mockup `2026-11-28-pro-screen`): for a person without Pro, a Send To row
-  they can't send to has a `Pro` capsule (caption semibold, secondary label, the strength badge's
-  neutral border) in place of a checkmark, and tapping it opens the Pro screen as a page of the
-  sheet. VoiceOver reads "<name>, Pro" with the hint "Without Pro, you can only send to one
-  Connection.", the footer's words (the developer's wording at the phone check, which the mockup's
-  "needs Pro" hint gave way to). The footer names the Free connection when it is listed with
-  others: "Without Pro, you send to <name>. Each gets their own copy, at this strength, and it won't
-  nudge you." When someone is badged but the Free connection isn't listed (a waiting Invite holds
-  it) or isn't chosen yet, it reads "Without Pro, you can only send to one Connection." with the
-  same second sentence (two states the mockup doesn't draw). With Pro, or with no one badged, it is
-  the usual "Choose one or more people." Invite Someone, for such a person who already holds it,
-  opens the Pro screen in a sheet with Cancel instead of the Invite sheet; buying Pro there turns
-  it into the Invite sheet.
+- **Pro badge** (#477, #540, the mockup `2026-11-29-sending-needs-pro`): Pro sends and anyone
+  receives. For a person without Pro, every Send To row has a `Pro` capsule (caption semibold,
+  secondary label, the strength badge's neutral border) in place of a checkmark, and tapping it
+  opens the Pro screen as a page of the sheet. The footer is one line, "Sending reminders needs
+  Pro. You can still receive them.", and VoiceOver reads each row as "<name>, Pro" with that line as
+  its hint. With Pro, it is the usual "Choose one or more people." Invite Someone, and Invite
+  Someone New on the form, open the Pro screen in a sheet with Cancel instead of the Invite sheet
+  for a person without Pro; buying Pro there turns it into the Invite sheet. Save on a change to a
+  reminder already sent opens the Pro screen as a page of the form.

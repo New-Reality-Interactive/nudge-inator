@@ -39,11 +39,9 @@ private struct InviteFlow: ViewModifier {
     }
 }
 
-/// Invite Someone's sheet, or for a person without Pro who already holds their Free connection,
-/// the Pro screen in its place, so no Invite is sent (#477). Which one is settled as the sheet
-/// opens: an Invite sent from it holds the Free connection, and mustn't turn it into the Pro screen.
-/// It turns into the Invite sheet once Pro is bought, and into the Pro screen if an Invite is
-/// turned down for needing Pro (the Free connection taken while the sheet was open).
+/// Invite Someone's sheet, or for a person without Pro the Pro screen in its place, so no Invite is
+/// sent (#540). It turns into the Invite sheet once Pro is bought, and into the Pro screen if an
+/// Invite is turned down for needing Pro (Pro lost while the sheet was open).
 private struct InviteOrProSheet: View {
     let sharing: SharingModel
     let replacing: UUID?
@@ -56,7 +54,7 @@ private struct InviteOrProSheet: View {
         self.sharing = sharing
         self.replacing = replacing
         self.onInvited = onInvited
-        _showsPro = State(initialValue: !sharing.mayInvite(replacing: replacing))
+        _showsPro = State(initialValue: !sharing.isPro)
     }
 
     var body: some View {

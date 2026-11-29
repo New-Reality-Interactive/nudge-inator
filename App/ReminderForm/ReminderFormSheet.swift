@@ -104,7 +104,7 @@ struct ReminderFormSheet: View {
                 if form.save(to: model) {
                     dismiss()
                 } else if form.needsProToSend {
-                    // It would send beyond the Free connection (#477): the Pro screen says why.
+                    // Sending needs Pro (#540): the Pro screen says why.
                     form.needsProToSend = false
                     pages.append(.pro)
                 }
@@ -127,8 +127,8 @@ enum ReminderFormPage: Hashable {
     case sendTo
     /// The alarm sound picker, for this reminder (#230).
     case sound
-    /// The Pro screen (#477): from a receive-only Connection on Send To, or an Add or Save that
-    /// would send beyond the Free connection.
+    /// The Pro screen (#540): from a Connection on Send To without Pro, or an Add or Save that
+    /// would send without it.
     case pro
 }
 

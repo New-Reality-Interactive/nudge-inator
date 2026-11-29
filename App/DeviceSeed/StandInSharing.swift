@@ -8,7 +8,7 @@ import SwiftUI
 /// launch with `NUDGE_SHARING_STANDIN=seeded` (a connection and two invites, one 3 days old),
 /// `=sent` (those, and two reminders already delivered to Riley, ticket 207), `=names` (four connected
 /// people, one a reminder sent to each, whose names show the locale's order, #335), `=free` (Maya
-/// Torres the Free connection, sent one reminder, and Sam Okafor, who invited this person, #477) or
+/// Torres and Sam Okafor connected, Maya sent one reminder, for a person without Pro, #540) or
 /// `=empty` gets a
 /// stand-in adapter over an in-memory sharing store. `=off` (#389) is `empty` with Sharing off
 /// until the person turns it on; each such launch first sets the Sharing switch off, so a launch with
@@ -62,10 +62,6 @@ enum StandInSharing {
             logger.error("No stand-in sharing called \(other, privacy: .public): use seeded, sent, names, free, empty or off")
             return nil
         }
-        // Each Connection sent to has its first send's time, as a send keeps it (#477).
-        for copy in seed.sentCopies.sorted(by: { $0.createdAt < $1.createdAt }) {
-            seed.noteSent(to: [copy.connectionID], at: copy.createdAt)
-        }
         var opened: SharingStore?
         let adapter = StandInSharingAdapter()
         for copy in seed.sentCopies {
@@ -118,10 +114,10 @@ enum StandInSharing {
         return data
     }
 
-    /// For the phone check of the Free connection (#477), as the mockup's Pro badge state: Maya
-    /// Torres connected 12 days ago and sent one reminder, Take the bins out, so she is the Free
-    /// connection; Sam Okafor connected 5 days ago through an Invite he sent, so Send To shows him
-    /// with the Pro badge.
+    /// For the phone check of sending without Pro (#540), as the `2026-11-29-sending-needs-pro`
+    /// mockup: Maya Torres connected 12 days ago through this person's Invite and sent one
+    /// reminder, Take the bins out, before Pro was gone; Sam Okafor connected 5 days ago through an
+    /// Invite he sent. Without Pro, Send To shows both with the Pro badge.
     private static func freeSeeded(now: Date) -> SharingData {
         let day: TimeInterval = 24 * 60 * 60
         let maya = SharingConnection(id: UUID(), name: "Maya Torres", state: .connected, address: "maya.torres@icloud.com", invitedAt: now.addingTimeInterval(-13 * day), connectedAt: now.addingTimeInterval(-12 * day))

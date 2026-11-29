@@ -69,14 +69,14 @@ struct SendToSection: View {
 struct SendToPage: View {
     @Bindable var form: ReminderForm
     @Binding var isInviting: Bool
-    /// Opens the Pro screen as a page of the sheet: a receive-only Connection's row (#477).
+    /// Opens the Pro screen as a page of the sheet: a Connection's row without Pro (#540).
     let showPro: () -> Void
 
     var body: some View {
         Form {
             Section {
                 ForEach(form.sendToChoices) { connection in
-                    if form.needsPro(toSendTo: connection.id) {
+                    if form.sendingNeedsPro {
                         ReceiveOnlyRow(name: connection.name, showPro: showPro)
                     } else {
                         // The person's own name, never translated.
@@ -103,12 +103,8 @@ struct SendToPage: View {
                 case .anyNumber:
                     Text("Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you.",
                          comment: "Under the Send To page's list of people.")
-                case .freeConnection(let name):
-                    Text("Without Pro, you send to \(name). Each gets their own copy, at this strength, and it won't nudge you.",
-                         comment: "Under the Send To page's list of people, for a person without Pro. The argument is the whole name of the one Connection they can send to, such as \"Maya Torres\".")
-                case .oneConnection:
-                    Text("Without Pro, you can only send to one Connection. Each gets their own copy, at this strength, and it won't nudge you.",
-                         comment: "Under the Send To page's list of people, for a person without Pro whose one Connection isn't chosen yet or is still an Invite.")
+                case .needsPro:
+                    Text(ReceiveOnlyRow.needsPro)
                 }
             }
         }
@@ -118,11 +114,15 @@ struct SendToPage: View {
     }
 }
 
-/// A Connection the person can't send to without Pro (#477): their name and the Pro badge in place
-/// of a checkmark. Tapping it opens the Pro screen and chooses no one.
+/// A Connection, for a person without Pro (#540): their name and the Pro badge in place of a
+/// checkmark. Tapping it opens the Pro screen and chooses no one.
 private struct ReceiveOnlyRow: View {
     let name: String
     let showPro: () -> Void
+
+    /// The page's footer without Pro, and each row's VoiceOver hint (the approved
+    /// `2026-11-29-sending-needs-pro` mockup).
+    static let needsPro = LocalizedStringResource("Sending reminders needs Pro. You can still receive them.", comment: "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen.")
 
     var body: some View {
         Button(action: showPro) {
@@ -136,7 +136,7 @@ private struct ReceiveOnlyRow: View {
         }
         // "Sam Okafor, Pro", then why, in the footer's words.
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("Without Pro, you can only send to one Connection.", comment: "VoiceOver hint on a Send To row the person can't send to without Pro: tapping it opens the Pro screen. The same words as the page's footer."))
+        .accessibilityHint(Text(Self.needsPro))
     }
 }
 

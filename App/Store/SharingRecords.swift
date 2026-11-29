@@ -23,9 +23,6 @@ final class ConnectionRecord: IdentifiedRecord {
     var address: String?
     var invitedAt: Date?
     var connectedAt: Date?
-    /// `SharingConnection.firstSentAt` (schema version 2). A 1.6.0 store's connections arrive
-    /// without it, and `SharingStore` fills it in on open.
-    var firstSentAt: Date?
 
     init(id: UUID, position: Int) {
         self.id = id
