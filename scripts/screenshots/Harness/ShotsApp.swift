@@ -197,6 +197,8 @@ enum ShotsSeed {
             onboardingRecord: onboarding,
             settingsRecords: SettingsRecords(defaults: defaults),
             doneQueue: .temporary,
+            // The App Store as the simulator has it: no Pro product, so Pro isn't owned and has no price.
+            pro: ProModel(purchasing: StoreKitProPurchasing()),
             sharing: standIn,
             sharingSwitch: sharingSwitch,
             sharingTutorial: sharingTutorial,

@@ -1360,6 +1360,12 @@
     "Build" : {
       "comment" : "About page: row showing the app's build number, such as \"12\"."
     },
+    "Buy Pro" : {
+      "comment" : "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price."
+    },
+    "Buy Pro for %@" : {
+      "comment" : "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\"."
+    },
     "Can't Open Your Reminders" : {
       "comment" : "Title shown when the app can't read its stored reminders, for example before the first unlock after a restart."
     },
@@ -2018,8 +2024,11 @@
     "From the moment you turn it on until you turn it off, whatever your schedules say. It never ends by itself." : {
       "comment" : "How Quiet Hours Work, Quiet Now: under \"Holds every nudge\"."
     },
+    "Future Pro Features" : {
+      "comment" : "Pro screen: the row saying Pro features added in later updates come with Pro. It names no feature."
+    },
     "General" : {
-      "comment" : "Settings: header of the first section, with the About row."
+      "comment" : "Settings: header of the first section, with the About and Pro rows."
     },
     "Gentle" : {
       "comment" : "Strength name, in the form and the Reminders and Filter Sent sheets: the reminder nudges gently."
@@ -2085,6 +2094,9 @@
     },
     "In Settings, under Default Alarm Sound, choose the sound your alarms ring with." : {
       "comment" : "How Alarm Sounds Work, Pick Your Default Sound: the line under the heading. Default Alarm Sound is the Settings row."
+    },
+    "Included as they're added." : {
+      "comment" : "Pro screen: under Future Pro Features."
     },
     "Invitation to Nudge-inator" : {
       "comment" : "Invite email: the subject."
@@ -2575,6 +2587,9 @@
         }
       }
     },
+    "Nudge-inator Pro" : {
+      "comment" : "Pro screen: the heading, naming the purchase."
+    },
     "Nudge-inator Reminders" : {
       "comment" : "Invite: the title of the share the invite carries, which the invitation shows."
     },
@@ -2654,7 +2669,7 @@
       }
     },
     "OK" : {
-      "comment" : "A connection's page: dismisses the message that a change couldn't be saved.\nA sent reminder's details or Sent row: dismisses the message that the reminder couldn't be deleted.\nAccepting an invite: dismisses the Couldn't Accept the Invite message.\nAccepting an invite: dismisses the Invite Unavailable message.\nAn invited person's page: dismisses the message that canceling failed.\nDisconnect's sheet and Connection Ended: dismisses Couldn't Disconnect.\nInvite: dismisses the Already Connected message.\nInvite: dismisses the Link Copied message and closes the sheet.\nInvite: dismisses the message that the invite couldn't be made.\nSettings and Turn Off Sharing's sheet: dismisses Couldn't Turn Off Sharing.\nSettings: dismisses the message that deleting failed.\nThe Apple Account Changed sheet: closes it.\nThe Edit Reminder form: closes the form of a sent reminder that was deleted while it was open.\nThe reminder form: dismisses the message that the reminder couldn't be sent."
+      "comment" : "A connection's page: dismisses the message that a change couldn't be saved.\nA sent reminder's details or Sent row: dismisses the message that the reminder couldn't be deleted.\nAccepting an invite: dismisses the Couldn't Accept the Invite message.\nAccepting an invite: dismisses the Invite Unavailable message.\nAn invited person's page: dismisses the message that canceling failed.\nDisconnect's sheet and Connection Ended: dismisses Couldn't Disconnect.\nInvite: dismisses the Already Connected message.\nInvite: dismisses the Link Copied message and closes the sheet.\nInvite: dismisses the message that the invite couldn't be made.\nPro screen: dismisses the message after a Buy or Restore that didn't bring Pro.\nSettings and Turn Off Sharing's sheet: dismisses Couldn't Turn Off Sharing.\nSettings: dismisses the message that deleting failed.\nThe Apple Account Changed sheet: closes it.\nThe Edit Reminder form: closes the form of a sent reminder that was deleted while it was open.\nThe reminder form: dismisses the message that the reminder couldn't be sent."
     },
     "Off" : {
       "comment" : "A connection's page and the Connected sheet: Status Sharing is off.\nReminder details: Break Through Focus is off.\nSettings: status of the Alarms row when alarms are turned off.\nSettings: status of the Badges row when badges or notifications are turned off in iOS Settings.\nSettings: status of the Notifications row when notifications are turned off.\nSettings: the Quiet Hours row when no schedule is on, so quiet hours never hold a nudge."
@@ -2679,6 +2694,9 @@
     },
     "On · Time Sensitive off" : {
       "comment" : "Settings: status of the Notifications row when notifications are allowed but Time Sensitive is turned off."
+    },
+    "One purchase, yours to keep." : {
+      "comment" : "Pro screen, for a person without Pro: under the heading. Pro is a one-time purchase, not a subscription."
     },
     "One word. Spaces become hyphens. A reminder can have as many tags as you like." : {
       "comment" : "Under the Tags page's New Tag field."
@@ -2789,14 +2807,26 @@
     "Plays when a nudge arrives as an alarm. Other nudges use the standard notification sound." : {
       "comment" : "Under the alarm sound list, and under the reminder form's Sound row."
     },
+    "Premium Features" : {
+      "comment" : "Pro screen: the header over the list of what Pro adds."
+    },
     "Previous Day" : {
       "comment" : "My Day: the button (a back arrow) before the day label that shows the day before. Dimmed on the first day My Day can show."
     },
     "Privacy Policy" : {
       "comment" : "About page: row that opens the app's privacy policy on the website, in the web browser."
     },
+    "Pro" : {
+      "comment" : "Settings: the row that opens the Pro screen, for a person who has Pro."
+    },
+    "Pro is yours." : {
+      "comment" : "Pro screen, for a person who has Pro: under Thank You."
+    },
     "Pulse" : {
       "comment" : "Alarm sound name: a pulsing beep tone that ships with the app."
+    },
+    "Purchase Pro" : {
+      "comment" : "Settings: the row that opens the Pro screen, where Pro is bought or restored."
     },
     "Purchases couldn't be restored. Try again later." : {
       "comment" : "Pro screen: message after Restore Purchases failed, for example with no connection to the App Store."
@@ -2868,6 +2898,9 @@
           }
         }
       }
+    },
+    "Receiving reminders, and everything else, stays free." : {
+      "comment" : "Pro screen: under the list of what Pro adds, for a person without Pro."
     },
     "Relentless" : {
       "comment" : "Strength name, in the form and the Reminders and Filter Sent sheets: the reminder nudges hardest."
@@ -2958,6 +2991,9 @@
     "Rest Without Nudges" : {
       "comment" : "How Quiet Hours Work: the first page's heading, about what a quiet hours schedule is."
     },
+    "Restore Purchases" : {
+      "comment" : "Pro screen: asks the App Store again for Pro bought before, on this or another iPhone."
+    },
     "Resume Reminder" : {
       "comment" : "Reminder details: brings a paused reminder back at its next time."
     },
@@ -2997,8 +3033,14 @@
     "Send a Test Nudge" : {
       "comment" : "Settings: row that sends a notification in a few seconds, to see how a nudge looks."
     },
+    "Send reminders to all your Connections." : {
+      "comment" : "Pro screen: under Send to Everyone, what the feature does."
+    },
     "Send the Invite" : {
       "comment" : "How Sharing Works, Connect: the second numbered step."
+    },
+    "Send to Everyone" : {
+      "comment" : "Pro screen: what Pro adds, sending reminders to more than one Connection."
     },
     "Sent" : {
       "comment" : "An invited person's page: when the invite was sent.\nReminders tab: the Mine | Sent control's choice that shows the reminders the person sent to others.\nSettings: shown beside Send a Test Nudge for a few seconds after it was tapped, while the test nudge is on its way."
@@ -3221,6 +3263,9 @@
     "Test nudge" : {
       "comment" : "Title of the notification that Settings' Send a Test Nudge sends."
     },
+    "Thank You" : {
+      "comment" : "Pro screen: the heading for a person who has Pro."
+    },
     "That was the last nudge. It closes as Missed at %@." : {
       "comment" : "Nudge card: after the occurrence's last nudge. The placeholder is when it gives up or the next occurrence takes over, such as \"11:17 AM\"."
     },
@@ -3240,6 +3285,9 @@
     },
     "The invite still works. Try again." : {
       "comment" : "An invited person's page: under Couldn't Cancel the Invite."
+    },
+    "The price couldn't be loaded. Try again later." : {
+      "comment" : "Pro screen: under the dimmed Buy button when the App Store gave no price for Pro."
     },
     "The purchase couldn't be completed. Try again later." : {
       "comment" : "Pro screen: message after a Pro purchase failed, for example with no connection to the App Store. It doesn't say whether the person was charged, since that isn't known."
@@ -3580,6 +3628,9 @@
     },
     "Unknown" : {
       "comment" : "About page: shown for the version or build number when the app can't read it."
+    },
+    "Unlocked" : {
+      "comment" : "Settings: the Pro row's status once Pro is owned."
     },
     "Until %@" : {
       "comment" : "Settings: the Quiet Hours row while quiet hours hold nudges, with the time they get through again, such as \"Until 7:00 AM\"."

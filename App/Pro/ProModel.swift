@@ -20,6 +20,22 @@ enum ProRestoreOutcome: Sendable, Equatable {
     case cancelled
 }
 
+/// Pro's price as the Pro screen shows it (#476): from the App Store, in the person's own
+/// storefront and currency.
+enum ProPrice: Equatable {
+    /// The App Store hasn't answered yet.
+    case loading
+    /// Its price, formatted by the App Store, such as "$4.99".
+    case available(String)
+    /// The App Store has no Pro product, or can't be reached.
+    case unavailable
+
+    /// The price, once the App Store has given one.
+    var amount: String? {
+        if case .available(let amount) = self { amount } else { nil }
+    }
+}
+
 /// Shows Apple's purchase sheet for a product: the Pro screen's `PurchaseAction`, which Apple's
 /// docs ask SwiftUI apps to buy through, since it shows the sheet in the screen's own scene.
 typealias ProPurchaseSheet = @MainActor (Product) async throws -> Product.PurchaseResult
@@ -31,6 +47,9 @@ protocol ProPurchasing: AnyObject {
     /// Whether the App Store says this person owns Pro now: bought, restored, or shared by their
     /// family. A refunded or revoked purchase isn't owned.
     func ownsPro() async -> Bool
+    /// Pro's price, formatted by the App Store, or nil when it has no Pro product or can't be
+    /// reached.
+    func displayPrice() async -> String?
     /// Buys Pro through `sheet` and says how it ended.
     func buy(using sheet: ProPurchaseSheet) async throws -> ProPurchaseOutcome
     /// Asks the App Store for this person's purchases again, which shows Apple's sign-in prompt.
@@ -49,6 +68,8 @@ final class ProModel {
     private(set) var isPro = false
     /// What the last Buy or Restore that didn't bring Pro has to say, until it is shown.
     private(set) var message: ProMessage?
+    /// Pro's price, for Buy, once `loadPrice()` has it.
+    private(set) var price = ProPrice.loading
     private let purchasing: any ProPurchasing
     /// Listens for transaction changes, made at launch.
     private var listening: Task<Void, Never>?
@@ -95,6 +116,13 @@ final class ProModel {
         guard this == checks else { return }
         isPro = owns
         if owns, message == .nothingToRestore { message = nil }
+    }
+
+    /// Asks the App Store for Pro's price, each time the Pro screen shows. A price it gave before
+    /// stays when a later ask fails, so Buy isn't dimmed by a moment without a connection.
+    func loadPrice() async {
+        let answer = await purchasing.displayPrice()
+        price = (answer ?? price.amount).map(ProPrice.available) ?? .unavailable
     }
 
     /// The person's Buy: Apple's purchase sheet, shown by `sheet`, then Pro at once if it went
