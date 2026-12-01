@@ -378,8 +378,8 @@ fi
 # The device seed is Debug-only (#134). Builds Release for the simulator, which needs the SDK but
 # no simulator to be booted; skipped with the simulator steps, as CI runs them.
 if [ ${#udids[@]} -gt 0 ]; then
-  step "A Release build holds no device-seed code"
-  scripts/check-release-has-no-seed.sh || failed+=("release-has-seed")
+  step "A Release build holds no device-seed or Debug refund code"
+  scripts/check-release-has-no-seed.sh || failed+=("release-has-debug-code")
 fi
 
 echo

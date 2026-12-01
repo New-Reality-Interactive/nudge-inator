@@ -41,7 +41,8 @@ enum ProPrice: Equatable {
 typealias ProPurchaseSheet = @MainActor (Product) async throws -> Product.PurchaseResult
 
 /// The one door to the App Store for Pro (#475): the app model's `ProModel` asks it, and nothing
-/// else touches StoreKit. Tests fake it as free, Pro and revoked.
+/// else touches StoreKit, but for a Debug build's refund sheet. Tests fake it as free, Pro and
+/// revoked.
 @MainActor
 protocol ProPurchasing: AnyObject {
     /// Whether the App Store says this person owns Pro now: bought, restored, or shared by their

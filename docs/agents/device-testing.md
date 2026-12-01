@@ -12,7 +12,7 @@ The matrix's simulators were created by hand on that Mac, which is why `scripts/
 
 An iPhone 15 on iOS 27.2.1 (updated from 27.0.1 on 2026-11-09; "Brian's iPhone" in `xcrun devicectl list devices`). It is the only one, which is why the iOS 26 path behind `if #available` is covered only by the tests `scripts/test.sh` runs on the iOS 26.5 simulator. Since the developer retired the simulator screenshot runs (2026-11-09), nothing looks at that path on screen: a known gap, accepted. If a phone on iOS 26.x arrives, record it here and change that rule.
 
-The iPhone is the developer's personal phone, signed in to their own Apple Account: only Nudge-inator's data on it is disposable. A check that needs an iCloud sign-out, a sign-in or another account-level change runs on the iPad instead: an iPad (10th generation) on iPadOS 27.2.1 ("Brian's iPad"), signed in to the test Apple Account, with Developer Mode on and registered in the developer account (2026-11-13, #216). The iPhone-only app runs there in compatibility mode. Its first build needs `-allowProvisioningDeviceRegistration` beside `-allowProvisioningUpdates` to register a new device.
+The iPhone is the developer's personal phone, signed in to their own Apple Account: only Nudge-inator's data on it is disposable. A check that needs an iCloud sign-out, a sign-in or another account-level change runs on the iPad instead: an iPad (10th generation) on iPadOS 27.2.1 ("Brian's iPad"), signed in to the test Apple Account, with Developer Mode on and registered in the developer account (2026-11-13, #216). The iPhone-only app runs there in compatibility mode. Its first build needs `-allowProvisioningDeviceRegistration` beside `-allowProvisioningUpdates` to register a new device. The one sign-in the iPhone takes is a Sandbox Apple Account under Settings › Developer, which leaves their own account signed in (Sandbox purchases, below; the developer's decision, 2026-11-30, #482).
 
 ### History: the Intel Mac
 
@@ -53,6 +53,18 @@ For checks the person drives by hand (VoiceOver, landscape, tapping through scre
 ### Seeding test data
 
 Moved to [seeding-test-data.md](seeding-test-data.md), so a session reads it only when it needs it.
+
+## Sandbox purchases
+
+Buying, restoring and refunding Pro are checked on a build installed from Xcode (Manual device checks, above), not from TestFlight (the developer's decision, 2026-11-30, #482). Apple's "Testing Apple In-App Purchases with sandbox" confirms that a development-signed build uses the sandbox and charges nothing, once the Account Holder has signed the Paid Applications Agreement and the product is set up in App Store Connect.
+
+The steps in Settings and App Store Connect are the developer's, in the walkthrough, since no script can make them: these are manual checks, outside the automatic cleanup. **Account Settings** below is Settings › Developer › the sandbox account › Manage.
+
+- The account is a **Sandbox Apple Account** made in App Store Connect (Users and Access, Sandbox), with an email that isn't an Apple Account. On the device it appears under Settings › Developer after the first purchase attempt; the person's own Apple Account stays signed in. Sign it out when the check ends.
+- A refund is the Pro screen's **Refund Pro**, under Thank You, in Debug builds only. It opens Apple's refund sheet, and the sandbox approves any reason, unless `DECLINE` (declined) or `GRANT_PRORATED` is typed under Other. Run it on the buyer's device, and stay in the app until Pro is gone: the app also checks Pro each time it comes back to the front, which would hide a refund it didn't see while open (whether Apple's sheet counts as leaving is a device check).
+- An offer code is redeemed in Account Settings › Initiate Transaction › Offer Codes, since the app has no redemption of its own (Apple's "Supporting offer codes in your app").
+- Family Sharing is checked with a Sandbox Test Family (App Store Connect), with Family Sharing on for the product. Each member's account has its own device, or they sign in on one in turn. Account Settings › Family Sharing starts or stops a member's sharing; stopping takes the shared Pro away.
+- To buy again, or to see a code unlock Pro on an account that owns it: clear the purchase history (Account Settings › Clear Purchase History, or App Store Connect), then sign the sandbox account out, which clears the device's cache, and back in.
 
 ## Archive and upload (TestFlight)
 

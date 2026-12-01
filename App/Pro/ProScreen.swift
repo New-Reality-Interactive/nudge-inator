@@ -34,6 +34,11 @@ struct ProScreen: View {
             if !pro.isPro {
                 actions
             }
+            #if DEBUG
+            if pro.isPro {
+                DebugProRefundSection()
+            }
+            #endif
         }
         .centeredInReadableColumn()
         // The header names the screen, so the bar has only Back (the mockup).
