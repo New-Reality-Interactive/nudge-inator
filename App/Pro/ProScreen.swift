@@ -78,7 +78,11 @@ struct ProScreen: View {
         Section {
             VStack(spacing: Design.Spacing.s3) {
                 Button(action: buy) {
-                    buyLabel.frame(maxWidth: .infinity)
+                    buyLabel
+                        // DESIGN.md's on-accent: white on the light accent, black on the dark one.
+                        // Set explicitly: the prominent style drew white in dark mode (#546).
+                        .foregroundStyle(Color.onAccent)
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isBusy || pro.price.amount == nil)
