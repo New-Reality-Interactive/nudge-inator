@@ -112,7 +112,7 @@ next step. Ticket input for a bug carries the same state in its Context.
     `xcrun simctl list devices booted` lists none: no simulator stays running once a ticket's PR
     has merged. If the ticket went sideways, suggest `/retro` before `/clear`.
 11. Find the next ticket: the lowest-numbered open sub-issue of the feature's spec with no open
-    blocker. If none is left, the feature is ready to release: follow
+    blocker. If none is left, or only ones that need the released build (`release.md`), the feature is ready to release: follow
     `release.md`, and tell the developer which steps are theirs.
 12. Add its **Before you start** to the issue body, and any of the ticket sections (below) it lacks (an older ticket does), and give the developer one line, then stop:
 

@@ -1,8 +1,9 @@
 import os
 import StoreKit
 
-/// The purchase seam over StoreKit 2 (#475), the only code that talks to the App Store. Purchases
-/// are checked on the iPhone with StoreKit's own verification: no server, no account.
+/// The purchase seam over StoreKit 2 (#475), the only code that talks to the App Store, apart from
+/// Apple's refund sheet in a Debug build (`DebugProRefundSection`). Purchases are checked on the
+/// iPhone with StoreKit's own verification: no server, no account.
 @MainActor
 final class StoreKitProPurchasing: ProPurchasing {
     /// Pro's product in App Store Connect (#482).
@@ -16,16 +17,21 @@ final class StoreKitProPurchasing: ProPurchasing {
         case unknownResult
     }
 
-    /// Apple's docs: current entitlements leave out a refunded or revoked purchase, and hold one a
-    /// family member shared. A transaction StoreKit couldn't verify doesn't count.
     func ownsPro() async -> Bool {
+        await Self.ownedTransaction() != nil
+    }
+
+    /// The transaction that gives this person Pro now, if one does. Apple's docs: current
+    /// entitlements leave out a refunded or revoked purchase, and hold one a family member shared. A
+    /// transaction StoreKit couldn't verify doesn't count.
+    static func ownedTransaction() async -> Transaction? {
         for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result, transaction.productID == Self.productID,
+            if case .verified(let transaction) = result, transaction.productID == productID,
                 transaction.revocationDate == nil {
-                return true
+                return transaction
             }
         }
-        return false
+        return nil
     }
 
     func displayPrice() async -> String? {
