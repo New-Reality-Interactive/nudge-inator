@@ -82,6 +82,9 @@ struct ProScreen: View {
                         // DESIGN.md's on-accent: white on the light accent, black on the dark one.
                         // Set explicitly: the prominent style drew white in dark mode (#546).
                         .foregroundStyle(Color.onAccent)
+                        // Wraps at the largest text size, so the price isn't cut off.
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
