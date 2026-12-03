@@ -145,6 +145,122 @@ struct ProModelTests {
         #expect(model.message == nil)
     }
 
+    // MARK: Working (#545)
+
+    @Test func nothingIsWorkingAtFirst() {
+        let model = ProModel(purchasing: FakeProPurchasing())
+        #expect(model.working == nil)
+    }
+
+    /// From the tap on Restore Purchases, through Apple's sign-in prompt.
+    @Test func restoreWorksWhileTheSignInPromptIsUp() async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.holdsPrompts = true
+        let model = ProModel(purchasing: purchasing)
+        let restoring = Task { await model.restore() }
+        await waitUntil { purchasing.heldPrompts.count == 1 }
+        #expect(model.working == .restoring)
+        purchasing.closeHeldPrompt()
+        await restoring.value
+        #expect(model.working == nil)
+    }
+
+    /// From the tap on Buy, through Apple's purchase sheet.
+    @Test func buyWorksWhileThePurchaseSheetIsUp() async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.holdsPrompts = true
+        let model = ProModel(purchasing: purchasing)
+        let buying = Task { await model.buy(using: FakeProPurchasing.noSheet) }
+        await waitUntil { purchasing.heldPrompts.count == 1 }
+        #expect(model.working == .buying)
+        purchasing.closeHeldPrompt()
+        await buying.value
+        #expect(model.working == nil)
+        #expect(model.isPro)
+    }
+
+    /// A second tap, on either button, while the first one's work is under way starts nothing.
+    @Test func aSecondTapWhileWorkingStartsNothing() async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.holdsPrompts = true
+        let model = ProModel(purchasing: purchasing)
+        let first = Task { await model.restore() }
+        let again = Task { await model.restore() }
+        let buy = Task { await model.buy(using: FakeProPurchasing.noSheet) }
+        await waitUntil { purchasing.heldPrompts.count == 3 }
+        #expect(purchasing.restoreCount == 1)
+        #expect(purchasing.buyCount == 0)
+        #expect(model.working == .restoring)
+        while !purchasing.heldPrompts.isEmpty { purchasing.closeHeldPrompt() }
+        await first.value
+        await again.value
+        await buy.value
+        #expect(model.working == nil)
+    }
+
+    @Test func aFailedRestoreStopsWorkingAndSaysSo() async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.restoreResult = .failure(FakePurchaseError())
+        let model = ProModel(purchasing: purchasing)
+        await model.restore()
+        #expect(model.working == nil)
+        #expect(model.message == .restoreFailed)
+    }
+
+    /// After the prompt closes, the App Store is checked: Restore still works, and "nothing to
+    /// restore" waits until it is done.
+    @Test func restoreWorksUntilItsMessageShows() async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.holdsAnswers = true
+        let model = ProModel(purchasing: purchasing)
+        let restoring = Task { await model.restore() }
+        await waitUntil { purchasing.heldChecks.count == 1 }
+        #expect(model.working == .restoring)
+        #expect(model.message == nil)
+        purchasing.answerHeldCheck(0)
+        await restoring.value
+        #expect(model.working == nil)
+        #expect(model.message == .nothingToRestore)
+    }
+
+    /// Closing Apple's sign-in prompt ends Restore with nothing said.
+    @Test func aCancelledRestoreStopsWorkingAndSaysNothing() async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.restoreResult = .success(.cancelled)
+        let model = ProModel(purchasing: purchasing)
+        await model.restore()
+        #expect(model.working == nil)
+        #expect(model.message == nil)
+    }
+
+    @Test func aRestoreThatBringsProStopsWorking() async {
+        let model = ProModel(purchasing: FakeProPurchasing(owns: true))
+        await model.restore()
+        #expect(model.working == nil)
+        #expect(model.isPro)
+    }
+
+    /// After Apple's purchase sheet closes, the purchase is checked: Buy still works, and its message
+    /// waits until it is done, so the alert never shows over a busy screen.
+    @Test(arguments: unfinishedBuys)
+    func aBuyThatDoesNotGoThroughWorksUntilItsMessageShows(
+        result: Result<ProPurchaseOutcome, any Error>,
+        message: ProMessage
+    ) async {
+        let purchasing = FakeProPurchasing(owns: false)
+        purchasing.buyResult = result
+        purchasing.holdsAnswers = true
+        let model = ProModel(purchasing: purchasing)
+        let buying = Task { await model.buy(using: FakeProPurchasing.noSheet) }
+        await waitUntil { purchasing.heldChecks.count == 1 }
+        #expect(model.working == .buying)
+        #expect(model.message == nil)
+        purchasing.answerHeldCheck(0)
+        await buying.value
+        #expect(model.working == nil)
+        #expect(model.message == message)
+    }
+
     // MARK: Changes while the app runs
 
     /// A check asked before a purchase answers after a check asked since: the newer answer stays.

@@ -16,6 +16,11 @@ final class FakeProPurchasing: ProPurchasing {
     var priceAnswer: String? = "$4.99"
     /// While true, each `ownsPro()` waits until `answerHeldCheck(_:)` lets it answer.
     var holdsAnswers = false
+    /// While true, each Buy or Restore waits, as with Apple's sheet or sign-in prompt up, until
+    /// `closeHeldPrompt()` lets it answer.
+    var holdsPrompts = false
+    /// The Buys and Restores waiting for their answer, oldest first.
+    private(set) var heldPrompts: [CheckedContinuation<Void, Never>] = []
     private(set) var buyCount = 0
     private(set) var restoreCount = 0
     /// How many times the model asked for the change stream.
@@ -42,12 +47,24 @@ final class FakeProPurchasing: ProPurchasing {
         heldChecks.remove(at: index).resume()
     }
 
+    /// Lets the oldest held Buy or Restore answer.
+    func closeHeldPrompt() {
+        heldPrompts.removeFirst().resume()
+    }
+
+    private func waitWhileHeld() async {
+        if holdsPrompts {
+            await withCheckedContinuation { heldPrompts.append($0) }
+        }
+    }
+
     func displayPrice() async -> String? {
         priceAnswer
     }
 
     func buy(using sheet: ProPurchaseSheet) async throws -> ProPurchaseOutcome {
         buyCount += 1
+        await waitWhileHeld()
         let outcome = try buyResult.get()
         if outcome == .bought { owns = true }
         return outcome
@@ -55,6 +72,7 @@ final class FakeProPurchasing: ProPurchasing {
 
     func restore() async throws -> ProRestoreOutcome {
         restoreCount += 1
+        await waitWhileHeld()
         return try restoreResult.get()
     }
 
