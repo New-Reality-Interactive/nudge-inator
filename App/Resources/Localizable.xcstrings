@@ -2899,7 +2899,7 @@
         }
       }
     },
-    "Receiving reminders, and everything else, stays free." : {
+    "Your own reminders and the ones you receive stay free." : {
       "comment" : "Pro screen: under the list of what Pro adds, for a person without Pro."
     },
     "Relentless" : {
@@ -3027,20 +3027,20 @@
     "Send With" : {
       "comment" : "Invite Someone: heading of the list of ways to send the invite."
     },
+    "Send Reminders" : {
+      "comment" : "Pro screen: what Pro adds, sending reminders and Invites."
+    },
     "Send a Reminder" : {
       "comment" : "How Sharing Works: the third page's heading, about sending a reminder to a connection."
     },
     "Send a Test Nudge" : {
       "comment" : "Settings: row that sends a notification in a few seconds, to see how a nudge looks."
     },
-    "Send reminders to all your Connections." : {
-      "comment" : "Pro screen: under Send to Everyone, what the feature does."
-    },
     "Send the Invite" : {
       "comment" : "How Sharing Works, Connect: the second numbered step."
     },
-    "Send to Everyone" : {
-      "comment" : "Pro screen: what Pro adds, sending reminders to more than one Connection."
+    "Send reminders and Invites to your Connections." : {
+      "comment" : "Pro screen: under Send Reminders, what the feature does."
     },
     "Sending reminders needs Pro. You can still receive them." : {
       "comment" : "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen."
