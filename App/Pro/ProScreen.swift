@@ -27,7 +27,7 @@ struct ProScreen: View {
                 }
             } footer: {
                 if !pro.isPro {
-                    Text("Receiving reminders, and everything else, stays free.",
+                    Text("Your own reminders and the ones you receive stay free.",
                          comment: "Pro screen: under the list of what Pro adds, for a person without Pro.")
                 }
             }
@@ -61,8 +61,8 @@ struct ProScreen: View {
         SettingsRow(
             tile: .tileBlue,
             symbol: "person.2",
-            title: Text("Send to Everyone", comment: "Pro screen: what Pro adds, sending reminders to more than one Connection."),
-            value: Text("Send reminders to all your Connections.", comment: "Pro screen: under Send to Everyone, what the feature does."),
+            title: Text("Send Reminders", comment: "Pro screen: what Pro adds, sending reminders and Invites."),
+            value: Text("Send reminders and Invites to your Connections.", comment: "Pro screen: under Send Reminders, what the feature does."),
             valueFont: .subheadline
         )
         SettingsRow(
