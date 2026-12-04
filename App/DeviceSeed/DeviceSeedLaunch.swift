@@ -69,6 +69,7 @@ struct ModelSeedTarget: SeedTarget {
         case .remindersSort: SeedSettingText.text(of: model.remindersSort)
         case .quietHours: SeedSettingText.text(of: model.quietHours)
         case .quietHoursTutorial: model.isQuietHoursTutorialDue ? SeedSeenText.unseen : SeedSeenText.seen
+        case .onboarding: model.isOnboardingFinished ? SeedSeenText.seen : SeedSeenText.unseen
         }
     }
 
@@ -98,6 +99,12 @@ struct ModelSeedTarget: SeedTarget {
             switch value {
             case SeedSeenText.seen: model.quietHoursTutorialClosed()
             case SeedSeenText.unseen: model.markQuietHoursTutorialUnseen()
+            default: break
+            }
+        case .onboarding:
+            switch value {
+            case SeedSeenText.seen: model.seedOnboarding(finished: true)
+            case SeedSeenText.unseen: model.seedOnboarding(finished: false)
             default: break
             }
         }

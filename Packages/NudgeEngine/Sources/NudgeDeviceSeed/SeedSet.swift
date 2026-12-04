@@ -13,6 +13,8 @@ public enum SeedSetting: String, Sendable {
     case quietHours
     /// Whether How Quiet Hours Work has been seen (#468): `seen` or `unseen`.
     case quietHoursTutorial
+    /// Whether onboarding has finished (#547): `seen` or `unseen`.
+    case onboarding
 }
 
 /// The value of a seen-flag setting, such as `.quietHoursTutorial`: how a set and the record write it.
@@ -202,6 +204,6 @@ extension SeedSet {
     }
 
     /// Every set a launch can name.
-    public static let all: [SeedSet] = [.search, .dueDates, .swipeTiles, .tagSearch, .lastTag, .nameOrder, .deliveredNudges, .keptOrder, .received, .fromOthers, .rowSwipes, .urgencyCards, .alarmSound, .detailsSound, .useForAll, .missedNote, .quietHoursPage, .quietHoursNone, .quietHoursTutorial, .quietHoursBanner, .quietHoursBannerEmpty, .quietHoursWindow, .quietHoursRinging, .quietHoursEdit, .quietHoursQuietNow, .myDayDays]
+    public static let all: [SeedSet] = [.search, .dueDates, .swipeTiles, .tagSearch, .lastTag, .nameOrder, .deliveredNudges, .keptOrder, .received, .fromOthers, .rowSwipes, .urgencyCards, .alarmSound, .detailsSound, .useForAll, .missedNote, .quietHoursPage, .quietHoursNone, .quietHoursTutorial, .quietHoursBanner, .quietHoursBannerEmpty, .quietHoursWindow, .quietHoursRinging, .quietHoursEdit, .quietHoursQuietNow, .myDayDays, .onboarding]
 }
 #endif

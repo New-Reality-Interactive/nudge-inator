@@ -206,6 +206,7 @@ private struct InviteSheet: View {
                 if isPreparing { ProgressView() }
                 Text("Invite", comment: "Invite Someone: sends the invite to the person chosen.")
             }
+            .prominentButtonLabel() // the spinner too, as on Pro's Buy
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)

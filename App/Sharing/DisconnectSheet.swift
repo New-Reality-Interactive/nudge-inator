@@ -107,6 +107,7 @@ struct DisconnectSheet: View {
         if endedByThem {
             Button(action: choose) {
                 Text("Continue", comment: "The Connection Ended sheet: does the chosen Remove or Keep and closes the sheet.")
+                    .prominentButtonLabel()
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
