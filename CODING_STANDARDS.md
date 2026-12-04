@@ -25,6 +25,7 @@ Apple's "Managing model data in your app" and WWDC23 "Discover Observation in Sw
 - Add a `#Preview` for each non-trivial view. One that uses a fixture from a `#if DEBUG` file sits inside `#if DEBUG` too, or the Release archive fails to compile.
 - The app turns to landscape, so lay out with size classes, safe areas and `ScrollView`/`List`, never fixed screen sizes. Put a screen's content in `TabScreen`, which centers it at `Design.Spacing.readableWidth`, and leave sheets to the system's full-screen adaptation in compact height.
 - Pin only controls that stay small at the largest text size. Words go inside the scroll view, so they scroll where they outgrow the screen (#516). `scripts/test.sh` fails on a `safeAreaInset` without `// Pinned: <reason>` on the line before; words pinned by a `safeAreaBar` are the review's to catch.
+- A system prominent button (`.borderedProminent`, `.glassProminent`) gets its label colour from `.prominentButtonLabel()`: on-accent text, or the secondary label while disabled (#547). `scripts/test.sh` fails on one whose label doesn't call it (#549); a custom `ButtonStyle` sets its own and is the review's to catch.
 
 ## Accessibility
 
