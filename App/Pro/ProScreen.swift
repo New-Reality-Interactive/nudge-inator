@@ -140,7 +140,9 @@ private struct ProWorkingLabel<Label: View>: View {
 
     var body: some View {
         HStack(spacing: Design.Spacing.s2) {
-            if isWorking { ProgressView() }
+            // Regular, not the buttons' large: the large spinner is taller than the label, so the
+            // button grew and Restore jumped down at the tap (#545's phone check).
+            if isWorking { ProgressView().controlSize(.regular) }
             label
         }
     }
