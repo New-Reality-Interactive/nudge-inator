@@ -205,12 +205,34 @@ struct DestructiveSheetButton: View {
     var body: some View {
         Button(role: .destructive, action: action) {
             title
-                // The prominent style's own label color isn't documented against an explicit tint.
-                .foregroundStyle(Color.onAccent)
+                .prominentButtonLabel()
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
         .tint(Color.negative)
+    }
+}
+
+extension View {
+    /// The label of a system prominent button (`.borderedProminent`), spinner included: DESIGN.md's
+    /// on-accent, or `{colors.secondary-label}` while the button is disabled (components/buttons.md).
+    /// Set explicitly: the prominent style drew the label white in dark mode, on the light dark-mode
+    /// accent (#546, #547), and isn't documented against an explicit tint.
+    func prominentButtonLabel() -> some View {
+        modifier(ProminentButtonLabel())
+    }
+}
+
+private struct ProminentButtonLabel: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        let color = isEnabled ? Color.onAccent : Color(uiColor: .secondaryLabel)
+        content
+            .foregroundStyle(color)
+            // A spinner takes the tint, not the foreground style (Apple's docs: `tint(_:)` replaced
+            // the progress style's own tint). Inside the label, so the button's fill keeps its own.
+            .tint(color)
     }
 }
 

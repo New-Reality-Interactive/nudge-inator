@@ -79,9 +79,7 @@ struct ProScreen: View {
                     // The spinner sits before the tapped button's label while it works, as on
                     // Invite's button (mockup `2026-12-03-pro-progress`, #545).
                     ProWorkingLabel(isWorking: pro.working == .buying) { buyLabel }
-                        // DESIGN.md's on-accent: white on the light accent, black on the dark one.
-                        // Set explicitly: the prominent style drew white in dark mode (#546).
-                        .foregroundStyle(Color.onAccent)
+                        .prominentButtonLabel()
                         // Wraps at the largest text size, so the price isn't cut off.
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

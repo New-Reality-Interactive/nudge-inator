@@ -29,8 +29,7 @@ struct AccountChangedSheet: View {
                 Section {
                     Button(action: onDismiss) {
                         Text("OK", comment: "The Apple Account Changed sheet: closes it.")
-                            // DESIGN.md's on-accent, set explicitly: the prominent style drew white in dark mode (#546).
-                            .foregroundStyle(Color.onAccent)
+                            .prominentButtonLabel()
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)

@@ -25,6 +25,7 @@ struct OnboardingView: View {
                 Button(action: continueToPrompts) {
                     Text("Continue", comment: "Onboarding: the only button, which goes on to the system's permission prompts.")
                         .fontWeight(.semibold)
+                        .prominentButtonLabel()
                         .frame(maxWidth: .infinity, minHeight: Design.Spacing.rowMin)
                 }
                 .buttonStyle(.borderedProminent)
