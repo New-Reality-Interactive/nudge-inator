@@ -205,6 +205,9 @@ private struct InviteSheet: View {
             HStack(spacing: Design.Spacing.s2) {
                 if isPreparing { ProgressView() }
                 Text("Invite", comment: "Invite Someone: sends the invite to the person chosen.")
+                    // DESIGN.md's on-accent, set explicitly: the prominent style drew white in dark mode (#546).
+                    // On the label alone: the spinner beside it keeps its own color.
+                    .foregroundStyle(Color.onAccent)
             }
             .frame(maxWidth: .infinity)
         }

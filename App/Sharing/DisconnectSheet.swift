@@ -107,6 +107,8 @@ struct DisconnectSheet: View {
         if endedByThem {
             Button(action: choose) {
                 Text("Continue", comment: "The Connection Ended sheet: does the chosen Remove or Keep and closes the sheet.")
+                    // DESIGN.md's on-accent, set explicitly: the prominent style drew white in dark mode (#546).
+                    .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

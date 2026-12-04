@@ -110,6 +110,8 @@ private struct AcceptedInviteSheet: View {
                     VStack(spacing: Design.Spacing.s3) {
                         Button(action: onDone) {
                             Text("Done", comment: "Accepting an invite: closes the Connected sheet.")
+                                // DESIGN.md's on-accent, set explicitly: the prominent style drew white in dark mode (#546).
+                                .foregroundStyle(Color.onAccent)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
