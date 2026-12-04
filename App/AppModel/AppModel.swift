@@ -111,6 +111,16 @@ final class AppModel {
     func markQuietHoursTutorialUnseen() {
         withMutation(keyPath: \.isQuietHoursTutorialDue) { quietHoursTutorial.isSeen = false }
     }
+
+    /// The device seed's (#547): whether onboarding has finished.
+    var isOnboardingFinished: Bool { onboardingRecord.isFinished }
+
+    /// The device seed's (#547): onboarding finished, or not, so its Welcome opens over the app as
+    /// on a fresh install, for its phone check.
+    func seedOnboarding(finished: Bool) {
+        onboardingRecord.isFinished = finished
+        onboarding = finished ? nil : .welcome
+    }
     #endif
 
     /// Whether How Sharing Works should open by itself now (#424): Sharing has just been turned on
