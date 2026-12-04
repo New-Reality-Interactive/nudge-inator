@@ -46,6 +46,9 @@ final class AppModel {
     }
 
     private let clock: any EngineClock
+    /// The time now by the model's clock, which the reminder forms read: the system's time in the
+    /// app, a test's or the screenshots harness's own elsewhere (#534).
+    var now: Date { clock.now }
     /// Opens the store at launch. A file that won't open is reported like one that can't be
     /// read, and App opened tries again.
     private let openStore: () throws -> ReminderStore

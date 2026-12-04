@@ -197,8 +197,7 @@ enum ShotsSeed {
             onboardingRecord: onboarding,
             settingsRecords: SettingsRecords(defaults: defaults),
             doneQueue: .temporary,
-            // The App Store as the simulator has it: no Pro product, so Pro isn't owned and has no price.
-            pro: ProModel(purchasing: StoreKitProPurchasing()),
+            pro: ShotsProPurchasing.model(),
             sharing: standIn,
             sharingSwitch: sharingSwitch,
             sharingTutorial: sharingTutorial,
@@ -420,4 +419,37 @@ enum ShotsSeed {
         let rule = RepeatRule(frequency: .weekly, weekdays: Set(weekdays), end: .count(8))!
         model.add(Reminder(title: "Plan the week", dueTime: dueTime, repeatRule: rule, strength: .gentle, breakThroughFocus: false))
     }
+}
+
+/// The App Store as a run asks for it (`SHOT_PRO`): `free` or `owned`, both with Pro at $4.99, for
+/// the App Store screenshots (#534), which show sending (Pro's) and the Pro screen's price. Without
+/// it, the App Store as the simulator has it: no Pro product, so Pro isn't owned and has no price.
+@MainActor
+final class ShotsProPurchasing: ProPurchasing {
+    /// `SHOT_PRO`'s values. The UI tests' `ShotPro` copies them, and the price: change both together.
+    enum Store: String {
+        case free, owned
+    }
+
+    private let store: Store
+
+    private init(store: Store) {
+        self.store = store
+    }
+
+    static func model(environment: [String: String] = ProcessInfo.processInfo.environment) -> ProModel {
+        guard let value = environment["SHOT_PRO"] else {
+            return ProModel(purchasing: StoreKitProPurchasing())
+        }
+        guard let store = Store(rawValue: value) else {
+            preconditionFailure("SHOT_PRO is free or owned, not \(value)")
+        }
+        return ProModel(purchasing: ShotsProPurchasing(store: store))
+    }
+
+    func ownsPro() async -> Bool { store == .owned }
+    func displayPrice() async -> String? { "$4.99" }
+    func buy(using sheet: ProPurchaseSheet) async throws -> ProPurchaseOutcome { .cancelled }
+    func restore() async throws -> ProRestoreOutcome { .cancelled }
+    func transactionChanges() -> AsyncStream<Void> { AsyncStream { _ in } }
 }
