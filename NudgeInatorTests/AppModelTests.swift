@@ -53,6 +53,16 @@ struct AppModelTests {
         )
     }
 
+    /// The reminder forms read the time from here, so their default start follows the model's clock
+    /// (the screenshots harness's 8:20, #534), not the system's.
+    @Test func theTimeNowIsTheModelsClock() throws {
+        let store = try ReminderStore(location: .inMemory)
+        let model = model(store: store).model
+        #expect(model.now == NewYork.local(2026, 10, 15, 8))
+        clock.now = NewYork.local(2026, 10, 15, 21, 5)
+        #expect(model.now == NewYork.local(2026, 10, 15, 21, 5))
+    }
+
     @Test func aFirmReminderReachesBothAdaptersAndDoneClearsThemAndIsSaved() async throws {
         let store = try ReminderStore(location: .inMemory)
         let model = await launchedModel(store: store)
