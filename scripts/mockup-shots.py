@@ -51,6 +51,8 @@ SCREENS = {
   "form-end-custom": ("openEditor();CLICK.repeat('custom');CLICK.end('count')", 2),
   "form-end-too-early": ("openEditor();CLICK.repeat('weekly');CLICK.end('until');state.sheet.draft.end.until='2026-09-01';render()", 2),
   "onboarding": ("state.sheet={kind:'onboard'};render()", 1),
+  # Welcome after five turns to landscape and back (#555): the same screen.
+  "onboarding-rotated": ("state.sheet={kind:'onboard'};render()", 1),
   "banner-notifications-off": ("perm.notifications=false;render()", 4),
   "settings-notifications-off": ("perm.notifications=false;state.tab='settings';nav()", 2),
   "banner-alarms-off": ("perm.alarms=false;render()", 3),
