@@ -61,6 +61,12 @@ protocol ProPurchasing: AnyObject {
     func transactionChanges() -> AsyncStream<Void>
 }
 
+/// The person's Buy or Restore under way on the Pro screen (#545).
+enum ProWork: Equatable {
+    case buying
+    case restoring
+}
+
 /// What holds the person's `ProModel`: the app model, which hands it to sharing for the Free
 /// connection's rules (#477).
 @MainActor
@@ -76,6 +82,9 @@ final class ProModel {
     private(set) var isPro = false
     /// What the last Buy or Restore that didn't bring Pro has to say, until it is shown.
     private(set) var message: ProMessage?
+    /// The Buy or Restore under way, from the tap until its answer, so the Pro screen shows it and
+    /// neither can be tapped twice.
+    private(set) var working: ProWork?
     /// Pro's price, for Buy, once `loadPrice()` has it.
     private(set) var price = ProPrice.loading
     private let purchasing: any ProPurchasing
@@ -134,26 +143,36 @@ final class ProModel {
     }
 
     /// The person's Buy: Apple's purchase sheet, shown by `sheet`, then Pro at once if it went
-    /// through.
+    /// through. Its message waits for the check, so it shows as the Buy ends. Does nothing while a
+    /// Buy or Restore is already under way.
     func buy(using sheet: ProPurchaseSheet) async {
+        guard working == nil else { return }
+        working = .buying
+        defer { working = nil }
         message = nil
+        let messageAfterCheck: ProMessage?
         do {
             switch try await purchasing.buy(using: sheet) {
-            case .bought: break
-            case .cancelled: message = .purchaseCancelled
-            case .pending: message = .purchasePending
+            case .bought: messageAfterCheck = nil
+            case .cancelled: messageAfterCheck = .purchaseCancelled
+            case .pending: messageAfterCheck = .purchasePending
             }
         } catch {
             Self.logger.error("The Pro purchase failed: \(error, privacy: .public)")
-            message = .purchaseFailed
+            messageAfterCheck = .purchaseFailed
         }
         await check()
+        message = messageAfterCheck
     }
 
     /// The person's Restore Purchases: the App Store is asked again, so Pro bought on another
     /// phone, or before a reinstall, comes back. Closing Apple's sign-in prompt changes nothing
-    /// and says nothing: the person backed out themselves.
+    /// and says nothing: the person backed out themselves. Does nothing while a Buy or Restore is
+    /// already under way.
     func restore() async {
+        guard working == nil else { return }
+        working = .restoring
+        defer { working = nil }
         message = nil
         do {
             guard try await purchasing.restore() == .synced else { return }

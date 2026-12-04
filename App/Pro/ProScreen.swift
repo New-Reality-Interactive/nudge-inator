@@ -10,8 +10,6 @@ struct ProScreen: View {
     /// Apple's docs ask SwiftUI apps to buy through the environment's `PurchaseAction`, which shows
     /// the purchase sheet in this screen's own scene.
     @Environment(\.purchase) private var purchase
-    /// A Buy or Restore under way, so neither can be tapped twice.
-    @State private var isBusy = false
 
     var body: some View {
         List {
@@ -78,7 +76,9 @@ struct ProScreen: View {
         Section {
             VStack(spacing: Design.Spacing.s3) {
                 Button(action: buy) {
-                    buyLabel
+                    // The spinner sits before the tapped button's label while it works, as on
+                    // Invite's button (mockup `2026-12-03-pro-progress`, #545).
+                    ProWorkingLabel(isWorking: pro.working == .buying) { buyLabel }
                         // DESIGN.md's on-accent: white on the light accent, black on the dark one.
                         // Set explicitly: the prominent style drew white in dark mode (#546).
                         .foregroundStyle(Color.onAccent)
@@ -97,8 +97,10 @@ struct ProScreen: View {
                         .multilineTextAlignment(.center)
                 }
                 Button(action: restore) {
-                    Text("Restore Purchases", comment: "Pro screen: asks the App Store again for Pro bought before, on this or another iPhone.")
-                        .frame(maxWidth: .infinity)
+                    ProWorkingLabel(isWorking: pro.working == .restoring) {
+                        Text("Restore Purchases", comment: "Pro screen: asks the App Store again for Pro bought before, on this or another iPhone.")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 // Borderless, so a tap on Restore doesn't count as a tap on the row Buy shares.
                 .buttonStyle(.borderless)
@@ -118,19 +120,30 @@ struct ProScreen: View {
         }
     }
 
+    /// A Buy or Restore under way, so neither can be tapped twice.
+    private var isBusy: Bool { pro.working != nil }
+
     private func buy() {
-        whileBusy { await pro.buy(using: { try await purchase($0) }) }
+        Task { await pro.buy(using: { try await purchase($0) }) }
     }
 
     private func restore() {
-        whileBusy { await pro.restore() }
+        Task { await pro.restore() }
     }
+}
 
-    private func whileBusy(_ work: @escaping @MainActor () async -> Void) {
-        isBusy = true
-        Task {
-            await work()
-            isBusy = false
+/// A Pro screen button's label, with the system's spinner before it while that button's Buy or
+/// Restore works. The spinner keeps its fixed size at every text size (the mockup).
+private struct ProWorkingLabel<Label: View>: View {
+    let isWorking: Bool
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        HStack(spacing: Design.Spacing.s2) {
+            // Regular, not the buttons' large: the large spinner is taller than the label, so the
+            // button grew and Restore jumped down at the tap (#545's phone check).
+            if isWorking { ProgressView().controlSize(.regular) }
+            label
         }
     }
 }
