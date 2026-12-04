@@ -33,8 +33,12 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, Design.Spacing.s5)
             .padding(.vertical, Design.Spacing.s5)
+            // The readable column as a plain frame, not `centeredInReadableColumn()`: in this
+            // full-screen cover at the largest text size, that modifier's measured margin never
+            // settled while the phone turned, and the app hung until iOS stopped it (#555).
+            .frame(maxWidth: Design.Spacing.readableWidth)
+            .frame(maxWidth: .infinity)
         }
-        .centeredInReadableColumn()
         .background(Color(uiColor: .systemBackground))
         // Belt and braces: a full-screen cover has no swipe to dismiss, and Apple's docs don't
         // say it can't gain one.

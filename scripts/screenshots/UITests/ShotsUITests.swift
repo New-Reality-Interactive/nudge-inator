@@ -29,8 +29,12 @@ final class ShotsUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = true
-        let landscape = ProcessInfo.processInfo.environment["SHOTS_ORIENTATION"] == "landscape"
-        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        XCUIDevice.shared.orientation = variantOrientation
+    }
+
+    /// The orientation the variant runs in.
+    private var variantOrientation: UIDeviceOrientation {
+        ProcessInfo.processInfo.environment["SHOTS_ORIENTATION"] == "landscape" ? .landscapeLeft : .portrait
     }
 
     /// A new harness app, under the Right-to-Left Pseudolanguage when the variant asks for it. The
@@ -1906,6 +1910,25 @@ final class ShotsUITests: XCTestCase {
         for line in app.debugDescription.split(separator: "\n") where names.contains(where: { line.contains($0) }) {
             print("ACCESSIBILITY \(screen): \(line.trimmingCharacters(in: .whitespaces))")
         }
+    }
+
+    /// Welcome turns to landscape and back five times and still answers. At the largest text size
+    /// the readable column's measured margin once hung it on the first turn (#555). Ends in the
+    /// variant's own orientation, so the shot matches `testOnboarding`'s.
+    func testOnboardingRotates() {
+        launch(.onboarding)
+        for turn in 1...5 {
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = orientation
+                // A hung app fails every later query slowly, so stop at the first.
+                guard app.buttons["Continue"].waitForExistence(timeout: 10) else {
+                    XCTFail("Welcome stopped answering on turn \(turn), to \(orientation.isLandscape ? "landscape" : "portrait")")
+                    return
+                }
+            }
+        }
+        XCUIDevice.shared.orientation = variantOrientation
+        shot("onboarding-rotated")
     }
 
     func testOnboarding() {
