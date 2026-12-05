@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The Pro screen (GLOSSARY.md, #476): what Pro adds, its price from the App Store, and Buy and
 /// Restore Purchases; a Pro owner sees Thank You instead, with neither. It opens from Settings'
-/// Purchase Pro row, and from every place that asks for Pro (mockup `2026-11-28-pro-screen`).
+/// Purchase Pro row, and from every place that asks for Pro (the `1.7.0` mockup).
 struct ProScreen: View {
     let pro: ProModel
 
@@ -77,7 +77,7 @@ struct ProScreen: View {
             VStack(spacing: Design.Spacing.s3) {
                 Button(action: buy) {
                     // The spinner sits before the tapped button's label while it works, as on
-                    // Invite's button (mockup `2026-12-03-pro-progress`, #545).
+                    // Invite's button (the `1.7.0` mockup, #545).
                     ProWorkingLabel(isWorking: pro.working == .buying) { buyLabel }
                         .prominentButtonLabel()
                         // Wraps at the largest text size, so the price isn't cut off.

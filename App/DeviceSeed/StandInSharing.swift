@@ -114,7 +114,7 @@ enum StandInSharing {
         return data
     }
 
-    /// For the phone check of sending without Pro (#540), as the `2026-11-29-sending-needs-pro`
+    /// For the phone check of sending without Pro (#540), as the `1.7.0`
     /// mockup: Maya Torres connected 12 days ago through this person's Invite and sent one
     /// reminder, Take the bins out, before Pro was gone; Sam Okafor connected 5 days ago through an
     /// Invite he sent. Without Pro, Send To shows both with the Pro badge.

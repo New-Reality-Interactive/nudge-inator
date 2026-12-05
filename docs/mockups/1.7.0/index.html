@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nudge-inator Pro screen</title>
+<title>Nudge-inator 1.7.0</title>
 <style>
 /* ============ Colors =============
    Follows Apple's HIG "Color" and "Dark Mode" pages (docs/apple/design). Every token is a dynamic color
@@ -467,7 +467,7 @@ button.cell:active, a.cell:active { background: var(--tertiary-system-fill); }
 .btn.icon { padding: 6px; min-width: 44px; min-height: 44px; }
 .btn.small { font: var(--subhead); letter-spacing: var(--subhead-track); font-weight: var(--semibold); padding: 5px 14px; min-height: 44px; border-radius: 99px; }
 .btn:disabled { color: var(--secondary-label); cursor: default; }
-.btn.prominent:disabled { background: none; box-shadow: inset 0 0 0 1px var(--separator); }
+.btn.prominent:disabled { background: var(--tertiary-system-fill); }
 .back { padding-left: 0; gap: 2px; justify-self: start; }
 /* Liquid Glass (iOS 26): bar buttons are glass capsules, or circles when they hold only a symbol.
    They use the label color, like the system's bar buttons; the confirming action (Add, Save,
@@ -1061,6 +1061,13 @@ details.occ[open] .chev svg { transform: rotate(90deg); }
 .pro-actions { display: flex; flex-direction: column; gap: 12px; margin: 8px 16px 0; }
 .pro-actions .btn { width: 100%; }
 .pro-note { font: var(--footnote); letter-spacing: var(--footnote-track); color: var(--secondary-label); text-align: center; margin: 8px 32px 24px; }
+/* The system's activity indicator (ProgressView), drawn beside a button's label while its work is
+   under way (#544), as Invite's button already does. Eight spokes in the label's color, turning in
+   steps, at the system's fixed size: it doesn't grow with Text Size. iOS keeps it turning with
+   Reduce Motion on, so the mockup does too. */
+.spinner { flex: none; width: 20px; height: 20px; animation: spin 0.8s steps(8) infinite; }
+.spinner line { stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .pro-badge { font: var(--caption1); letter-spacing: var(--caption1-track); font-weight: var(--semibold); padding: 1px 8px; border-radius: 99px; border: 1px solid var(--system-gray); color: var(--secondary-label); white-space: nowrap; }
 .sheet-actions { display: flex; flex-direction: column; gap: 12px; margin: 16px; }
 .sheet-actions .btn { width: 100%; justify-content: center; }
@@ -1165,11 +1172,22 @@ details.occ[open] .chev svg { transform: rotate(90deg); }
       <select id="c-pro-restore"><option value="nothing">Nothing to restore</option><option value="found">Pro found</option><option value="failed">Failed</option></select>
     </fieldset>
     <fieldset>
-      <legend>Pro badge and losing Pro (drawn for #477, #532)</legend>
-      <p class="why">Drawn here, built by #477 and #532. Free, Maya Torres is the free connection: on the New Reminder form's Send To she can be chosen, and Sam Okafor has a Pro badge; tapping him opens the Pro screen as a page of the sheet. After losing Pro (an Apple refund, or leaving the family), the next open shows Choose Who to Send To: pick one Connection to keep sending to, Get Pro, or Not Now. Until a pick, every Connection on Send To has the Pro badge, and tapping one offers the same choice or Get Pro.</p>
-      <button type="button" class="cbtn" id="c-pro-sendto">Free: Send To with a Pro badge</button>
-      <button type="button" class="cbtn" id="c-pro-lost">Losing Pro: Choose Who to Send To</button>
-      <button type="button" class="cbtn" id="c-pro-lostsendto">Losing Pro, not picked yet: Send To</button>
+      <legend>Progress while Buy or Restore works (#544)</legend>
+      <p class="why">New in #544. From the tap on Buy or Restore until the answer, both buttons are dimmed and the one tapped shows the system's spinner before its label, as Invite's button already does. It stays through Apple's sheet or sign-in prompt (which the mockup skips) and the wait after it closes, then goes: the screen turns to Thank You, or the buttons come back and the alert says what happened. The two menus above pick the ending. VoiceOver reads the tapped button with "in progress" after its name.</p>
+      <label for="c-pro-wait">After the tap, the answer comes</label>
+      <select id="c-pro-wait"><option value="2000">After 2 seconds</option><option value="5000">After 5 seconds</option><option value="hold">When Finish is tapped</option></select>
+      <button type="button" class="cbtn" id="c-pro-busy-restore">The Pro screen, Restore under way</button>
+      <button type="button" class="cbtn" id="c-pro-busy-buy">The Pro screen, Buy under way</button>
+      <button type="button" class="cbtn" id="c-pro-finish">Finish: the answer comes</button>
+    </fieldset>
+    <fieldset>
+      <legend>Sending needs Pro (#540)</legend>
+      <p class="why">New in #540. Sending reminders and Invites needs Pro; anyone can receive. Without Pro, every Connection on the New Reminder form's Send To page has the Pro badge, under one footer line: "Sending reminders needs Pro. You can still receive them." Tapping one opens the Pro screen as a page of the sheet. Invite Someone New, on the form's Send To row (with no one connected) and on the Send To page, and every other Invite, opens the Pro screen in its own sheet with Cancel, and sends no Invite; buying Pro there turns it into Invite Someone. Changing a reminder already sent opens the Pro screen on Save; Delete, Disconnect and accepting an Invite stay free. Losing Pro (an Apple refund, or leaving the family) is the same as never having had it: no sheet, no question. The Pro screen's words are #541's, drawn here, built there.</p>
+      <button type="button" class="cbtn" id="c-pro-sendto">Without Pro: Send To</button>
+      <button type="button" class="cbtn" id="c-pro-invite">Without Pro: Invite Someone New (the Pro sheet)</button>
+      <button type="button" class="cbtn" id="c-pro-noconn">Without Pro, no one connected: New Reminder</button>
+      <button type="button" class="cbtn" id="c-pro-edit">Without Pro: change a sent reminder</button>
+      <button type="button" class="cbtn" id="c-pro-prosendto">With Pro: Send To</button>
     </fieldset>
     <fieldset>
       <legend>My Day on another day (#374, #375)</legend>
@@ -1801,9 +1819,9 @@ const sharing = { on: true, icloud: "ok", offline: false };
 const sharingOn = () => sharing.on;
 /* Pro (#476): whether this person owns it, whether the App Store gave its price (ok, loading, or
    none: the product isn't set up or the App Store can't be reached), how the next Buy and Restore
-   end (the mockup controls pick it; the app has Apple's own sheets), and, after losing Pro (#532),
-   whether they still have to pick their free connection. The free connection is Maya Torres. */
-const pro = { owned: false, price: "ok", buy: "bought", restore: "nothing", lost: false, free: "maya" };
+   end (the mockup controls pick it; the app has Apple's own sheets). Without Pro, nothing is sent:
+   no reminder and no Invite (#540). */
+const pro = { owned: false, price: "ok", buy: "bought", restore: "nothing", busy: null, wait: "2000" };
 const PRICE = "$4.99";
 const PRO_MESSAGES = {
   cancelled: "The purchase was canceled. You weren't charged.",
@@ -1812,9 +1830,8 @@ const PRO_MESSAGES = {
   nothing: "No Pro purchase was found for this Apple Account.",
   restoreFailed: "Purchases couldn't be restored. Try again later.",
 };
-/* A Connection this person can't send to now: every one but the free connection while free, and
-   every one after losing Pro until they pick (#477, #532). */
-const receiveOnly = (id) => !pro.owned && (pro.lost || id !== pro.free);
+/* A Connection this person can't send to now: every one, without Pro (#540). */
+const receiveOnly = () => !pro.owned;
 function seed() {
   tags = ["home", "health", "work", "money", "morning", "appointments", "travel", "volunteer", "yoga"].map((name) => ({ id: name, name }));
   reminders = [
@@ -3465,57 +3482,67 @@ function viewReceived(r) {
    Restore Purchases; a Pro owner sees the thank-you state instead, with neither. Every place that
    asks for Pro opens it: from Settings it's pushed, from a sheet it's a page of that sheet. */
 function proBody() {
-  const rows = `<div class="sec"><ul class="list icons">
-    <li><div class="cell"><span class="ico" style="background:var(--tile-blue)">${I("person.2", 19)}</span><span class="main"><span class="t">Send to Everyone</span><span class="s">${pro.owned ? "Send reminders to all your Connections." : "Without Pro, you send to one Connection."}</span></span></div></li>
+  const rows = `<div class="sec"><h2 class="sec-h">Premium Features</h2><ul class="list icons">
+    <li><div class="cell"><span class="ico" style="background:var(--tile-blue)">${I("person.2", 19)}</span><span class="main"><span class="t">Send Reminders</span><span class="s">Send reminders and Invites to your Connections.</span></span></div></li>
     <li><div class="cell"><span class="ico" style="background:var(--tile-gray)">${I("plus", 19)}</span><span class="main"><span class="t">Future Pro Features</span><span class="s">Included as they're added.</span></span></div></li>
-  </ul>${pro.owned ? "" : `<p class="sec-f">Receiving reminders, and everything else, stays free.</p>`}</div>`;
+  </ul>${pro.owned ? "" : `<p class="sec-f">Your own reminders and the ones you receive stay free.</p>`}</div>`;
   if (pro.owned) return `<div class="pro-top"><span class="ico" style="background:var(--tile-gray)" aria-hidden="true">${I("star", 34)}</span><h2>Thank You</h2><p>Pro is yours.</p></div>${rows}`;
+  // While a Buy or Restore works (#544), from the tap, through Apple's own sheet, until the answer:
+  // both buttons are dimmed, and the one tapped has the spinner before its label.
+  const busy = (which) => pro.busy === which ? `${SPINNER}` : "";
+  const busyAttrs = (which, label) => pro.busy === which ? ` aria-busy="true" aria-label="${label}, in progress"` : "";
   const buy = pro.price === "ok"
-    ? `<button type="button" class="btn prominent" data-probuy>Buy Pro for ${PRICE}</button>`
+    ? `<button type="button" class="btn prominent" data-probuy${pro.busy ? " disabled" : ""}${busyAttrs("buy", `Buy Pro for ${PRICE}`)}>${busy("buy")}<span>Buy Pro for ${PRICE}</span></button>`
     : `<button type="button" class="btn prominent" disabled>Buy Pro</button>`;
   const why = pro.price === "none" ? `<p class="pro-note" style="margin:0">The price couldn't be loaded. Try again later.</p>` : "";
   return `<div class="pro-top"><span class="ico" style="background:var(--tile-gray)" aria-hidden="true">${I("star", 34)}</span><h2>Nudge-inator Pro</h2><p>One purchase, yours to keep.</p></div>${rows}
-  <div class="pro-actions">${buy}${why}<button type="button" class="btn plain" data-prorestore>Restore Purchases</button></div>`;
+  <div class="pro-actions">${buy}${why}<button type="button" class="btn plain" data-prorestore${pro.busy ? " disabled" : ""}${busyAttrs("restore", "Restore Purchases")}>${busy("restore")}<span>Restore Purchases</span></button></div>`;
 }
+const SPINNER = `<svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">${Array.from({ length: 8 }, (_, k) =>
+  `<line x1="12" y1="2.5" x2="12" y2="7" transform="rotate(${k * 45} 12 12)" opacity="${(0.25 + 0.75 * (k + 1) / 8).toFixed(2)}"/>`).join("")}</svg>`;
 function viewPro() {
   return `${navBar({ title: "", large: false, back: backLabel() })}${proBody()}`;
 }
-function editorPro() {
-  return `${sheetNav(sheetBack("sendto", "Send To"), "", "")}<div class="sheet-body" tabindex="-1">${proBody()}</div>`;
+function editorPro(sh) {
+  // From Send To's badge, or from Save on a sent reminder's change (#540).
+  return `${sheetNav(sh.editId ? sheetBack("main", "Edit Reminder") : sheetBack("sendto", "Send To"), "", "")}<div class="sheet-body" tabindex="-1">${proBody()}</div>`;
 }
 /* Buy and Restore, ending as the controls say. A message that didn't bring Pro is an alert with OK. */
 function proSay(key) { ask({ title: PRO_MESSAGES[key], buttons: [{ label: "OK", role: "cancel" }] }); }
+/* A tap starts the wait (#544); the mockup skips Apple's sheet and ends the wait after
+   pro.wait (the panel's menu), or holds it until the panel's Finish. */
+let proTimer = null;
+function proStart(which) {
+  pro.busy = which; render();
+  clearTimeout(proTimer);
+  if (pro.wait !== "hold") proTimer = setTimeout(proFinish, Number(pro.wait));
+}
+function proFinish() {
+  clearTimeout(proTimer);
+  const which = pro.busy;
+  if (!which) return;
+  pro.busy = null;
+  if (which === "buy") proBuy(); else proRestore();
+}
 function proBuy() {
-  if (pro.buy === "bought") { pro.owned = true; pro.lost = false; state.focus = "heading"; render(); return; }
-  proSay(pro.buy);
+  if (pro.buy === "bought") { pro.owned = true; proUnlocked(); return; }
+  render(); proSay(pro.buy);
 }
 function proRestore() {
-  if (pro.restore === "found") { pro.owned = true; pro.lost = false; state.focus = "heading"; render(); return; }
-  proSay(pro.restore === "failed" ? "restoreFailed" : "nothing");
+  if (pro.restore === "found") { pro.owned = true; proUnlocked(); return; }
+  render(); proSay(pro.restore === "failed" ? "restoreFailed" : "nothing");
 }
 
-/* After losing Pro (#532): on the next open, a sheet asks which Connection to keep sending to. With
-   one Connection there is none. Not Now leaves every Connection receive-only, and it comes back on
-   the next open. */
-function openKeepSheet() {
-  state.sheet = { kind: "keepconn", choice: null, ret: document.activeElement };
-  state.focus = "sheet"; render();
+/* Pro unlocked: an Invite's Pro sheet turns into Invite Someone (#477); anywhere else the screen
+   shows Thank You. */
+function proUnlocked() {
+  if (state.sheet?.kind === "prosheet") { const { v, back } = state.sheet; state.sheet = back; openInvite(v); return; }
+  state.focus = "heading"; render();
 }
-function keepSheet(sh) {
-  if (sh.page === "pro") return `${sheetNav(`<button type="button" class="btn bar icon glass back" data-keepback aria-label="Back to Choose Who to Send To">${I("chevron.backward", 22, true)}</button>`, "", "")}<div class="sheet-body" tabindex="-1">${proBody()}</div>`;
-  const chosen = sh.choice && conn(sh.choice);
-  return `${sheetNav("<span></span>", "Choose Who to Send To", "")}
-  <div class="sheet-body" tabindex="-1">
-    <p class="sheet-lead">Pro is no longer on this iPhone, so you can send reminders to one Connection. You still receive reminders from all of them.</p>
-    <h3 class="sec-h">Keep Sending To</h3>
-    <div class="sec"><ul class="list" role="radiogroup">${connected().map((c) => `<li><button type="button" class="cell" role="radio" aria-checked="${sh.choice === c.id}" data-keeppick="${c.id}"><span class="main">${esc(c.name)}</span>${sh.choice === c.id ? CHECK : ""}</button></li>`).join("")}</ul>
-    <p class="sec-f">Reminders you've already sent stay on their phones. You can still change or cancel the ones you send to the person you choose, and cancel any of the others.</p></div>
-    <div class="sheet-actions">
-      <button type="button" class="btn prominent" data-keepgo ${chosen ? "" : "disabled"}>${chosen ? `Keep Sending to ${esc(chosen.name)}` : "Keep Sending"}</button>
-      <button type="button" class="btn bordered" data-keeppro>Get Pro</button>
-      <button type="button" class="btn plain" data-sheet-close>Not Now</button>
-    </div>
-  </div>`;
+/* An Invite without Pro (#540): the Pro screen in its own sheet, with Cancel, and no Invite. From
+   the form it goes back to the form. */
+function proSheet() {
+  return `${sheetNav(cancelButton(), "", "")}<div class="sheet-body" tabindex="-1">${proBody()}</div>`;
 }
 
 /* The reminder form's Send To row, and its page. */
@@ -3537,12 +3564,11 @@ function editorSendTo(sh) {
   <div class="sheet-body" tabindex="-1">
     ${sharingBanner()}
     <div class="sec"><ul class="list">${connected().map((c) => receiveOnly(c.id)
-      ? `<li><button type="button" class="cell" data-sendpro="${c.id}" aria-label="${esc(c.name)}, Pro" aria-description="Sending to more than one Connection needs Pro."><span class="main">${esc(c.name)}</span><span class="pro-badge" aria-hidden="true">Pro</span></button></li>`
+      ? `<li><button type="button" class="cell" data-sendpro="${c.id}" aria-label="${esc(c.name)}, Pro" aria-description="Sending reminders needs Pro. You can still receive them."><span class="main">${esc(c.name)}</span><span class="pro-badge" aria-hidden="true">Pro</span></button></li>`
       : `<li><button type="button" class="cell" role="checkbox" aria-checked="${x.to.includes(c.id)}" data-sendpick="${c.id}"><span class="main">${esc(c.name)}</span>${x.to.includes(c.id) ? CHECK : ""}</button></li>`).join("")}
       <li><button type="button" class="cell tint" data-invite="form">${I("person.badge.plus", 20)} Invite Someone New</button></li>
-    </ul><p class="sec-f">${pro.owned || connected().length < 2 ? "Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you."
-      : pro.lost ? "Choose who to keep sending to, or get Pro to send to everyone. Each gets their own copy, at this strength, and it won't nudge you."
-      : `Without Pro, you send to ${esc(conn(pro.free).name)}. Each gets their own copy, at this strength, and it won't nudge you.`}</p></div>
+    </ul><p class="sec-f">${pro.owned ? "Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you."
+      : "Sending reminders needs Pro. You can still receive them."}</p></div>
   </div>`;
 }
 function createSent(fields, ids) {
@@ -3646,6 +3672,10 @@ function viewInvite(id) {
 
 /* The hint before the system's sharing sheet, then a stand-in for that sheet. */
 function openInvite(v) {
+  if (!pro.owned) {
+    state.sheet = { kind: "prosheet", v, back: v === "form" ? state.sheet : null, ret: document.activeElement };
+    state.focus = "sheet"; render(); return;
+  }
   const again = conn(v) ?? null;
   state.sheet = { kind: "invite", step: "form", back: v === "form" ? state.sheet : null, again, ret: document.activeElement,
     ...(again ? { locked: true, chosen: true, name: again.name, address: again.address } : {}) };
@@ -5124,7 +5154,7 @@ function sheetContent(sh) {
   if (sh.kind === "sharingoff") return sharingOffSheet(sh);
   if (sh.kind === "tutorial") return tutorialSheet(sh);
   if (sh.kind === "qh") return qhSheet(sh);
-  if (sh.kind === "keepconn") return keepSheet(sh);
+  if (sh.kind === "prosheet") return proSheet();
   return sh.kind === "tag" ? tagSheet(sh) : onboardSheet();
 }
 function sheetTitle(sh) {
@@ -5140,7 +5170,7 @@ function sheetTitle(sh) {
   if (sh.kind === "account") return "Apple Account Changed";
   if (sh.kind === "sharingoff") return "Turn Off Sharing";
   if (sh.kind === "tutorial") return TUTS[sh.which].title;
-  if (sh.kind === "keepconn") return sh.page === "pro" ? "Pro" : "Choose Who to Send To";
+  if (sh.kind === "prosheet") return "Pro";
   return sh.kind === "dayfilter" ? "Filter My Day" : "Welcome";
 }
 /* The browser tab's title names whatever is on top. */
@@ -5375,6 +5405,9 @@ function toggleDay(c, day) {
   return c.days.length > 1 ? c.days.filter((x) => x !== day) : c.days;
 }
 function saveFromSheet() {
+  // Changing a reminder already sent needs Pro: Save opens the Pro screen (#540).
+  const ed = state.sheet.editId && remById(state.sheet.editId);
+  if (ed?.to && !pro.owned && draftDirty()) { CLICK.sheetPage("pro"); return; }
   const resuming = state.sheet.resume, id = state.sheet.editId;
   saveEditor();
   if (!resuming || !id) return;
@@ -5460,21 +5493,10 @@ const CLICK = {
   soundpick: (v) => { state.sheet.draft.sound = v; refresh(`[data-soundpick="${v}"]`); previewNote(v); },
   about: () => push({ kind: "about" }),
   pro: () => push({ kind: "pro" }),
-  probuy: () => proBuy(),
-  prorestore: () => proRestore(),
-  // A receive-only Connection on Send To: free, it opens the Pro screen; after losing Pro, it
-  // offers the same choice as the sheet, or the Pro screen (#532).
-  sendpro: (v) => {
-    if (!pro.lost) { CLICK.sheetPage("pro"); return; }
-    const c = conn(v);
-    ask({ style: "sheet", title: `Send to ${c.name}?`, message: "Without Pro, you send reminders to one Connection.",
-      buttons: [{ label: `Keep Sending to ${c.name}`, run: () => { pro.lost = false; pro.free = v; const x = state.sheet.draft; x.to = [v]; state.focus = "sheet"; render(); } },
-        { label: "Get Pro", run: () => CLICK.sheetPage("pro") }, { label: "Cancel", role: "cancel" }] });
-  },
-  keeppick: (v) => { state.sheet.choice = v; refresh(`[data-keeppick="${v}"]`); },
-  keepgo: () => { pro.lost = false; pro.free = state.sheet.choice; closeSheet(); },
-  keeppro: () => { state.sheet.page = "pro"; state.focus = "sheet"; render(); },
-  keepback: () => { delete state.sheet.page; state.focus = "sheet"; render(); },
+  probuy: () => proStart("buy"),
+  prorestore: () => proStart("restore"),
+  // A Connection on Send To, without Pro: it opens the Pro screen (#540).
+  sendpro: () => CLICK.sheetPage("pro"),
   weblink: (v) => controlNote(`Opens ${ABOUT_LINKS.find(([k]) => k === v)[3].replace("https://", "")} in the web browser`),
   ack: (v, el) => { const focus = nextFocusAfterAck(v, el); ack(v, el?.dataset.src); refresh(focus); },
   pause: (v) => { pause(v); refresh(`[data-resume="${v}"]`); },
@@ -5829,7 +5851,9 @@ document.getElementById("c-badge-count").addEventListener("change", (e) => { pre
 for (const id of ["c-badge-color", "c-badge-count", "c-perm-b"]) document.getElementById(id).dispatchEvent(new Event("change"));
 document.getElementById("c-reset").addEventListener("click", () => {
   seed();
-  Object.assign(pro, { owned: false, price: "ok", buy: "bought", restore: "nothing", lost: false, free: "maya" });
+  clearTimeout(proTimer);
+  Object.assign(pro, { owned: false, price: "ok", buy: "bought", restore: "nothing", busy: null, wait: "2000" });
+  document.getElementById("c-pro-wait").value = "2000";
   document.getElementById("c-pro-buy").value = "bought";
   document.getElementById("c-pro-restore").value = "nothing";
   seedQuietHours();
@@ -5973,26 +5997,33 @@ function editFor(tab, id, set = null, { sharing = false } = {}) {
 }
 /* The Pro controls (#476). */
 function showPro(set) {
-  Object.assign(pro, { owned: false, price: "ok", lost: false }, set);
+  clearTimeout(proTimer);
+  Object.assign(pro, { owned: false, price: "ok", busy: null }, set);
   showTab("settings", { kind: "pro" });
 }
 function sendToFor(set) {
   if (!sharingOn()) startSharing(true);
-  Object.assign(pro, { owned: false, price: "ok", lost: false }, set);
+  Object.assign(pro, { owned: false, price: "ok" }, set);
   editFor("now", null);
   CLICK.sheetPage("sendto");
 }
 document.getElementById("c-pro-buy").addEventListener("change", (e) => { pro.buy = e.target.value; });
 document.getElementById("c-pro-restore").addEventListener("change", (e) => { pro.restore = e.target.value; });
+document.getElementById("c-pro-wait").addEventListener("change", (e) => { pro.wait = e.target.value; });
 for (const [id, run] of Object.entries({
   "c-pro-row": () => { showTab("settings"); },
   "c-pro-free": () => showPro({}),
   "c-pro-loading": () => showPro({ price: "loading" }),
   "c-pro-none": () => showPro({ price: "none" }),
   "c-pro-owned": () => showPro({ owned: true }),
+  "c-pro-busy-restore": () => { showPro({}); pro.wait = "hold"; document.getElementById("c-pro-wait").value = "hold"; proStart("restore"); },
+  "c-pro-busy-buy": () => { showPro({}); pro.wait = "hold"; document.getElementById("c-pro-wait").value = "hold"; proStart("buy"); },
+  "c-pro-finish": () => proFinish(),
   "c-pro-sendto": () => sendToFor({}),
-  "c-pro-lost": () => { if (!sharingOn()) startSharing(true); Object.assign(pro, { owned: false, lost: true }); showTab("now"); openKeepSheet(); },
-  "c-pro-lostsendto": () => sendToFor({ lost: true }),
+  "c-pro-invite": () => { sendToFor({}); openInvite("form"); },
+  "c-pro-noconn": () => { if (!sharingOn()) startSharing(true); document.getElementById("c-sh-noconn").click(); pro.owned = false; openEditor(); render(); },
+  "c-pro-edit": () => { pro.owned = false; editFor("now", "s10", null, { sharing: true }); },
+  "c-pro-prosendto": () => sendToFor({ owned: true }),
 })) document.getElementById(id).addEventListener("click", run);
 for (const [id, run] of Object.entries({
   "c-qb-sched": () => { quietNowSince = null; quietHours = [{ id: "q1", start: "08:00", end: "09:00", days: [...WEEK_ORDER], on: true }]; showTab("now"); },

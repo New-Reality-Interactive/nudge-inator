@@ -152,7 +152,7 @@ sharing paused and offline banner.
   `icloud.slash`, `wifi.slash`, `minus`. Also used here: `pause` and `info.circle`. How Sharing Works
   uses `iphone`, `arrow.forward` (it flips in right to left), `icloud`, `paperplane`, `eye`, `hand.raised`, `lock`, `clock`, `person.2`,
   `person.badge.plus`, `list.bullet.rectangle`, `checkmark.circle.fill`, `bell` and `info.circle`.
-- **Pro badge** (#477, #540, the mockup `2026-11-29-sending-needs-pro`): Pro sends and anyone
+- **Pro badge** (#477, #540, the `1.7.0` mockup): Pro sends and anyone
   receives. For a person without Pro, every Send To row has a `Pro` capsule (caption semibold,
   secondary label, the strength badge's neutral border) in place of a checkmark, and tapping it
   opens the Pro screen as a page of the sheet. The footer is one line, "Sending reminders needs

@@ -68,7 +68,7 @@ struct SendToSection: View {
 /// still be chosen: Add checks sharing and says why it can't send.
 struct SendToPage: View {
     /// The page's footer without Pro, and each row's VoiceOver hint (the approved
-    /// `2026-11-29-sending-needs-pro` mockup).
+    /// `1.7.0` mockup).
     static let sendingNeedsPro = LocalizedStringResource("Sending reminders needs Pro. You can still receive them.", comment: "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen.")
 
     @Bindable var form: ReminderForm

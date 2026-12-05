@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Pro badge (the mockup `2026-11-28-pro-screen`, its Pro badge state): an outlined capsule
+/// The Pro badge (the `1.7.0` mockup, its Pro badge state): an outlined capsule
 /// reading Pro, in caption and secondary text with the strength badge's neutral border. On Send To,
 /// for a person without Pro, it stands in every Connection's row in place of a checkmark (#540).
 struct ProBadge: View {
