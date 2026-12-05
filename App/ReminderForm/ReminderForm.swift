@@ -51,6 +51,9 @@ final class ReminderForm: Identifiable {
     /// Why Add couldn't send it, when it was because sharing is paused without iCloud (ticket
     /// 210): the message says why instead of only "try again". `nil` for any other failure.
     var couldntSendPause: SharingReach.Pause?
+    /// Set when Add or Save was turned down because sending needs Pro (#540): the sheet shows the
+    /// Pro screen as one of its pages, and nothing was sent.
+    var needsProToSend = false
     /// Set when Save found the sent reminder deleted while the form was open (ticket 201): there is
     /// nothing left to save, so the sheet says so and closes.
     var isShowingDeletedMeanwhile = false
@@ -249,14 +252,32 @@ final class ReminderForm: Identifiable {
         recipients.contains(connectionID)
     }
 
-    /// A row on the Send To page: chooses the person, or unchooses them.
+    /// A row on the Send To page: chooses the person, or unchooses them. Without Pro no one can be
+    /// chosen: each row has the Pro badge and opens the Pro screen instead.
     func toggleRecipient(_ connectionID: UUID) {
         if let index = chosen.firstIndex(of: connectionID) {
             chosen.remove(at: index)
-        } else {
+        } else if !sendingNeedsPro {
             chosen.append(connectionID)
         }
     }
+
+    /// Whether sending needs Pro this person doesn't have (#540): Send To shows every Connection
+    /// with the Pro badge, and tapping one opens the Pro screen.
+    var sendingNeedsPro: Bool {
+        guard let sharing else { return false }
+        return !sharing.isPro
+    }
+
+    /// What the Send To page's footer says about who the reminder can go to (#540).
+    enum SendToFooter: Equatable {
+        /// "Choose one or more people.": with Pro.
+        case anyNumber
+        /// "Sending reminders needs Pro. You can still receive them.": without it.
+        case needsPro
+    }
+
+    var sendToFooter: SendToFooter { sendingNeedsPro ? .needsPro : .anyNumber }
 
     /// The chosen people's whole names (#194), in the order Send To lists them.
     var recipientNames: [String] {
@@ -558,6 +579,8 @@ final class ReminderForm: Identifiable {
             do {
                 // Sharing leaves the tags out: a sent reminder has none.
                 try model.send(draft(tagIDs: tagIDs), to: recipients)
+            } catch is SharingModel.NeedsPro {
+                return turnedDownForPro()
             } catch {
                 couldntSendPause = error is SharingModel.SharingPaused ? sendToPause : nil
                 isShowingCouldntSend = true
@@ -591,14 +614,16 @@ final class ReminderForm: Identifiable {
     }
 
     /// The sender's Save of a reminder they sent (ticket 201): the draft goes to its recipients
-    /// through sharing. `false`, with the form saying so, if sharing couldn't keep it or it was
-    /// deleted meanwhile.
+    /// through sharing. `false`, with the form saying so, if sharing couldn't keep it, it was
+    /// deleted meanwhile, or the person has no Pro (#540).
     private func saveSent(to model: AppModel) -> Bool {
         do {
             try model.reviseSent(draft(tagIDs: []))
         } catch is SharingModel.SentReminderGone {
             isShowingDeletedMeanwhile = true
             return false
+        } catch is SharingModel.NeedsPro {
+            return turnedDownForPro()
         } catch {
             couldntSendPause = nil
             isShowingCouldntSend = true
@@ -606,6 +631,12 @@ final class ReminderForm: Identifiable {
         }
         isSaved = true
         return true
+    }
+
+    /// A send turned down for needing Pro (#540): the sheet shows the Pro screen. Always `false`.
+    private func turnedDownForPro() -> Bool {
+        needsProToSend = true
+        return false
     }
 
     /// A received reminder's Save: the reminder as it is, with the chosen tags and alarm sound,
@@ -695,13 +726,13 @@ extension ReminderForm {
     /// The Edit form a reminder's details and its Reminders row open (#429), or `nil` if the engine
     /// doesn't hold it.
     convenience init?(editing reminderID: Reminder.ID, in model: AppModel) {
-        self.init(engine: { model.engine }, editing: reminderID, now: { .now }, senders: model.senders)
+        self.init(engine: { model.engine }, editing: reminderID, now: { model.now }, senders: model.senders)
     }
 
     /// The sender's Edit form a sent reminder's details and its Sent row open (#429), whose Save goes
     /// to every copy, or `nil` with no sharing or once it's deleted.
     convenience init?(editingSent reminderID: Reminder.ID, in model: AppModel) {
         guard let sent = model.sharing?.data.sentReminders.first(where: { $0.reminder.id == reminderID }) else { return nil }
-        self.init(engine: { model.engine }, editingSent: sent.reminder, now: { .now })
+        self.init(engine: { model.engine }, editingSent: sent.reminder, now: { model.now })
     }
 }

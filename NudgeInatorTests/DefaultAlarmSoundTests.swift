@@ -31,6 +31,7 @@ final class DefaultAlarmSoundTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(defaultAlarmSound: DefaultAlarmSoundRecord(defaults: try defaults())),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
     }

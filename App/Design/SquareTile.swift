@@ -6,6 +6,8 @@ struct SquareTile: View {
     let symbol: String
     let color: Color
     let size: CGFloat
+    /// A row's tile; the Pro screen's larger star rounds more.
+    var cornerRadius: CGFloat = Design.Radius.token
 
     var body: some View {
         Image(systemName: symbol)
@@ -14,7 +16,7 @@ struct SquareTile: View {
             .foregroundStyle(Color.white)
             .padding(size * 0.2)
             .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: Design.Radius.token).fill(color))
+            .background(RoundedRectangle(cornerRadius: cornerRadius).fill(color))
             .accessibilityHidden(true)
     }
 }

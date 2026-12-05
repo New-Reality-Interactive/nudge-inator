@@ -51,6 +51,8 @@ SCREENS = {
   "form-end-custom": ("openEditor();CLICK.repeat('custom');CLICK.end('count')", 2),
   "form-end-too-early": ("openEditor();CLICK.repeat('weekly');CLICK.end('until');state.sheet.draft.end.until='2026-09-01';render()", 2),
   "onboarding": ("state.sheet={kind:'onboard'};render()", 1),
+  # Welcome after five turns to landscape and back (#555): the same screen.
+  "onboarding-rotated": ("state.sheet={kind:'onboard'};render()", 1),
   "banner-notifications-off": ("perm.notifications=false;render()", 4),
   "settings-notifications-off": ("perm.notifications=false;state.tab='settings';nav()", 2),
   "banner-alarms-off": ("perm.alarms=false;render()", 3),
@@ -226,6 +228,14 @@ SCREENS = {
   # My Day on another day (#374, #375). Only a mockup with it draws these.
   "myday-yesterday": ("setTimeout(()=>document.getElementById('c-od-yesterday').click(),200)", 3),
   "myday-tomorrow": ("setTimeout(()=>document.getElementById('c-od-tomorrow').click(),200)", 3),
+  # Pro (#476, #540, #544). Only a mockup with it draws these. The walk's simulator has no
+  # product, so its Invite sheet shows the Pro screen with no price.
+  "app-store-8-pro": ("showPro({})", 1),
+  "pro-no-price": ("showPro({price:'none'})", 1),
+  "pro-owned": ("showPro({owned:true})", 1),
+  "invite-sheet-pro": ("startSharing(true);Object.assign(pro,{owned:false,price:'none'});state.tab='settings';nav();openInvite('1')", 1),
+  "app-store-5-send-to": ("sendToFor({owned:true})", 1),
+  "form-send-to-pro": ("sendToFor({})", 1),
 }
 # Variant: JavaScript that sets it up.
 VARIANTS = {"portrait": "", "landscape": "setOrientation(true);", "largest-text": "document.documentElement.dataset.type='ax5';"}

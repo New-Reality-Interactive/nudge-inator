@@ -34,8 +34,64 @@ private struct InviteFlow: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $isPresented) {
-                InviteSheet(sharing: sharing, locked: replacing.flatMap(sharing.listedConnection), onInvited: onInvited)
+                InviteOrProSheet(sharing: sharing, replacing: replacing, onInvited: onInvited)
             }
+    }
+}
+
+/// What Invite Someone's sheet shows (#540): the Invite sheet, or for a person without Pro the Pro
+/// screen in its place, so no Invite is sent. Buying or restoring Pro there turns it into the
+/// Invite sheet; an Invite turned down for needing Pro (Pro lost while the sheet was open) turns it
+/// into the Pro screen.
+@MainActor
+struct InviteOrPro {
+    enum Page: Equatable {
+        case invite
+        case pro
+    }
+
+    /// Whether the Pro screen stands in for the Invite sheet while the person has no Pro.
+    private var offersPro: Bool
+
+    /// As the sheet opens.
+    init(sharing: SharingModel) {
+        offersPro = !sharing.isPro
+    }
+
+    /// The page for the person's Pro as it is now.
+    func page(pro: ProModel) -> Page {
+        offersPro && !pro.isPro ? .pro : .invite
+    }
+
+    /// The Invite sheet's Send was turned down for needing Pro.
+    mutating func inviteNeededPro() {
+        offersPro = true
+    }
+}
+
+private struct InviteOrProSheet: View {
+    let sharing: SharingModel
+    let replacing: UUID?
+    let onInvited: (SharingConnection) -> Void
+
+    @Environment(AppModel.self) private var model: AppModel?
+    @State private var choice: InviteOrPro
+
+    init(sharing: SharingModel, replacing: UUID?, onInvited: @escaping (SharingConnection) -> Void) {
+        self.sharing = sharing
+        self.replacing = replacing
+        self.onInvited = onInvited
+        _choice = State(initialValue: InviteOrPro(sharing: sharing))
+    }
+
+    var body: some View {
+        if let pro = model?.pro, choice.page(pro: pro) == .pro {
+            ProSheet(pro: pro)
+        } else {
+            InviteSheet(sharing: sharing, locked: replacing.flatMap(sharing.listedConnection), onInvited: onInvited) {
+                choice.inviteNeededPro()
+            }
+        }
     }
 }
 
@@ -90,6 +146,8 @@ private struct InviteSheet: View {
     /// The invite being sent again: its person can't be changed.
     let locked: SharingConnection?
     let onInvited: (SharingConnection) -> Void
+    /// Shows the Pro screen in the sheet's place: the Invite was turned down for needing Pro (#477).
+    let needsPro: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -148,6 +206,7 @@ private struct InviteSheet: View {
                 if isPreparing { ProgressView() }
                 Text("Invite", comment: "Invite Someone: sends the invite to the person chosen.")
             }
+            .prominentButtonLabel() // the spinner too, as on Pro's Buy
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
@@ -422,6 +481,8 @@ private struct InviteSheet: View {
             case .alreadyConnected(let connection): alreadyConnected = connection
             case .canceled: break
             }
+        } catch is SharingModel.NeedsPro {
+            needsPro()
         } catch {
             failed = true
         }

@@ -133,7 +133,7 @@ struct NudgeCardView: View {
                 Image(systemName: "checkmark")
             }
             .fontWeight(.semibold)
-            .foregroundStyle(Color.onAccent)
+            .prominentButtonLabel()
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)

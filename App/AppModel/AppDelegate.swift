@@ -110,6 +110,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                 stopIntent: { RefreshBadgeIntent() }
             ),
             doneQueue: doneQueue,
+            pro: ProModel(purchasing: StoreKitProPurchasing()),
             sharing: standIn,
             sharingSwitch: sharingSwitch,
             sharingTutorial: sharingTutorial,

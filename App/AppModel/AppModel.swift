@@ -46,6 +46,9 @@ final class AppModel {
     }
 
     private let clock: any EngineClock
+    /// The time now by the model's clock, which the reminder forms read: the system's time in the
+    /// app, a test's or the screenshots harness's own elsewhere (#534).
+    var now: Date { clock.now }
     /// Opens the store at launch. A file that won't open is reported like one that can't be
     /// read, and App opened tries again.
     private let openStore: () throws -> ReminderStore
@@ -72,6 +75,10 @@ final class AppModel {
 
     /// Settings' Sharing switch (#387).
     var isSharingOn: Bool { sharing != nil }
+
+    /// Whether this person has Pro, with Buy and Restore (#475): everything that needs to know asks
+    /// it. Started at launch and checked again on each App opened.
+    let pro: ProModel
 
     /// Where How Sharing Works' opening by itself has got to (#424).
     private enum FirstSharingTutorial {
@@ -107,6 +114,16 @@ final class AppModel {
     func markQuietHoursTutorialUnseen() {
         withMutation(keyPath: \.isQuietHoursTutorialDue) { quietHoursTutorial.isSeen = false }
     }
+
+    /// The device seed's (#547): whether onboarding has finished.
+    var isOnboardingFinished: Bool { onboardingRecord.isFinished }
+
+    /// The device seed's (#547): onboarding finished, or not, so its Welcome opens over the app as
+    /// on a fresh install, for its phone check.
+    func seedOnboarding(finished: Bool) {
+        onboardingRecord.isFinished = finished
+        onboarding = finished ? nil : .welcome
+    }
     #endif
 
     /// Whether How Sharing Works should open by itself now (#424): Sharing has just been turned on
@@ -131,6 +148,7 @@ final class AppModel {
         onboardingRecord: OnboardingRecord = .standard,
         settingsRecords: SettingsRecords = .standard,
         doneQueue: DoneQueue,
+        pro: ProModel,
         sharing: SharingModel? = nil,
         sharingSwitch: SharingSwitchRecord = .standard,
         sharingTutorial: SharingTutorialRecord = .standard,
@@ -151,6 +169,7 @@ final class AppModel {
         self.sharingSwitch = SharingSwitch(model: sharing, record: sharingSwitch, make: makeSharing)
         self.sharingTutorial = sharingTutorial
         self.quietHoursTutorial = quietHoursTutorial
+        self.pro = pro
         onboarding = onboardingRecord.isFinished ? nil : .welcome
         scheduler = CombinedSchedulerAdapter(adapters: [notifications, alarms])
         // Never handed an event before `launch()` replaces it, so it never applies a plan.
@@ -319,6 +338,9 @@ final class AppModel {
     /// The engine is built with the real permissions, so no throwaway plan reaches the adapters
     /// first.
     private func load() async {
+        // First, whatever the store does: Pro is the App Store's, not the store's, and Apple asks
+        // for the transaction listener from launch.
+        pro.start()
         let stored: StoredData
         do {
             let store = try store ?? openStore()
@@ -417,6 +439,9 @@ final class AppModel {
         refreshPermissions()
         await permissionsRefresh?.value
         replan()
+        // A refund or a family removal made while the app was closed may come with no transaction
+        // change, so Pro is read again. Last, so the App Store never holds up the plan.
+        await pro.check()
     }
 
     /// The tab shell's minute tick, while the app is in front. An alarm coming due, or an
@@ -941,6 +966,7 @@ final class AppModel {
         await alarms.waitUntilApplied()
         await notifications.waitUntilApplied()
         await sharing?.waitUntilApplied()
+        await pro.waitUntilStarted()
     }
 
     /// The latest re-read of the permissions, from App opened or an adapter's report.
@@ -1096,6 +1122,8 @@ extension AppModel: SenderNoticePosting {
         notifications.postSenderNotice(notice)
     }
 }
+
+extension AppModel: ProOwning {}
 
 extension AppModel {
     static let logger = Logger(subsystem: "com.newrealityinteractive.nudgeinator", category: "AppModel")

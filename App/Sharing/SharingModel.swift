@@ -90,6 +90,15 @@ final class SharingModel {
     /// right all the same.
     @ObservationIgnored weak var noticePoster: (any SenderNoticePosting)?
 
+    /// Whether this person has Pro, which sending needs (#540): the app model's, set while the
+    /// model is on show. Held weakly; with none set, the person counts as free, so nothing is sent
+    /// by mistake.
+    @ObservationIgnored weak var pro: ProModel?
+
+    /// Whether this person has Pro (GLOSSARY.md). Read in a view's body, it updates the view when
+    /// Pro changes.
+    var isPro: Bool { pro?.isPro ?? false }
+
     /// Tells the sender how each copy this person holds is going (ticket 206).
     let statusReporter = StatusReporter()
 
@@ -260,13 +269,14 @@ final class SharingModel {
     /// each getting a copy of their own. It is kept as sent, with one sent copy per person, and never
     /// joins this person's own reminders, so it doesn't nudge them (spec #127, Decisions, Q2). Its
     /// tags stay here: a sent reminder has none. Sending to no one sends nothing. Throws, keeping and
-    /// sending nothing, if one of them isn't connected any more, sharing is paused (ticket 210), or
-    /// the store can't keep the send.
+    /// sending nothing, if one of them isn't connected any more, sharing is paused (ticket 210),
+    /// the person has no Pro (#540), or the store can't keep the send.
     func send(_ reminder: Reminder, to connectionIDs: [UUID]) throws {
         var kept = try currentData()
         guard !connectionIDs.isEmpty else { return }
         guard pause == nil else { throw SharingPaused() }
         guard connectionIDs.allSatisfy({ connection($0) != nil }) else { throw NotConnected() }
+        guard isPro else { throw NeedsPro() }
         var stripped = reminder
         stripped.tagIDs = []
         stripped.origin = .mine
@@ -286,6 +296,10 @@ final class SharingModel {
     /// Someone chosen in Send To is no longer connected, so nothing was sent.
     struct NotConnected: Error {}
 
+    /// The person has no Pro, which sending a reminder, changing one sent, or inviting needs
+    /// (#540): nothing was sent, and the Pro screen says what Pro adds.
+    struct NeedsPro: Error {}
+
     /// Sharing is paused without iCloud (ticket 210), so nothing was sent and no one invited.
     struct SharingPaused: Error {}
 
@@ -293,7 +307,8 @@ final class SharingModel {
     /// the next revision, and sends that to each person still connected who has a copy. What their
     /// copy does with it, and the change note, are `receive`'s (ticket 204). It keeps no tags, and its
     /// creation date stays the send's. A change to nothing sends nothing. Throws, changing and sending
-    /// nothing, if the sent reminder was deleted meanwhile, or the store can't keep it.
+    /// nothing, if the sent reminder was deleted meanwhile, the person has no Pro (a change is a
+    /// send, #540), or the store can't keep it.
     func reviseSent(_ edited: Reminder) throws {
         var kept = try currentData()
         guard let index = kept.sentReminders.firstIndex(where: { $0.reminder.id == edited.id }) else { throw SentReminderGone() }
@@ -302,6 +317,7 @@ final class SharingModel {
         reminder.origin = .mine
         reminder.createdAt = kept.sentReminders[index].reminder.createdAt
         guard reminder != kept.sentReminders[index].reminder else { return }
+        guard isPro else { throw NeedsPro() }
         kept.sentReminders[index].reminder = reminder
         kept.sentReminders[index].revision += 1
         let revised = kept.sentReminders[index]
@@ -355,10 +371,12 @@ final class SharingModel {
     /// made and the outcome names them. An invite to someone already Invited, or Invite Again from
     /// the invite with `replacedID`, takes the old invite's place and revokes it. Throws, keeping
     /// nothing, if the store can't be opened or sharing is paused (ticket 210), both checked before
-    /// any iCloud work, or the store can't keep the invite, or the invite couldn't be made.
+    /// any iCloud work, or the person has no Pro (#540), or the store can't keep the invite, or the
+    /// invite couldn't be made.
     func invite(to person: InvitedPerson, via route: InviteRoute, replacing replacedID: UUID? = nil) async throws -> InviteOutcome {
         _ = try openedStore()
         guard pause == nil else { throw SharingPaused() }
+        guard isPro else { throw NeedsPro() }
         if let already = try currentData().connections.first(where: { $0.state == .connected && $0.isSamePerson(as: person) }) {
             return .alreadyConnected(already)
         }

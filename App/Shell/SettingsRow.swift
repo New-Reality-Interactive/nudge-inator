@@ -13,7 +13,7 @@ struct SettingsRow: View {
     /// Under the label, such as "Consistent · 10 min".
     var value: Text?
     /// The value's style: body under a row that opens a page, subheadline under a Quiet Hours
-    /// schedule's times (#370).
+    /// schedule's times (#370) and a Pro screen row (#476).
     var valueFont: Font = .body
     var status: Text?
     var statusIsNegative = false

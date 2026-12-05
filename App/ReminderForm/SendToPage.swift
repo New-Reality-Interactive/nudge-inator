@@ -67,16 +67,26 @@ struct SendToSection: View {
 /// while the page is open, the paused banner leads it and Invite Someone New is off. People can
 /// still be chosen: Add checks sharing and says why it can't send.
 struct SendToPage: View {
+    /// The page's footer without Pro, and each row's VoiceOver hint (the approved
+    /// `1.7.0` mockup).
+    static let sendingNeedsPro = LocalizedStringResource("Sending reminders needs Pro. You can still receive them.", comment: "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen.")
+
     @Bindable var form: ReminderForm
     @Binding var isInviting: Bool
+    /// Opens the Pro screen as a page of the sheet: a Connection's row without Pro (#540).
+    let showPro: () -> Void
 
     var body: some View {
         Form {
             Section {
                 ForEach(form.sendToChoices) { connection in
-                    // The person's own name, never translated.
-                    CheckmarkRow(title: Text(verbatim: connection.name), isChecked: form.isRecipient(connection.id)) {
-                        form.toggleRecipient(connection.id)
+                    if form.sendingNeedsPro {
+                        ProBadgedRow(name: connection.name, showPro: showPro)
+                    } else {
+                        // The person's own name, never translated.
+                        CheckmarkRow(title: Text(verbatim: connection.name), isChecked: form.isRecipient(connection.id)) {
+                            form.toggleRecipient(connection.id)
+                        }
                     }
                 }
                 Button {
@@ -93,13 +103,40 @@ struct SendToPage: View {
             } header: {
                 SharingBannerView(banner: form.sendToBanner)
             } footer: {
-                Text("Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you.",
-                     comment: "Under the Send To page's list of people.")
+                switch form.sendToFooter {
+                case .anyNumber:
+                    Text("Choose one or more people. Each gets their own copy, at this strength, and it won't nudge you.",
+                         comment: "Under the Send To page's list of people.")
+                case .needsPro:
+                    Text(SendToPage.sendingNeedsPro)
+                }
             }
         }
         .centeredInReadableColumn()
         .navigationTitle(Text("Send To", comment: "Title of the reminder form's Send To page."))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A Connection, for a person without Pro (#540): their name and the Pro badge in place of a
+/// checkmark. Tapping it opens the Pro screen and chooses no one.
+private struct ProBadgedRow: View {
+    let name: String
+    let showPro: () -> Void
+
+    var body: some View {
+        Button(action: showPro) {
+            HStack {
+                // The person's own name, never translated.
+                Text(verbatim: name)
+                    .foregroundStyle(Color(uiColor: .label))
+                Spacer()
+                ProBadge()
+            }
+        }
+        // "Sam Okafor, Pro", then why, in the footer's words.
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text(SendToPage.sendingNeedsPro))
     }
 }
 
@@ -113,11 +150,11 @@ struct SendToPage: View {
 }
 
 #Preview("Send To page") {
-    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) }
+    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) {} }
 }
 
 #Preview("Send To page, largest text") {
-    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) }
+    NavigationStack { SendToPage(form: .previewSendTo(), isInviting: .constant(false)) {} }
         .environment(\.dynamicTypeSize, .accessibility5)
 }
 #endif

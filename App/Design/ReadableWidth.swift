@@ -26,7 +26,9 @@ private struct CenteredInReadableColumn: ViewModifier {
             .safeAreaPadding(.horizontal, margin)
             // The view's size is already inside the safe areas (a 750 pt wide landscape iPhone 17
             // reports 62 pt insets on each side), and the padding adds to those insets without
-            // changing the size, so it can't feed back into the measurement.
+            // changing the size, so it shouldn't feed back into the measurement. It did once:
+            // Welcome's full-screen cover, turning at the largest text size, hung (#555), so that
+            // screen uses a plain frame instead.
             .onGeometryChange(for: CGFloat.self) {
                 ReadableColumn.margin(availableWidth: $0.size.width)
             } action: {

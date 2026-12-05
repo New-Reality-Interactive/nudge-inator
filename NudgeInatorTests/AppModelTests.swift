@@ -33,6 +33,7 @@ struct AppModelTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         return (model, notifications)
@@ -50,6 +51,16 @@ struct AppModelTests {
             actionIdentifier: NotificationAdapter.doneActionIdentifier,
             nudge: DeliveredNudge(reminderID: call.id, dueTime: call.dueTime, fireTime: fireTime)
         )
+    }
+
+    /// The reminder forms read the time from here, so their default start follows the model's clock
+    /// (the screenshots harness's 8:20, #534), not the system's.
+    @Test func theTimeNowIsTheModelsClock() throws {
+        let store = try ReminderStore(location: .inMemory)
+        let model = model(store: store).model
+        #expect(model.now == NewYork.local(2026, 10, 15, 8))
+        clock.now = NewYork.local(2026, 10, 15, 21, 5)
+        #expect(model.now == NewYork.local(2026, 10, 15, 21, 5))
     }
 
     @Test func aFirmReminderReachesBothAdaptersAndDoneClearsThemAndIsSaved() async throws {
@@ -159,6 +170,7 @@ struct AppModelTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: .temporary(),
             doneQueue: queue,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
 

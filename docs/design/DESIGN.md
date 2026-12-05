@@ -254,8 +254,11 @@ Increased Contrast and dark Increased Contrast values (frontmatter suffixes).
   the icon. My Day's chosen-tag tokens and each button's VoiceOver label carry the count there.
 - **Tiles** are Apple's Increased Contrast light values in every mode with white glyphs. The swipe
   actions are `{colors.tile-green}` (Done), `{colors.tile-red}` (Delete), `{colors.tile-blue}` (Edit) and `{colors.tile-teal}` (Reminders, on a tag's row). Settings rows: red (Notifications, Badges, Delete All Data), orange
-  (Alarms), gray (About, Default Pace, Default Alarm Sound, the Tutorials rows, and About's Privacy Policy
-  and Support), blue (Send a Test Nudge, Sharing). Tiles are icons for rows, not
+  (Alarms), gray (About, Purchase Pro, Default Pace, Default Alarm Sound, the Tutorials rows, and About's Privacy Policy
+  and Support), blue (Send a Test Nudge, Sharing). The Pro screen: a 60 pt gray `star` tile with
+  14 pt corners over its heading, then, under a Premium Features header, blue (Send Reminders)
+  and gray (Future Pro Features); each row says what the feature does (the developer, on #476's
+  phone check, after the mockup). Tiles are icons for rows, not
   statuses, so "one color, one meaning" does not apply to them.
 
 Rules:

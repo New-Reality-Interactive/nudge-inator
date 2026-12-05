@@ -39,7 +39,8 @@ struct ReminderFormSheet: View {
             .navigationDestination(for: ReminderFormPage.self) { page in
                 switch page {
                 case .tags: TagsPage(form: form)
-                case .sendTo: SendToPage(form: form, isInviting: $isInviting)
+                case .sendTo: SendToPage(form: form, isInviting: $isInviting) { if model != nil { pages.append(.pro) } }
+                case .pro: model.map { ProScreen(pro: $0.pro) }
                 case .sound: AlarmSoundPicker(title: Text(SoundRow.title), sound: $form.alarmSound)
                 }
             }
@@ -99,7 +100,14 @@ struct ReminderFormSheet: View {
                 ? Text("Save", comment: "The Edit Reminder form's confirm button (a checkmark).")
                 : Text("Add", comment: "The New Reminder form's confirm button (a checkmark).")
             Button(role: .confirm) {
-                if let model, form.save(to: model) { dismiss() }
+                guard let model else { return }
+                if form.save(to: model) {
+                    dismiss()
+                } else if form.needsProToSend {
+                    // Sending needs Pro (#540): the Pro screen says why.
+                    form.needsProToSend = false
+                    pages.append(.pro)
+                }
             } label: {
                 Label {
                     name
@@ -119,6 +127,9 @@ enum ReminderFormPage: Hashable {
     case sendTo
     /// The alarm sound picker, for this reminder (#230).
     case sound
+    /// The Pro screen (#540): from a Connection on Send To without Pro, or an Add or Save that
+    /// would send without it.
+    case pro
 }
 
 /// The note at the top of the Edit form: who owns a received reminder (ticket 200), why the

@@ -24,6 +24,7 @@ struct ReminderFormTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             settingsRecords: settingsRecords,
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await model.launch()

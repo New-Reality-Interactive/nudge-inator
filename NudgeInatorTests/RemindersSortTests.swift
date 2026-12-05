@@ -30,6 +30,7 @@ final class RemindersSortTests {
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: clock),
             settingsRecords: .temporary(remindersSort: try record()),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
     }

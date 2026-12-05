@@ -13,6 +13,15 @@ final class ShotsUITests: XCTestCase {
         case app, onboarding, notificationsOff, alarmsOff, timeSensitiveOff, badgesOff, badgesNotSet, customLocking, noReminders, spareTag, rowLeaves, sharing, sharingOff
     }
 
+    /// The harness's `SHOT_PRO` App Stores (`ShotsProPurchasing.Store`, which can't be imported
+    /// here): Pro not owned or owned, both selling it at `price`.
+    enum ShotPro: String {
+        case free, owned
+
+        /// `ShotsProPurchasing`'s price: change both together.
+        static let price = "$4.99"
+    }
+
     private var app: XCUIApplication!
     private let directory = URL(filePath: ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory())
 
@@ -20,8 +29,12 @@ final class ShotsUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = true
-        let landscape = ProcessInfo.processInfo.environment["SHOTS_ORIENTATION"] == "landscape"
-        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        XCUIDevice.shared.orientation = variantOrientation
+    }
+
+    /// The orientation the variant runs in.
+    private var variantOrientation: UIDeviceOrientation {
+        ProcessInfo.processInfo.environment["SHOTS_ORIENTATION"] == "landscape" ? .landscapeLeft : .portrait
     }
 
     /// A new harness app, under the Right-to-Left Pseudolanguage when the variant asks for it. The
@@ -37,9 +50,12 @@ final class ShotsUITests: XCTestCase {
 
     /// `now` (`HH:mm`) sets the harness clock to that time today (`SHOT_NOW`, #297); without it, the
     /// run's `SHOTS_NOW` does, and without that the clock is the real one.
-    private func launch(_ scenario: ShotScenario, dark: Bool = false, now: String? = nil, standIn: String? = nil) {
+    /// `pro` sets the App Store the harness answers with (`SHOT_PRO`, #534); without it, the
+    /// simulator's, which has no Pro product.
+    private func launch(_ scenario: ShotScenario, dark: Bool = false, now: String? = nil, standIn: String? = nil, pro: ShotPro? = nil) {
         app = makeApp()
         app.launchEnvironment["SHOT_SCENARIO"] = scenario.rawValue
+        if let pro { app.launchEnvironment["SHOT_PRO"] = pro.rawValue }
         // The Debug stand-in's sharing (`seeded`, `sent` or `empty`), for the `sharing` scenario.
         if let standIn { app.launchEnvironment["NUDGE_SHARING_STANDIN"] = standIn }
         app.launchEnvironment["SHOT_DARK"] = dark ? "1" : "0"
@@ -1896,6 +1912,25 @@ final class ShotsUITests: XCTestCase {
         }
     }
 
+    /// Welcome turns to landscape and back five times and still answers. At the largest text size
+    /// the readable column's measured margin once hung it on the first turn (#555). Ends in the
+    /// variant's own orientation, so the shot matches `testOnboarding`'s.
+    func testOnboardingRotates() {
+        launch(.onboarding)
+        for turn in 1...5 {
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = orientation
+                // A hung app fails every later query slowly, so stop at the first.
+                guard app.buttons["Continue"].waitForExistence(timeout: 10) else {
+                    XCTFail("Welcome stopped answering on turn \(turn), to \(orientation.isLandscape ? "landscape" : "portrait")")
+                    return
+                }
+            }
+        }
+        XCUIDevice.shared.orientation = variantOrientation
+        shot("onboarding-rotated")
+    }
+
     func testOnboarding() {
         launch(.onboarding)
         shot("onboarding")
@@ -1935,24 +1970,69 @@ final class ShotsUITests: XCTestCase {
 
     /// The app page's carousel slides, saved as `site-<n>-<name>.png`, from one person's day: the
     /// mockup's reminders and tags, with Riley Park connected and two reminders sent to and two
-    /// from Riley (`ShotsApp.Scenario.sharing`). Run alone: `SHOTS_TESTS="testSiteShots"`, with the
-    /// status bar overridden and the images resized by `scripts/site-shots.sh`.
+    /// from Riley (`ShotsApp.Scenario.sharing`), and Pro owned, since sending needs it (#540). Run
+    /// alone: `SHOTS_TESTS="testSiteShots"`, with the status bar overridden and the images resized
+    /// by `scripts/site-shots.sh`.
     func testSiteShots() {
         launch(.onboarding)
         shot("site-1-welcome")
-        launch(.sharing, standIn: "sent")
-        shot("site-2-now")
+        launch(.sharing, standIn: "sent", pro: .owned)
+        shotsOfTheDay(now: "site-2-now", myDay: "site-3-my-day", sent: "site-4-sent", tags: "site-7-tags")
+        launch(.sharing, standIn: "sent", pro: .owned)
+        shotsOfTheForm(filled: "site-5-new-reminder", sendTo: "site-6-send-to")
+        // Every tutorial in Settings' Tutorials section, one shot a page (release.md, Website
+        // tutorials), which scripts/site-shots.sh copies as tutorial-<slug>-<page>.png.
+        launch(.sharing, standIn: "sent", pro: .owned)
+        tab("Settings")
+        for (title, slug, pages) in [("How It Nudges", "how-it-nudges", 4), ("How Sharing Works", "how-sharing-works", 4), ("How Alarm Sounds Work", "how-alarm-sounds-work", 3), ("How Quiet Hours Work", "how-quiet-hours-work", 4)] {
+            tapText(title)
+            siteTutorialShots("site-tutorial-\(slug)", pages: pages)
+        }
+        shotOfQuietHours("site-8-quiet-hours")
+    }
+
+    /// The App Store product page's screenshots (#534), saved as `app-store-<n>-<name>.png`, from
+    /// the same day as the website's (`testSiteShots`): the mockup's reminders and tags, with Riley
+    /// Park connected. Pro is owned, so sending shows as a Pro buyer sees it, except on the Pro
+    /// screen, which shows its price. Run alone: `SHOTS_TESTS="testAppStoreShots"`, with the status
+    /// bar overridden by `scripts/app-store-shots.sh`. The numbers are the product page's order;
+    /// the shots are taken out of it, a launch for each group of screens one path reaches.
+    func testAppStoreShots() {
+        launch(.sharing, standIn: "sent", pro: .owned)
+        shotsOfTheDay(now: "app-store-1-now", myDay: "app-store-3-my-day", sent: "app-store-4-sent", tags: "app-store-6-tags")
+        launch(.sharing, standIn: "sent", pro: .owned)
+        shotsOfTheForm(filled: "app-store-2-new-reminder", sendTo: "app-store-5-send-to")
+        launch(.sharing, standIn: "sent", pro: .owned)
+        tab("Settings")
+        shotOfQuietHours("app-store-7-quiet-hours")
+        // The Pro screen as a person without Pro finds it, with the price on Buy.
+        launch(.sharing, standIn: "sent", pro: .free)
+        tab("Settings")
+        tapText("Purchase Pro")
+        guard app.buttons["Buy Pro for \(ShotPro.price)"].waitForExistence(timeout: 5) else {
+            XCTFail("No priced Buy on the Pro screen:\n\(app.debugDescription)")
+            return
+        }
+        shot("app-store-8-pro")
+    }
+
+    /// From a fresh launch: Now, My Day, Reminders' Sent view and Tags, one shot each.
+    private func shotsOfTheDay(now: String, myDay: String, sent: String, tags: String) {
+        shot(now)
         tab("My Day")
-        shot("site-3-my-day")
+        shot(myDay)
         tab("Reminders")
         // The Mine | Sent control, under the search field.
         app.buttons["Sent"].firstMatch.tap()
         pause(1)
-        shot("site-4-sent")
+        shot(sent)
         tab("Tags")
-        shot("site-7-tags")
-        // The form, filled in as far as typing goes, then its Send To page.
-        launch(.sharing, standIn: "sent")
+        shot(tags)
+    }
+
+    /// From a fresh launch: the New Reminder form, filled in as far as typing goes, then its Send To
+    /// page with Riley chosen, so the page shows what choosing looks like.
+    private func shotsOfTheForm(filled: String, sendTo: String) {
         openSheet("New Reminder", title: "New Reminder")
         app.typeText("Pick up the kids from practice")
         hideKeyboard()
@@ -1961,25 +2041,19 @@ final class ShotsUITests: XCTestCase {
             tapText("Strength", inSheet: true)
         }
         tapText("Relentless", inSheet: true)
-        shot("site-5-new-reminder")
+        shot(filled)
         tapText("Send To", inSheet: true)
-        // Riley chosen, so the page shows what choosing looks like.
         tapText("Riley Park", inSheet: true)
-        shot("site-6-send-to")
-        // Every tutorial in Settings' Tutorials section, one shot a page (release.md, Website
-        // tutorials), which scripts/site-shots.sh copies as tutorial-<slug>-<page>.png.
-        launch(.sharing, standIn: "sent")
-        tab("Settings")
-        for (title, slug, pages) in [("How It Nudges", "how-it-nudges", 4), ("How Sharing Works", "how-sharing-works", 4), ("How Alarm Sounds Work", "how-alarm-sounds-work", 3), ("How Quiet Hours Work", "how-quiet-hours-work", 4)] {
-            tapText(title)
-            siteTutorialShots("site-tutorial-\(slug)", pages: pages)
-        }
-        // Quiet hours (1.6.0): the Quiet Hours page with one schedule, and Quiet Now off as it starts.
+        shot(sendTo)
+    }
+
+    /// From Settings: the Quiet Hours page (1.6.0) with one schedule, and Quiet Now off as it starts.
+    private func shotOfQuietHours(_ name: String) {
         tapText("Quiet Hours")
         openSheet("Add Schedule", title: "Add Schedule")
         barTap { app.buttons["Add"].tap() }
         pause(0.8)
-        shot("site-8-quiet-hours")
+        shot(name)
     }
 
     /// Saves each page of the open tutorial sheet once, as `<name>-<page>`, as it opens to it,

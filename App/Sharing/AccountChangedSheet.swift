@@ -29,6 +29,7 @@ struct AccountChangedSheet: View {
                 Section {
                     Button(action: onDismiss) {
                         Text("OK", comment: "The Apple Account Changed sheet: closes it.")
+                            .prominentButtonLabel()
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)

@@ -48,6 +48,7 @@ final class DoneBeforeFirstUnlockTests {
             alarms: AlarmAdapter(manager: manager, clock: clock),
             onboardingRecord: OnboardingRecord(defaults: defaults),
             doneQueue: queue,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         return (model, notifications)

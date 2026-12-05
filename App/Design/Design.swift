@@ -38,6 +38,8 @@ enum Design {
         static let card: CGFloat = 12
         /// Tag tokens, drawn by the system.
         static let token: CGFloat = 7
+        /// The Pro screen's star tile (the mockup's `.pro-top .ico`).
+        static let proTile: CGFloat = 14
         /// A 7-day history cell's today fill (the mockup's `.hday`).
         static let historyCell: CGFloat = 7
         /// Sheet tops, set by the system.
@@ -78,6 +80,8 @@ enum Design {
         static let tagTileLarge: CGFloat = 84
         /// The rounded icon tile in a Settings row (the mockup's `.ico`), at the default text size.
         static let settingsTile: CGFloat = 29
+        /// The Pro screen's star tile (the mockup's `.pro-top .ico`, 3.75rem), at the default text size.
+        static let proTile: CGFloat = 60
         /// How Sharing Works: a numbered step's circle and a page dot (the mockup's `.tut-steps` and
         /// `.tut-dots`), at the default text size.
         static let stepNumber: CGFloat = 26

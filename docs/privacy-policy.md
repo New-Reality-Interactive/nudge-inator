@@ -107,6 +107,13 @@ Settings › About has links to this page and to the support page. When you tap 
 iPhone opens your web browser. The page you visit is a web page, not part of the app. You start
 this yourself, and the app sends nothing when you do.
 
+## Buying Pro
+
+Pro is bought through Apple's App Store. Apple handles the payment and your Apple Account, and
+the app asks the App Store on your iPhone whether you own Pro. New Reality Interactive receives
+nothing from the app about you or your purchase: no account, no server, no analytics. Apple's own
+purchase records are covered by Apple's privacy policy.
+
 ## TestFlight
 
 Some people try Nudge-inator before its release through Apple's TestFlight. TestFlight is

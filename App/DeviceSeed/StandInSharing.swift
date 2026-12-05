@@ -7,7 +7,9 @@ import SwiftUI
 /// Sharing for the phone check of Connections (ticket 194), in place of the CloudKit adapter: a
 /// launch with `NUDGE_SHARING_STANDIN=seeded` (a connection and two invites, one 3 days old),
 /// `=sent` (those, and two reminders already delivered to Riley, ticket 207), `=names` (four connected
-/// people, one a reminder sent to each, whose names show the locale's order, #335) or `=empty` gets a
+/// people, one a reminder sent to each, whose names show the locale's order, #335), `=free` (Maya
+/// Torres and Sam Okafor connected, Maya sent one reminder, for a person without Pro, #540) or
+/// `=empty` gets a
 /// stand-in adapter over an in-memory sharing store. `=off` (#389) is `empty` with Sharing off
 /// until the person turns it on; each such launch first sets the Sharing switch off, so a launch with
 /// `=off` is also the cleanup of a check that turned it on. A launch without the variable shares through
@@ -53,10 +55,11 @@ enum StandInSharing {
             seed.sentReminders = reminders
             seed.sentCopies = copies
         case "names": seed = namesSeeded(now: clock.now)
+        case "free": seed = freeSeeded(now: clock.now)
         case "empty", "off": seed = SharingData()
         case .none: return nil
         case .some(let other):
-            logger.error("No stand-in sharing called \(other, privacy: .public): use seeded, sent, names, empty or off")
+            logger.error("No stand-in sharing called \(other, privacy: .public): use seeded, sent, names, free, empty or off")
             return nil
         }
         var opened: SharingStore?
@@ -109,6 +112,22 @@ enum StandInSharing {
             data.sentCopies.append(SentCopy(connectionID: connection.id, reminderID: reminder.id, createdAt: now.addingTimeInterval(Double(index - 5) * 60), receipt: .started, statusRecord: nil))
         }
         return data
+    }
+
+    /// For the phone check of sending without Pro (#540), as the `1.7.0`
+    /// mockup: Maya Torres connected 12 days ago through this person's Invite and sent one
+    /// reminder, Take the bins out, before Pro was gone; Sam Okafor connected 5 days ago through an
+    /// Invite he sent. Without Pro, Send To shows both with the Pro badge.
+    private static func freeSeeded(now: Date) -> SharingData {
+        let day: TimeInterval = 24 * 60 * 60
+        let maya = SharingConnection(id: UUID(), name: "Maya Torres", state: .connected, address: "maya.torres@icloud.com", invitedAt: now.addingTimeInterval(-13 * day), connectedAt: now.addingTimeInterval(-12 * day))
+        let sam = SharingConnection(id: UUID(), name: "Sam Okafor", state: .connected, connectedAt: now.addingTimeInterval(-5 * day))
+        let bins = Reminder(title: "Take the bins out", dueTime: now.addingTimeInterval(2 * day), strength: .gentle, createdAt: now.addingTimeInterval(-day))
+        return SharingData(
+            connections: [maya, sam],
+            sentReminders: [SentReminder(reminder: bins, revision: 0)],
+            sentCopies: [SentCopy(connectionID: maya.id, reminderID: bins.id, createdAt: bins.createdAt, receipt: .started, statusRecord: nil)]
+        )
     }
 
     /// The Share Activity record for the phone check of its page (#397), oldest first: an entry of

@@ -26,6 +26,7 @@ struct ReminderDetailsTests {
             notifications: NotificationAdapter(center: center, clock: clock),
             alarms: AlarmAdapter(manager: manager, clock: clock),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await model.launch()

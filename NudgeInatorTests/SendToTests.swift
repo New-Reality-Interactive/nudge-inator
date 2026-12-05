@@ -305,6 +305,7 @@ struct SendToTests {
             notifications: NotificationAdapter(center: FakeNotificationCenter(), clock: alex.clock),
             alarms: AlarmAdapter(manager: FakeAlarmManager(), clock: alex.clock),
             doneQueue: .temporary,
+            pro: .free,
             timeZone: NewYork.timeZone
         )
         await unshared.launch()

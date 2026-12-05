@@ -208,6 +208,12 @@ step "Content is pinned beside a scroll view only where a marker says why"
 scripts/tests/pinned-insets-test.sh || failed+=("pinned-insets-test")
 scripts/check-pinned-insets.sh App NudgeWidgets Packages || failed+=("pinned-insets")
 
+# A filled accent button's label is on-accent, or secondary label while disabled, through one shared
+# rule: the prominent style drew it white in dark mode on six buttons (#546, #547, #549).
+step "Filled accent buttons use the shared on-accent label rule"
+scripts/tests/prominent-button-labels-test.sh || failed+=("prominent-button-labels-test")
+scripts/check-prominent-button-labels.sh App NudgeWidgets Packages || failed+=("prominent-button-labels")
+
 # App/Resources/PrivacyInfo.xcprivacy gives UserDefaults the reason CA92.1: the app reading its own
 # standard defaults. A suite would be a different reason (1C8F.1 for the App Group's), and the widget
 # has no manifest, so a UserDefaults there would be an undeclared required reason API. Shipped
@@ -378,8 +384,8 @@ fi
 # The device seed is Debug-only (#134). Builds Release for the simulator, which needs the SDK but
 # no simulator to be booted; skipped with the simulator steps, as CI runs them.
 if [ ${#udids[@]} -gt 0 ]; then
-  step "A Release build holds no device-seed code"
-  scripts/check-release-has-no-seed.sh || failed+=("release-has-seed")
+  step "A Release build holds no device-seed or Debug refund code"
+  scripts/check-release-has-no-seed.sh || failed+=("release-has-debug-code")
 fi
 
 echo

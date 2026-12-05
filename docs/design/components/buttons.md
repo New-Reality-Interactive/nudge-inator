@@ -17,4 +17,4 @@ intro there for the item format and the rules every component follows.
 - Waiting for You's rows are the exception to one primary action per context: each row's Accept
   (`button-prominent`) and Remove (`button-destructive`) are an even pair, both filled, as small
   capsules (#402).
-- Disabled uses `{colors.secondary-label}`; a disabled prominent button becomes a hairline outline.
+- Disabled uses `{colors.secondary-label}`; a disabled prominent button keeps its capsule on `{colors.tertiary-fill}`, as iOS draws it (the 1.7.0 drift check).
