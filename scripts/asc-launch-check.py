@@ -188,6 +188,14 @@ def check_review_details(client, version):
 
 def check_app_info(client, app):
     section("App information")
+    # App Store Connect refuses Add for Review until Content Rights is answered (1.7.0, #535).
+    rights = attrs(app).get("contentRightsDeclaration")
+    if rights == "DOES_NOT_USE_THIRD_PARTY_CONTENT":
+        ok("Content Rights: no third-party content")
+    elif rights == "USES_THIRD_PARTY_CONTENT":
+        ok("Content Rights: uses third-party content, with the rights to it")
+    else:
+        fail("Content Rights isn't answered (App Information); App Store Connect won't add the version for review")
     infos, _ = client.get_all(f"/v1/apps/{app['id']}/appInfos")
     current = [i for i in infos if attrs(i).get("state") in EDITABLE_STATES | {"WAITING_FOR_REVIEW", "IN_REVIEW"}]
     app_info = (current or infos or [None])[0]
