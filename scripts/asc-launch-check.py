@@ -6,39 +6,20 @@ Read-only: it sends only GET requests, so it changes nothing in App Store Connec
 Usage: python3 -I scripts/asc-launch-check.py [version]
   version  the App Store version to check, such as 1.7.0; defaults to the one being prepared.
 
-The API key lives outside the repo, in ~/.appstoreconnect/config.env:
-  ASC_ISSUER_ID, ASC_KEY_ID and ASC_KEY_PATH (the .p8 file). The token is signed with openssl,
-so the script needs no Python packages. The API doesn't cover agreements, banking, tax or the
-Small Business Program; those are checked by hand in App Store Connect.
+The API key and client are in scripts/asc_api.py. The API doesn't cover agreements, banking,
+tax or the Small Business Program; those are checked by hand in App Store Connect.
 
 Exit status: 0 when nothing failed, 1 when a check failed, 2 when the script couldn't run.
 """
 
-import base64
-import json
 import os
-import re
-import subprocess
 import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG = os.path.expanduser("~/.appstoreconnect/config.env")
-API = "https://api.appstoreconnect.apple.com"
-BUNDLE_ID = "com.newrealityinteractive.nudgeinator"
-PRO_PRODUCT_ID = "com.newrealityinteractive.nudgeinator.pro"
-PRO_PRICE_USD = "4.99"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from asc_api import BUNDLE_ID, PRO_PRICE_USD, PRO_PRODUCT_ID, Client, attrs, read_config, the_app  # noqa: E402
 
 failures = 0
 warnings = 0
-
-
-def die(message):
-    print(f"ERROR: {message}", file=sys.stderr)
-    sys.exit(2)
 
 
 def ok(message):
@@ -65,102 +46,6 @@ def section(title):
     print(f"\n== {title}")
 
 
-# --- Configuration and token ---------------------------------------------------------------
-
-def read_config():
-    if not os.path.isfile(CONFIG):
-        die(f"{CONFIG} not found")
-    values = {}
-    with open(CONFIG) as f:
-        for line in f:
-            match = re.match(r'^\s*(\w+)\s*=\s*"?([^"#]*?)"?\s*$', line)
-            if match:
-                values[match.group(1)] = os.path.expandvars(match.group(2))
-    for key in ("ASC_ISSUER_ID", "ASC_KEY_ID", "ASC_KEY_PATH"):
-        if not values.get(key) or "REPLACE" in values[key]:
-            die(f"{key} is missing from {CONFIG}")
-    if not os.path.isfile(values["ASC_KEY_PATH"]):
-        die(f"the key file named by ASC_KEY_PATH doesn't exist")
-    return values
-
-
-def b64url(data):
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-
-
-def der_to_raw(der):
-    """openssl writes an ECDSA signature as DER; a JWT wants r and s, 32 bytes each."""
-    if der[0] != 0x30:
-        die("unexpected signature format from openssl")
-    index = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
-    parts = []
-    for _ in range(2):
-        if der[index] != 0x02:
-            die("unexpected signature format from openssl")
-        length = der[index + 1]
-        value = der[index + 2:index + 2 + length].lstrip(b"\x00")
-        parts.append(value.rjust(32, b"\x00"))
-        index += 2 + length
-    return parts[0] + parts[1]
-
-
-def make_token(config):
-    now = int(time.time())
-    header = {"alg": "ES256", "kid": config["ASC_KEY_ID"], "typ": "JWT"}
-    payload = {"iss": config["ASC_ISSUER_ID"], "iat": now, "exp": now + 15 * 60,
-               "aud": "appstoreconnect-v1"}
-    signing_input = (b64url(json.dumps(header, separators=(",", ":")).encode()) + "." +
-                     b64url(json.dumps(payload, separators=(",", ":")).encode()))
-    result = subprocess.run(["openssl", "dgst", "-sha256", "-sign", config["ASC_KEY_PATH"]],
-                            input=signing_input.encode(), capture_output=True)
-    if result.returncode != 0:
-        die("openssl couldn't sign the token: " + result.stderr.decode().strip())
-    return signing_input + "." + b64url(der_to_raw(result.stdout))
-
-
-# --- API -----------------------------------------------------------------------------------
-
-class Client:
-    def __init__(self, token):
-        self.token = token
-
-    def get(self, path, params=None):
-        """One GET. Returns the decoded JSON, or None for a 404."""
-        url = path if path.startswith("http") else API + path
-        if params:
-            url += "?" + urllib.parse.urlencode(params)
-        request = urllib.request.Request(url, headers={"Authorization": f"Bearer {self.token}"})
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                return json.load(response)
-        except urllib.error.HTTPError as error:
-            if error.code == 404:
-                return None
-            body = error.read().decode(errors="replace")
-            try:
-                detail = "; ".join(e.get("detail", e.get("title", "")) for e in json.loads(body)["errors"])
-            except (ValueError, KeyError):
-                detail = body[:300]
-            die(f"GET {path} returned {error.code}: {detail}")
-        except urllib.error.URLError as error:
-            die(f"GET {path} failed: {error.reason}")
-
-    def get_all(self, path, params=None):
-        """Every page of a list. Returns (data, included)."""
-        data, included = [], []
-        page = self.get(path, params)
-        while page:
-            items = page.get("data")
-            data += items if isinstance(items, list) else [items] if items else []
-            included += page.get("included", [])
-            next_url = page.get("links", {}).get("next")
-            page = self.get(next_url) if next_url else None
-        return data, included
-
-
-def attrs(resource):
-    return (resource or {}).get("attributes", {}) or {}
-
 
 # --- Checks --------------------------------------------------------------------------------
 
@@ -174,11 +59,7 @@ EDITABLE_STATES = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "
 
 def find_app(client):
     section("App")
-    apps, _ = client.get_all("/v1/apps", {"filter[bundleId]": BUNDLE_ID})
-    apps = [a for a in apps if attrs(a).get("bundleId") == BUNDLE_ID]
-    if not apps:
-        die(f"no app with bundle ID {BUNDLE_ID}")
-    app = apps[0]
+    app = the_app(client)
     a = attrs(app)
     info(f"{a.get('name')} ({a.get('bundleId')}), SKU {a.get('sku')}, primary locale {a.get('primaryLocale')}")
     return app
@@ -436,7 +317,7 @@ def check_submission(client, app):
 
 def main():
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
-    client = Client(make_token(read_config()))
+    client = Client(read_config())
     print(f"App Store launch check for {BUNDLE_ID} (read-only)")
     app = find_app(client)
     version = find_version(client, app, wanted)
