@@ -1,5 +1,5 @@
-"""What scripts/asc-launch-check.py and scripts/asc-prepare-submission.py share: the API key,
-the token and a small App Store Connect API client.
+"""What scripts/asc-launch-check.py, scripts/asc-prepare-submission.py and
+scripts/pro-offer-codes.py share: the API key, the token and a small App Store Connect API client.
 
 The API key lives outside the repo, in ~/.appstoreconnect/config.env:
   ASC_ISSUER_ID, ASC_KEY_ID and ASC_KEY_PATH (the .p8 file). The token is signed with openssl,

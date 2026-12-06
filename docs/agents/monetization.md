@@ -34,7 +34,7 @@ The developer decided these on 2026-11-28 (spec #474), and on 2026-11-29 that a 
 - A person without Pro can be connected with any number of people, and receives from all of them. They send no reminders and no Invites: they connect only by accepting an Invite from someone with Pro.
 - On Send To, every Connection shows a Pro badge, under one footer line ("Sending reminders needs Pro. You can still receive them."), and tapping one opens the Pro screen. Invite Someone opens the Pro screen instead of the Invite sheet.
 - Losing Pro (Apple refunds it, or the person leaves the family that bought it) is the same as never having had it: sending stops, and nothing asks them anything. Reminders already sent stay on the recipients' phones; changing one counts as sending; cancelling and Disconnect always work. An Invite sent while they had Pro stays open, and accepting it still connects them.
-- TestFlight testers get Pro free with a one-time offer code the developer sends at launch. The app has no tester rule: in TestFlight, the first-installed version always reads "1.0".
+- TestFlight testers get Pro free with a one-time offer code the developer sends at launch: `scripts/pro-offer-codes.py` makes the codes for the free "TestFlight Testers" offer, gives each tester the next one and records when it's used (#543). The app has no tester rule: in TestFlight, the first-installed version always reads "1.0".
 
 ## Each new feature
 
