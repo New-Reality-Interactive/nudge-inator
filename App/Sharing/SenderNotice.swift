@@ -14,8 +14,17 @@ struct SenderNotice: Equatable {
     /// Names the event, so one delivered again replaces its banner: the sent reminder, the person,
     /// and what happened to which occurrence.
     var key: String
+    /// The sent reminder it's about, which a tap opens (#578).
+    var sentReminderID: Reminder.ID
     var title: String
     var body: String
+
+    init(key: String, sentReminderID: Reminder.ID, title: String, body: String) {
+        self.key = key
+        self.sentReminderID = sentReminderID
+        self.title = title
+        self.body = body
+    }
 
     /// The notice a status record `change` makes against what `kept` holds, or `nil`: none for another
     /// kind of change, for a connection that isn't connected or whose status sharing is off, or for a
@@ -29,6 +38,7 @@ struct SenderNotice: Equatable {
         else { return nil }
         let name = connection.name
         key = "\(copy.reminderID.uuidString).\(connection.id.uuidString).\(event.token)"
+        sentReminderID = copy.reminderID
         title = sent.reminder.title
         body = switch event.kind {
         // String needed: notification, whose body is a String.

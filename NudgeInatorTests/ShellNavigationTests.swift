@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import NudgeInator
 
@@ -62,6 +63,23 @@ struct ShellNavigationTests {
 
         navigation.follow(.now)
         #expect(navigation.dayPath == [open])
+    }
+
+    /// A tap on a Sender notice (#578): Reminders, with Sent chosen and only that sent
+    /// reminder's details over it, so Back goes to Sent. Now keeps what it had.
+    @Test func aSentReminderRouteShowsItsDetailsOverSent() {
+        let id = UUID()
+        let open = OpenedReminder(id: UUID())
+        var navigation = ShellNavigation(selection: .tags)
+        navigation.nowPath = [open]
+        navigation.remindersPath.append(OpenedReminder(id: UUID()))
+
+        navigation.follow(.sentReminderDetails(id))
+
+        #expect(navigation.selection == .reminders)
+        #expect(navigation.mineOrSent == .sent)
+        #expect(navigation.remindersPath == NavigationPath([OpenedSentReminder(id: id)]))
+        #expect(navigation.nowPath == [open])
     }
 
     /// Manage People on Sent's empty state (ticket 202): Settings, with Connections over it and
