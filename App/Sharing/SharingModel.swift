@@ -525,6 +525,13 @@ final class SharingModel {
         ShareActivityEntry(at: clock.now, connectionNames: connectionNames, event: event)
     }
 
+    /// Whether this person still holds the sent reminder `id`, after reading the store if launch
+    /// hasn't yet: the read is quick, and a Sender notice tapped from a cold launch asks before the
+    /// account read that opens it has run (#578). A store that won't open holds none.
+    func holdsSentReminder(_ id: Reminder.ID) -> Bool {
+        (try? currentData())?.sentReminders.contains(where: { $0.reminder.id == id }) ?? false
+    }
+
     func currentData() throws -> SharingData {
         _ = try openedStore()
         return data

@@ -9,10 +9,12 @@ enum AppTab: CaseIterable, Hashable {
     case tags
     case settings
 
-    /// The tab a route opens on. Reminder details are pushed on Now, as the mockup's Open does.
+    /// The tab a route opens on. Reminder details are pushed on Now, as the mockup's Open does; a
+    /// sent reminder's on Reminders, whose Sent lists it (#578).
     init(route: AppModel.Route) {
         switch route {
         case .now, .reminderDetails: self = .now
+        case .sentReminderDetails: self = .reminders
         }
     }
 

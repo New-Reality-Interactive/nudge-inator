@@ -502,6 +502,8 @@ final class AppModel {
         case now
         /// Reminder details (ticket 27), where its occurrence's Done is.
         case reminderDetails(Reminder.ID)
+        /// A sent reminder's details, in Reminders' Sent (#578).
+        case sentReminderDetails(Reminder.ID)
     }
 
     /// The alarm's Open button (ticket 20's intent, which also stops the ring): the reminder's
@@ -1187,5 +1189,21 @@ extension AppModel: NotificationAdapterEvents, AlarmAdapterEvents {
     /// counted it out, so a fresh one sets the Icon badge to match the Now badge.
     func notificationPresented() {
         replan()
+    }
+
+    /// A tap on a notification (#578): the reminder it's about, once the store is read, as the
+    /// alarm's Open does when it launches the app. Unlike Open, a reminder the app no longer holds
+    /// (deleted or removed since) leaves the app as it was, with no "not found" page. A canceled
+    /// received reminder is still held, so its details open (Q59).
+    func open(_ tap: NotificationTap) async {
+        await launchTryingAnUnreadStoreAgain()
+        switch tap {
+        case .reminder(let id):
+            guard engine.reminders.contains(where: { $0.id == id }) else { return }
+            showReminder(id)
+        case .sentReminder(let id):
+            guard sharing?.holdsSentReminder(id) == true else { return }
+            route = .sentReminderDetails(id)
+        }
     }
 }
