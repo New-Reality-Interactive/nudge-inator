@@ -10,8 +10,8 @@ Usage: python3 -I scripts/pro-offer-codes.py <command>
           country or region. If the offer already has an active production batch, it saves that
           batch's codes and makes no new one. Without --yes it asks before it makes the batch.
   give <tester>
-          prints the next code nobody has, and records who it went to and when. A tester who
-          already has a code gets the same one again.
+          prints the next code nobody has, with its redeem link, and records who it went to and
+          when. A tester who already has a code gets the same one again.
   used <tester or code>
           records that the tester redeemed their code. App Store Connect doesn't say which codes
           were redeemed, so this is marked when the tester says so.
@@ -36,7 +36,7 @@ from asc_api import API, PRO_PRODUCT_ID, Client, attrs, die, read_config, the_ap
 
 LEDGER = os.environ.get("NUDGE_CODES_LEDGER") or os.path.expanduser(
     "~/.appstoreconnect/nudge-inator-pro-codes.csv")
-FIELDS = ["code", "expires", "tester", "given", "used"]
+FIELDS = ["code", "expires", "tester", "given", "used", "link"]
 OFFER_NAME = "TestFlight Testers"
 DEFAULT_COUNT = 500
 DEFAULT_EXPIRES = "2027-03-31"
@@ -50,7 +50,7 @@ def read_ledger():
     if not os.path.isfile(LEDGER):
         return []
     with open(LEDGER, newline="") as f:
-        return list(csv.DictReader(f))
+        return [{field: row.get(field) or "" for field in FIELDS} for row in csv.DictReader(f)]
 
 
 def write_ledger(rows):
@@ -70,6 +70,12 @@ def codes_or_die():
     return rows
 
 
+def print_code(line, row):
+    print(line)
+    if row["link"]:
+        print(f"  {row['link']}")
+
+
 def today():
     return datetime.date.today().isoformat()
 
@@ -81,14 +87,14 @@ def give(tester):
     rows = codes_or_die()
     mine = next((r for r in rows if r["tester"].casefold() == tester.casefold()), None)
     if mine:
-        print(f"{mine['tester']} already has {mine['code']} (redeem by {mine['expires']})")
+        print_code(f"{mine['tester']} already has {mine['code']} (redeem by {mine['expires']})", mine)
         return
     free = next((r for r in rows if not r["tester"]), None)
     if not free:
         die("every code has been given out; make more with 'create'")
     free["tester"], free["given"] = tester, today()
     write_ledger(rows)
-    print(f"{tester}: {free['code']} (redeem by {free['expires']})")
+    print_code(f"{tester}: {free['code']} (redeem by {free['expires']})", free)
 
 
 def used(who):
@@ -132,6 +138,17 @@ def the_offer(client, app):
     return offer
 
 
+def parse_values(text):
+    """The codes in a batch's download, each with its redeem link: production rows are
+    "CODE,https://apps.apple.com/redeem?...", sandbox rows the code alone."""
+    values = []
+    for row in csv.reader(text.splitlines()):
+        if row and re.fullmatch(r"[A-Z0-9]+", row[0].strip()):
+            link = row[1].strip() if len(row) > 1 and row[1].strip().startswith("https://") else ""
+            values.append((row[0].strip(), link))
+    return values
+
+
 def code_values(client, batch_id, expected):
     """The batch's codes. Apple may still be generating them, so this waits a few minutes."""
     request = urllib.request.Request(f"{API}/v1/inAppPurchaseOfferCodeOneTimeUseCodes/{batch_id}/values",
@@ -142,7 +159,7 @@ def code_values(client, batch_id, expected):
                 text = response.read().decode()
         except urllib.error.HTTPError as error:
             die(f"downloading the codes returned {error.code}")
-        values = [line.strip() for line in text.splitlines() if re.fullmatch(r"[A-Z0-9]+", line.strip())]
+        values = parse_values(text)
         if len(values) >= expected:
             return values
         print(f"Waiting for Apple to generate the codes ({len(values)} of {expected})...", flush=True)
@@ -173,7 +190,8 @@ def create(count, expires, yes):
     values = code_values(client, batch["id"], attrs(batch).get("numberOfCodes") or count)
     expiry = attrs(batch).get("expirationDate") or expires
     os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
-    write_ledger([{"code": v, "expires": expiry, "tester": "", "given": "", "used": ""} for v in values])
+    write_ledger([{"code": code, "expires": expiry, "tester": "", "given": "", "used": "", "link": link}
+                  for code, link in values])
     print(f"Saved {len(values)} codes, expiring {expiry}, to {LEDGER}.")
 
 
