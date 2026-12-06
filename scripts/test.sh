@@ -185,6 +185,10 @@ scripts/tests/phone-check-test.sh || failed+=("phone-check")
 step "A seed load succeeds only when the app says it did"
 scripts/tests/device-seed-test.sh || failed+=("device-seed")
 
+# No App Store Connect key needed: a temporary ledger (#543).
+step "Testers' Pro codes are given out once each and marked used"
+scripts/tests/pro-offer-codes-test.sh || failed+=("pro-offer-codes")
+
 # chevron.right points the wrong way in right-to-left languages (#121).
 step "Chevrons use chevron.forward"
 if grep -rn --include='*.swift' 'chevron\.right' App NudgeWidgets Packages; then
