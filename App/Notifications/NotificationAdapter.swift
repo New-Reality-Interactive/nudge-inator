@@ -371,7 +371,9 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
 
     /// The reminder a delivered notification is about, or `nil` for one that names none, such as
     /// the test nudge. A nudge and a Sender notice carry theirs in their `userInfo`; an arrival's
-    /// identifier ends in the received reminder's ID. Nonisolated, as `deliveredNudge(in:)` is.
+    /// identifier ends in the received reminder's ID. A Sender notice 1.7.0 posted has no key, so
+    /// its identifier gives the sent reminder's ID, the first part of its key (#592). Nonisolated,
+    /// as `deliveredNudge(in:)` is.
     nonisolated static func tap(identifier: String, userInfo: [AnyHashable: Any]) -> NotificationTap? {
         if let nudge = deliveredNudge(in: userInfo) {
             return .reminder(nudge.reminderID)
@@ -381,6 +383,10 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
         }
         if let text = userInfo[sentReminderIDKey] as? String {
             return UUID(uuidString: text).map { .sentReminder($0) }
+        }
+        if identifier.hasPrefix(senderNoticePrefix),
+           let id = identifier.dropFirst(senderNoticePrefix.count).split(separator: ".").first {
+            return UUID(uuidString: String(id)).map { .sentReminder($0) }
         }
         return nil
     }
