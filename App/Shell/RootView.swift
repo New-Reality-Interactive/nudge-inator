@@ -25,7 +25,7 @@ struct RootView: View {
                 MyDayTab(state: state, path: $navigation.dayPath)
             }
             Tab(AppTab.reminders.title, systemImage: AppTab.reminders.systemImage, value: .reminders) {
-                RemindersTab(state: state, path: $navigation.remindersPath, isChosen: navigation.selection == .reminders, manageConnections: {
+                RemindersTab(state: state, path: $navigation.remindersPath, mineOrSentChoice: $navigation.mineOrSent, isChosen: navigation.selection == .reminders, manageConnections: {
                     navigation.openConnections()
                 })
             }

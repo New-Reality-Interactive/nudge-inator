@@ -13,12 +13,15 @@ import SwiftUI
 /// details keeps them.
 ///
 /// With sharing (ticket 201), a Mine | Sent control chooses between this person's own reminders,
-/// received ones included, and what they sent (`SentList`). It is screen state too, so a launch
-/// starts on Mine. The shipped app has no sharing until #216, so it has no control.
+/// received ones included, and what they sent (`SentList`). It is the shell's navigation state,
+/// so a launch starts on Mine and a tap on a Sender notice can choose Sent (#578). The shipped
+/// app has no sharing until #216, so it has no control.
 struct RemindersTab: View {
     let state: ScreenState
     /// What is pushed on Reminders: reminders' details from Mine, sent reminders' from Sent.
     @Binding var path: NavigationPath
+    /// Mine or Sent (ticket 201).
+    @Binding var mineOrSentChoice: MineOrSent
     /// Whether Reminders is the chosen tab. Choosing it again sorts again; `onAppear` isn't relied
     /// on for that, since the docs don't say a tab's content appears again on each return.
     var isChosen = true
@@ -44,8 +47,6 @@ struct RemindersTab: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The sort previews show, since they have no app model to keep it.
     @State private var previewSort = RemindersSort.createdOldestFirst
-    /// Mine or Sent (ticket 201).
-    @State private var mineOrSentChoice = MineOrSent.mine
     /// Sent's own search, Sort and Filter (tickets 328 and 329), apart from Mine's.
     @State private var sentTools = SentTools()
     /// The edit form a row's Edit opened (#429): a Mine row's, or a Sent row's.
@@ -483,25 +484,25 @@ private struct RemindersRowView: View {
 
 #if DEBUG
 #Preview("Light") {
-    RemindersTab(state: .ready, path: .constant(NavigationPath()), previewEngine: .myDayPreview())
+    RemindersTab(state: .ready, path: .constant(NavigationPath()), mineOrSentChoice: .constant(.mine), previewEngine: .myDayPreview())
 }
 
 #Preview("Dark") {
-    RemindersTab(state: .ready, path: .constant(NavigationPath()), previewEngine: .myDayPreview())
+    RemindersTab(state: .ready, path: .constant(NavigationPath()), mineOrSentChoice: .constant(.mine), previewEngine: .myDayPreview())
         .preferredColorScheme(.dark)
 }
 
 #Preview("Largest text") {
-    RemindersTab(state: .ready, path: .constant(NavigationPath()), previewEngine: .myDayPreview())
+    RemindersTab(state: .ready, path: .constant(NavigationPath()), mineOrSentChoice: .constant(.mine), previewEngine: .myDayPreview())
         .environment(\.dynamicTypeSize, .accessibility5)
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    RemindersTab(state: .ready, path: .constant(NavigationPath()), previewEngine: .myDayPreview())
+    RemindersTab(state: .ready, path: .constant(NavigationPath()), mineOrSentChoice: .constant(.mine), previewEngine: .myDayPreview())
 }
 
 #Preview("Empty") {
-    RemindersTab(state: .ready, path: .constant(NavigationPath()))
+    RemindersTab(state: .ready, path: .constant(NavigationPath()), mineOrSentChoice: .constant(.mine))
 }
 
 #Preview("No match, filters") {

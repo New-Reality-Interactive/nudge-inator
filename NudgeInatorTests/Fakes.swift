@@ -177,6 +177,12 @@ final class FakeNotificationEvents: NotificationAdapterEvents {
 
     /// The app model's tests cover what a presentation does.
     func notificationPresented() {}
+
+    private(set) var opened: [NotificationTap] = []
+
+    func open(_ tap: NotificationTap) async {
+        opened.append(tap)
+    }
 }
 
 /// A store file, in the temporary directory unless given another, deleted with SQLite's side

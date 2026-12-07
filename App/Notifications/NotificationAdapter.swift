@@ -18,6 +18,16 @@ protocol NotificationAdapterEvents: AnyObject {
     /// A notification arrived with the app in front. Its occurrence may have just come due, after
     /// the last plan counted, so re-plan for the Icon badge's live count.
     func notificationPresented()
+    /// The person tapped a notification about a reminder (#578): open it.
+    func open(_ tap: NotificationTap) async
+}
+
+/// The reminder a tapped notification is about (#578).
+enum NotificationTap: Equatable, Sendable {
+    /// A nudge's reminder, or a received reminder whose arrival it was.
+    case reminder(Reminder.ID)
+    /// The sent reminder a Sender notice is about.
+    case sentReminder(Reminder.ID)
 }
 
 /// The nudge a delivered notification was for, as its request's `userInfo` carries it.
@@ -41,18 +51,18 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
     /// rest wait for the next apply; the app refills on foreground (ticket 21).
     static let pendingLimit = 64
     static let categoryIdentifier = "nudge"
-    static let doneActionIdentifier = "done"
+    nonisolated static let doneActionIdentifier = "done"
     /// Marks the adapter's own requests, so a plan never removes one it didn't make, such as
     /// Settings' Send a Test Nudge (ticket 30).
     private static let identifierPrefix = "nudge."
-    static let testNudgeIdentifier = "test-nudge"
+    nonisolated static let testNudgeIdentifier = "test-nudge"
     /// What a received reminder's arrival notification's identifier starts with, before the
     /// reminder's ID (ticket 200). Not `nudge.`, so no plan removes it.
     nonisolated static let arrivalPrefix = "arrival."
-    /// What a notice to the sender's identifier starts with (ticket 208): a copy Done, removed or
+    /// What a Sender notice's identifier starts with (ticket 208): a copy Done, removed or
     /// Missed. Not `nudge.`, so no plan removes it.
     nonisolated static let senderNoticePrefix = "sent."
-    /// Whether the identifier is an arrival or a notice to the sender, which change no count.
+    /// Whether the identifier is an arrival or a Sender notice, which change no count.
     nonisolated static func isNotice(_ identifier: String) -> Bool {
         identifier.hasPrefix(arrivalPrefix) || identifier.hasPrefix(senderNoticePrefix)
     }
@@ -66,6 +76,9 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
     nonisolated private static let fireTimeKey = "fireTime"
     /// Seconds since 2001, like the fire time.
     nonisolated private static let dueTimeKey = "dueTime"
+    /// The sent reminder a Sender notice is about (#578), in its `userInfo` as a nudge's reminder is,
+    /// so a tap doesn't depend on how the notice's key is made.
+    nonisolated private static let sentReminderIDKey = "sentReminderID"
 
     private let center: any UserNotificationCenter
     private let clock: any EngineClock
@@ -77,13 +90,16 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
     /// Dones that came before anyone listened: the Done action can launch the app in the
     /// background, and the response may beat the app model's setup.
     private var unreportedDones: [DeliveredNudge] = []
+    /// A tap that came before anyone listened (#578): a tap launches the app, and the response may
+    /// beat the app model's setup. Only the latest matters, since each opens a screen.
+    private var unreportedTap: NotificationTap?
 
     /// The current count of the last plan handed to `apply(_:)`, which the Icon badge shows once
     /// that plan is applied. `nil` before the first.
     private(set) var plannedBadgeCount: Int?
 
     weak var events: (any NotificationAdapterEvents)? {
-        didSet { Task { await reportDones() } }
+        didSet { Task { await reportDones(); await reportTap() } }
     }
 
     init(center: any UserNotificationCenter, clock: any EngineClock) {
@@ -243,14 +259,18 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
     /// reminder's title and what happened, shown at once. Its key names the event, so the same one
     /// delivered again replaces its banner. Posted like an arrival.
     func postSenderNotice(_ notice: SenderNotice) {
-        postNotice(identifier: Self.senderNoticePrefix + notice.key, title: notice.title, body: notice.body)
+        postNotice(
+            identifier: Self.senderNoticePrefix + notice.key, title: notice.title, body: notice.body,
+            userInfo: [Self.sentReminderIDKey: notice.sentReminderID.uuidString]
+        )
     }
 
     /// One active notification, shown at once, that isn't a nudge.
-    private func postNotice(identifier: String, title: String, body: String) {
+    private func postNotice(identifier: String, title: String, body: String, userInfo: [String: String] = [:]) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        content.userInfo = userInfo
         content.interruptionLevel = .active
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
         let previous = applying
@@ -334,13 +354,41 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
         }
     }
 
-    /// The person's response to a delivered notification, from the center's delegate. Returns
-    /// once `events` has handled a Done, or straight away if no one is listening yet, in which
-    /// case the Done waits for `events` to be set.
-    func handleResponse(actionIdentifier: String, nudge: DeliveredNudge?) async {
-        guard actionIdentifier == Self.doneActionIdentifier, let nudge else { return }
-        unreportedDones.append(nudge)
-        await reportDones()
+    /// The person's response to a delivered notification, from the center's delegate: Done, or a
+    /// tap on the notification itself (#578). A Done returns once `events` has handled it, or
+    /// straight away if no one is listening yet. A tap returns once it's recorded, since it needs
+    /// no save and the system waits on the delegate's handler (Q62): `events` opens it after,
+    /// once it's set.
+    func handleResponse(actionIdentifier: String, nudge: DeliveredNudge?, tap: NotificationTap? = nil) async {
+        if actionIdentifier == Self.doneActionIdentifier, let nudge {
+            unreportedDones.append(nudge)
+            await reportDones()
+        } else if actionIdentifier == UNNotificationDefaultActionIdentifier, let tap {
+            unreportedTap = tap
+            Task { await reportTap() }
+        }
+    }
+
+    /// The reminder a delivered notification is about, or `nil` for one that names none, such as
+    /// the test nudge. A nudge and a Sender notice carry theirs in their `userInfo`; an arrival's
+    /// identifier ends in the received reminder's ID. A Sender notice 1.7.0 posted has no key, so
+    /// its identifier gives the sent reminder's ID, the first part of its key (#592). Nonisolated,
+    /// as `deliveredNudge(in:)` is.
+    nonisolated static func tap(identifier: String, userInfo: [AnyHashable: Any]) -> NotificationTap? {
+        if let nudge = deliveredNudge(in: userInfo) {
+            return .reminder(nudge.reminderID)
+        }
+        if identifier.hasPrefix(arrivalPrefix) {
+            return UUID(uuidString: String(identifier.dropFirst(arrivalPrefix.count))).map { .reminder($0) }
+        }
+        if let text = userInfo[sentReminderIDKey] as? String {
+            return UUID(uuidString: text).map { .sentReminder($0) }
+        }
+        if identifier.hasPrefix(senderNoticePrefix),
+           let id = identifier.dropFirst(senderNoticePrefix.count).split(separator: ".").first {
+            return UUID(uuidString: String(id)).map { .sentReminder($0) }
+        }
+        return nil
     }
 
     /// A notification arrived with the app in front, from the center's delegate.
@@ -351,6 +399,12 @@ final class NotificationAdapter: @MainActor SchedulerAdapter {
     /// Returns once every plan handed to `apply(_:)` so far has reached the center.
     func waitUntilApplied() async {
         await applying?.value
+    }
+
+    private func reportTap() async {
+        guard let events, let tap = unreportedTap else { return }
+        unreportedTap = nil
+        await events.open(tap)
     }
 
     private func reportDones() async {
@@ -438,8 +492,8 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate, S
         self.adapter = adapter
     }
 
-    /// The handler is called only once a Done is saved and applied: Apple says it tells the
-    /// system "you are done", and the app may be suspended after it.
+    /// The handler is called only once a Done is saved and applied, and a tap recorded: Apple says
+    /// it tells the system "you are done", and the app may be suspended after it.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -447,9 +501,11 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate, S
     ) {
         // Read here: `userInfo` isn't `Sendable`, these are.
         let actionIdentifier = response.actionIdentifier
-        let nudge = NotificationAdapter.deliveredNudge(in: response.notification.request.content.userInfo)
+        let request = response.notification.request
+        let nudge = NotificationAdapter.deliveredNudge(in: request.content.userInfo)
+        let tap = NotificationAdapter.tap(identifier: request.identifier, userInfo: request.content.userInfo)
         Task { @MainActor [adapter] in
-            await adapter?.handleResponse(actionIdentifier: actionIdentifier, nudge: nudge)
+            await adapter?.handleResponse(actionIdentifier: actionIdentifier, nudge: nudge, tap: tap)
             completionHandler()
         }
     }

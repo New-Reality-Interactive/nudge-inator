@@ -238,6 +238,105 @@ struct NotificationAdapterTests {
         #expect(events.dones.isEmpty)
     }
 
+    /// What `events` was asked to open, once the adapter's report has run: a tap is reported after
+    /// `handleResponse` returns (Q62).
+    func opened(by events: FakeNotificationEvents) async -> [NotificationTap] {
+        for _ in 0..<100 where events.opened.isEmpty {
+            await Task.yield()
+        }
+        return events.opened
+    }
+
+    /// The response the delegate hands on for a delivered request: the nudge and the tap it reads
+    /// from it.
+    func respond(_ actionIdentifier: String, to request: UNNotificationRequest, adapter: NotificationAdapter) async {
+        await adapter.handleResponse(
+            actionIdentifier: actionIdentifier,
+            nudge: NotificationAdapter.deliveredNudge(in: request.content.userInfo),
+            tap: NotificationAdapter.tap(identifier: request.identifier, userInfo: request.content.userInfo)
+        )
+    }
+
+    /// A tap on a nudge's banner opens its reminder (#578), from what the delivered request carries.
+    @Test func tappingANudgeOpensItsReminder() async throws {
+        let adapter = adapter()
+        let events = FakeNotificationEvents()
+        adapter.events = events
+        adapter.apply(SchedulePlan(items: [nudge(1, at: NewYork.local(2026, 10, 16, 9, 10), .normal, .notification)]))
+        await adapter.waitUntilApplied()
+
+        await respond(UNNotificationDefaultActionIdentifier, to: try #require(pending().only), adapter: adapter)
+
+        #expect(await opened(by: events) == [.reminder(Self.pills)])
+        #expect(events.dones.isEmpty)
+    }
+
+    /// A tap on a received reminder's arrival opens that received reminder (#578).
+    @Test func tappingAnArrivalOpensTheReceivedReminder() async throws {
+        let adapter = adapter()
+        let events = FakeNotificationEvents()
+        adapter.events = events
+        adapter.postArrival(of: Self.pills, title: "Take the pills", body: "From Maya Torres")
+        await adapter.waitUntilApplied()
+
+        await respond(UNNotificationDefaultActionIdentifier, to: try #require(center.added.only), adapter: adapter)
+
+        #expect(await opened(by: events) == [.reminder(Self.pills)])
+    }
+
+    /// A tap on a Sender notice opens the sent reminder it's about (#578), which the notice
+    /// carries whatever its key is (Q63): the carried ID wins over the identifier's (#592).
+    @Test func tappingASenderNoticeOpensTheSentReminder() async throws {
+        let adapter = adapter()
+        let events = FakeNotificationEvents()
+        adapter.events = events
+        adapter.postSenderNotice(SenderNotice(key: UUID().uuidString, sentReminderID: Self.pills, title: "Take the pills", body: "Maya Torres marked it Done"))
+        await adapter.waitUntilApplied()
+
+        await respond(UNNotificationDefaultActionIdentifier, to: try #require(center.added.only), adapter: adapter)
+
+        #expect(await opened(by: events) == [.sentReminder(Self.pills)])
+    }
+
+    /// A Sender notice 1.7.0 delivered has no sent-reminder key, but its identifier starts with the
+    /// sent reminder's ID: a tap after the update opens it (#592).
+    @Test(arguments: ["done.1792155600", "missed.1792155600", "removed"])
+    func tappingASenderNoticeFrom170OpensTheSentReminder(event: String) {
+        let identifier = "sent.6F1C2A4E-0B7D-4E8A-9C3F-1D2E3F4A5B6C.0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D.\(event)"
+
+        #expect(NotificationAdapter.tap(identifier: identifier, userInfo: [:]) == .sentReminder(Self.pills))
+    }
+
+    /// Settings' test nudge and another app's notification name no reminder (#578), nor does a
+    /// Sender notice with no key whose identifier holds no reminder ID (#592).
+    @Test(arguments: [NotificationAdapter.testNudgeIdentifier, "another app's", "sent.", "sent.not-a-reminder.done"])
+    func aNotificationThatNamesNoReminderIsNoTap(identifier: String) {
+        #expect(NotificationAdapter.tap(identifier: identifier, userInfo: [:]) == nil)
+    }
+
+    /// Dismiss or Done on a notification about a reminder is no tap (#578).
+    @Test(arguments: [UNNotificationDismissActionIdentifier, NotificationAdapter.doneActionIdentifier])
+    func dismissOrDoneOpensNothing(actionIdentifier: String) async {
+        let adapter = adapter()
+        let events = FakeNotificationEvents()
+        adapter.events = events
+
+        await adapter.handleResponse(actionIdentifier: actionIdentifier, nudge: nil, tap: .reminder(Self.pills))
+
+        #expect(await opened(by: events).isEmpty)
+    }
+
+    /// A tap that launches the app comes before the app model listens: it waits, as Done does.
+    @Test func aTapBeforeAnyoneListensIsReportedOnceSomeoneDoes() async {
+        let adapter = adapter()
+        let events = FakeNotificationEvents()
+
+        await adapter.handleResponse(actionIdentifier: UNNotificationDefaultActionIdentifier, nudge: nil, tap: .reminder(Self.pills))
+        adapter.events = events
+
+        #expect(await opened(by: events) == [.reminder(Self.pills)])
+    }
+
     /// Badges too, for the Icon badge (icon-badge spec, decision 5). `UNAuthorizationOptions.timeSensitive`
     /// is deprecated: the entitlement and the interruption level make a notification Time
     /// Sensitive, not the prompt.

@@ -36,8 +36,8 @@ enum SharingPage: Hashable {
 }
 
 /// Where the tab shell is: the selected tab, and the reminders pushed on Now, My Day and
-/// Reminders. A route from outside the screens (the alarm's Open) and a tap on a card or row both
-/// end up here, so they push the same details.
+/// Reminders. A route from outside the screens (the alarm's Open, a tap on a notification) and a
+/// tap on a card or row both end up here, so they push the same details.
 struct ShellNavigation {
     var selection: AppTab
     /// The reminder details pushed on Now, oldest first.
@@ -45,8 +45,10 @@ struct ShellNavigation {
     /// The reminder details pushed on My Day. A route never sets it: Open goes to Now.
     var dayPath: [OpenedReminder] = []
     /// What is pushed on Reminders: a reminder's details from Mine, or a sent reminder's from Sent.
-    /// A route never sets it.
+    /// Only a sent reminder's route sets it (#578).
     var remindersPath = NavigationPath()
+    /// Mine or Sent on Reminders. A tap on a Sender notice chooses Sent (#578).
+    var mineOrSent = RemindersTab.MineOrSent.mine
 
     /// What is pushed on Tags: a tag's screen, then a reminder's details from it. A route never
     /// sets it.
@@ -78,6 +80,9 @@ struct ShellNavigation {
         switch route {
         case .now: nowPath = []
         case .reminderDetails(let id): nowPath = [OpenedReminder(id: id)]
+        case .sentReminderDetails(let id):
+            mineOrSent = .sent
+            remindersPath = NavigationPath([OpenedSentReminder(id: id)])
         }
     }
 }
