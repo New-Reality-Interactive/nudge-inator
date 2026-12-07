@@ -285,7 +285,7 @@ struct NotificationAdapterTests {
     }
 
     /// A tap on a Sender notice opens the sent reminder it's about (#578), which the notice
-    /// carries whatever its key is (Q63).
+    /// carries whatever its key is (Q63): the carried ID wins over the identifier's (#592).
     @Test func tappingASenderNoticeOpensTheSentReminder() async throws {
         let adapter = adapter()
         let events = FakeNotificationEvents()
@@ -298,8 +298,18 @@ struct NotificationAdapterTests {
         #expect(await opened(by: events) == [.sentReminder(Self.pills)])
     }
 
-    /// Settings' test nudge and another app's notification name no reminder (#578).
-    @Test(arguments: [NotificationAdapter.testNudgeIdentifier, "another app's"])
+    /// A Sender notice 1.7.0 delivered has no sent-reminder key, but its identifier starts with the
+    /// sent reminder's ID: a tap after the update opens it (#592).
+    @Test(arguments: ["done.1792155600", "missed.1792155600", "removed"])
+    func tappingASenderNoticeFrom170OpensTheSentReminder(event: String) {
+        let identifier = "sent.6F1C2A4E-0B7D-4E8A-9C3F-1D2E3F4A5B6C.0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D.\(event)"
+
+        #expect(NotificationAdapter.tap(identifier: identifier, userInfo: [:]) == .sentReminder(Self.pills))
+    }
+
+    /// Settings' test nudge and another app's notification name no reminder (#578), nor does a
+    /// Sender notice with no key whose identifier holds no reminder ID (#592).
+    @Test(arguments: [NotificationAdapter.testNudgeIdentifier, "another app's", "sent.", "sent.not-a-reminder.done"])
     func aNotificationThatNamesNoReminderIsNoTap(identifier: String) {
         #expect(NotificationAdapter.tap(identifier: identifier, userInfo: [:]) == nil)
     }
