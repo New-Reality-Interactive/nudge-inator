@@ -17,8 +17,8 @@ struct BuiltBundleTests {
     @Test func theAppAndWidgetShareTheReleaseVersion() throws {
         let widget = try #require(Self.widget)
 
-        #expect(Self.app.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "1.7.0")
-        #expect(widget.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "1.7.0")
+        #expect(Self.app.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "1.7.1")
+        #expect(widget.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "1.7.1")
     }
 
     /// The repo's number is a placeholder: the export step or the Organizer raises it for the app and
