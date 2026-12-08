@@ -10,7 +10,7 @@ Apple's pages were read with `apple-rag-mcp` on 2026-12-07. All are under [App S
 - Labels are per device family. Nudge-inator is iPhone-only, so there is one matrix.
 - A bug "significant enough to change your answer" means don't indicate support. Answers must be accurate (App Review Guideline 2.3) and kept up to date.
 - Content a person typed (titles, notes, tags) is user-generated: it has to be handled well where it's part of a common task, not authored accessibly.
-- Anything the app can't do for a feature can be described on the accessibility URL.
+- An accessibility URL can say more, such as how uncommon tasks fare or which areas don't support a feature. It doesn't excuse a failing common task.
 
 ## Criteria by feature
 
@@ -105,26 +105,27 @@ Apple's checklist: the app's primary functionality, plus first launch, login, pu
 | --- | --- | --- |
 | T1 | First launch | Read the welcome, Continue, and answer the notification and alarm prompts (also Alarms for Urgent Nudges, when only alarms are left to ask). |
 | T2 | Create a reminder | Fill in New Reminder: title, notes, Starts, Repeat (with Custom and End Repeat), strength, pace, Break Through Focus, sound, tags; save or cancel. |
-| T3 | View and edit a reminder | Open details, understand status and schedule, edit and save or discard, including what is Locked while Nudging. |
+| T3 | View and edit a reminder | Open details, understand status and schedule, edit and save or discard, including what is Locked while Nudging. Edit is also a row's swipe and VoiceOver action. |
 | T4 | Now | See what is Nudging, Waiting for You, Coming Up and closed in the Last 24 Hours, and open any of them. |
 | T5 | My Day | See today's rows and counts, move between days, filter by count and by tag. |
 | T6 | Reminders tab | Read the list, search, filter, sort and clear them. |
 | T7 | Tags | Add and make tags on a reminder; on the Tags tab search, filter and sort; open Tag details and the tag's reminders; rename and delete a tag. |
 | T8 | Done | Mark a Nudging reminder Done from its card, row, swipe action and details. |
 | T9 | Pause and resume | Pause a reminder, resume it, and choose a new time when asked. |
-| T10 | Delete | Delete a reminder and confirm. |
+| T10 | Delete | Delete a reminder from its details or its row's swipe and VoiceOver action, and confirm. |
 | T11 | Act on a nudge from outside the app | Use a notification's Done action; tap a notification or the alarm's Open button and land on the reminder. The alarm's own screen is the system's. |
 | T12 | Settings and permissions | Read the permission rows and banners and open iOS Settings from them; Send a Test Nudge; set Default Pace and Default Alarm Sound; open the tutorials and About; Delete All Data. |
 | T13 | Quiet hours | Add, edit, turn on and off and delete a schedule; use Quiet Now; read the quiet hours banner. |
-| T14 | Connect with someone | Turn Sharing on and off, invite, accept an invite, change a Connection's choices, disconnect, and answer Connection Ended. |
+| T14 | Connect with someone | Turn Sharing on and off, invite, accept an invite, change a Connection's choices, disconnect, and answer Connection Ended and the sheet shown after the Apple Account changes. |
 | T15 | Send a reminder | Choose people on Send To; in Sent, read how each copy is going, search and filter, edit and delete. |
 | T16 | Received reminders | Accept or remove one that waits; read who it's from, its change note and a Canceled note; Done, pause, remove, tag, and choose whether to share its status. |
-| T17 | Purchase Pro | On the Pro screen, read what Pro adds and its price, Buy and Restore Purchases; reach it from the Pro prompt on a receive-only Connection (Send To, Invite Someone). The purchase sheet is the system's. |
+| T17 | Purchase Pro | On the Pro screen, read what Pro adds and its price, Buy and Restore Purchases; reach it from Settings and from the Pro prompt on a receive-only Connection (Send To, Invite Someone). The purchase sheet is the system's. |
 
 **Not applicable:**
 
 - **Login.** The app has no account or sign-in. Sharing uses the iCloud account already on the iPhone.
 - **Widget.** The app has none: its widget extension is empty on purpose, for AlarmKit. A release that adds a widget adds a task here.
+- **Share Activity.** Not a common task: it is a record read after something has gone wrong with Sharing. The evaluations don't have to cover it.
 
 ## Testing matrix: iPhone
 
@@ -152,6 +153,8 @@ Every cell starts **untested**. A tested cell holds **passes**, **fails** or **n
 
 ## Recording results
 
+The evaluations in 1.7.2 run mainly on the simulators, as spec #590 sets out; the iPhone checks are #266 and #267.
+
 | Ticket | Records |
 | --- | --- |
 | #260 | Larger Text: the tabs, lists, rows, details and empty states. |
@@ -169,8 +172,9 @@ For each result:
 2. Add a row under the feature's heading below: its reference, the tasks, the result, what was checked and seen, and the simulator or iPhone with its iOS version. Screenshots are git-ignored, so the row says what they showed; the ticket's Comments name their folder.
 3. A gap's fix-ticket write-up goes in the evaluating ticket's Comments, and the row names that ticket.
 4. When a fix or a device check changes a result, add a new row and point the cell at it. Old rows stay.
+5. What a result doesn't cover yet goes after it in the cell, such as `passes (LT3), pending languages`, or `passes (SC2), accent picker not shipped`.
 
-Two tickets fill one column (Larger Text, Reduced Motion). The first records what it covered, and the cell stays **untested** until the rest of the task is covered, unless it already fails. #265's results from code and simulator stand until #267 checks them on the iPhone.
+Two tickets fill one column (Larger Text, Reduced Motion). The first adds its evidence rows, and a cell stays **untested** until the whole task is covered, unless it already fails; the second completes it. #265's results from code and simulator stand until #267 checks them on the iPhone.
 
 The spike's findings (#259) go in its Comments, not here.
 
@@ -209,4 +213,11 @@ The spike's findings (#259) go in its Comments, not here.
 ### Reduced Motion (RM)
 
 | Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+#### Animation inventory
+
+#265 lists every animation, transition and moving symbol here; #267 works through it on the iPhone.
+
+| Screen | Animation | Tasks | With Reduce Motion on | iPhone check |
 | --- | --- | --- | --- | --- |
