@@ -1,0 +1,223 @@
+# Accessibility: criteria, common tasks and testing matrix
+
+What Apple requires before Nudge-inator may claim each Accessibility Nutrition Label, what a person must be able to do for a claim to be true, and the matrix that records what has been proven. 1.7.2 (spec #590) evaluates and fixes; 1.7.3 (spec #257) checks on the iPhone and claims. Later releases re-evaluate with the same method.
+
+Apple's pages were read with `apple-rag-mcp` on 2026-12-07. All are under [App Store Connect Help, Manage App Accessibility](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels). Re-read them before a claim: they can change.
+
+## The rule for every label
+
+- "To indicate support for an accessibility feature in the Accessibility Nutrition Labels, users must be able to complete **all of the common tasks** of your app using that feature." One failing common task means the feature isn't claimed.
+- Labels are per device family. Nudge-inator is iPhone-only, so there is one matrix.
+- A bug "significant enough to change your answer" means don't indicate support. Answers must be accurate (App Review Guideline 2.3) and kept up to date.
+- Content a person typed (titles, notes, tags) is user-generated: it has to be handled well where it's part of a common task, not authored accessibly.
+- An accessibility URL can say more, such as how uncommon tasks fare or which areas don't support a feature. It doesn't excuse a failing common task.
+
+## Criteria by feature
+
+"Not confirmed" lists what Apple's pages don't say. Each of those is a device check, not an assumption.
+
+### VoiceOver
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/voiceover-evaluation-criteria). Claim when people can "navigate and interact with visual elements, including text, media, buttons, and controls, using only VoiceOver", and complete every common task "without sighted assistance".
+
+- Every control has a concise, accurate label that makes sense out of context (which reminder will a Delete delete?). The label doesn't repeat the control type or state. Decorative images are ignored.
+- Element type, state and value are spoken.
+- All visible text is spoken, and every text field works. Status banners and important alerts are announced.
+- Order is logical; every visible element can be reached and left; nothing behind a sheet or dialog is reachable; focus moves into new content; a background refresh doesn't reset the reading position.
+- Everything tappable or draggable works with VoiceOver. Swipe actions and long presses are also VoiceOver actions. Modal views can be dismissed with the escape gesture.
+
+**Not confirmed:** how system screens the app only presents (permission prompts, the purchase sheet, the contact picker, the mail and message composers, the alarm) count toward a label.
+
+### Voice Control
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/voice-control-evaluation-criteria). Claim when people can "complete all of the common tasks, actions, and functions of your app using only Voice Control, without touching the display".
+
+- "Show numbers" numbers every interactive element, and "Show names" names every one.
+- Spoken names match the visible text.
+- Swipes, long presses and hidden controls have a voice-only way, such as a custom action.
+- Scrolling works, and text can be dictated, selected and deleted in every field.
+
+**Not confirmed:** system screens, as for VoiceOver.
+
+### Larger Text
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/larger-text-evaluation-criteria). Claim when people "can enlarge text to at least 200% or the maximum font size for the system". Dynamic Type passes 200% at AX3 and body text passes 300% at AX5.
+
+- "Body text in the primary ... views should increase in size without affecting readability through overlapping layouts or severe truncation."
+- Truncated text is allowed if "the full text is available in a different view".
+- Side-by-side elements wrap or stack. Meaningful icons grow too.
+- Controls that can't reasonably grow, such as tab bar items, need another way, such as the Large Content Viewer.
+- Test small to extra large accessibility sizes, and right-to-left languages.
+- Zoom and Hover Text don't count.
+
+**Not confirmed:** whether landscape must pass. The app is tested in both orientations anyway (#590).
+
+### Dark Interface
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/dark-interface-evaluation-criteria). Claim when the app is dark by default, or "allows the user to enable a mode or setting that keeps the interface dark", which includes the system's Dark Mode. Nudge-inator follows Dark Mode.
+
+- The interface stays dark for every common task: "Even temporary flashes of bright content may cause discomfort." That includes the launch and the transitions.
+- Apple advises testing dark with Increase Contrast, and warns against low-contrast gray on black.
+
+**Not confirmed:** system screens, as for VoiceOver.
+
+### Differentiate Without Color Alone
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/differentiate-without-color-alone-evaluation-criteria). Claim when the common tasks "don't rely on color as the **only** way to convey information".
+
+- Selection states and values also use text, icons, shape, position or order.
+- Apple suggests testing with the Grayscale color filter: if you can't use the app in grayscale, redesign.
+
+### Sufficient Contrast
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/sufficient-contrast-evaluation-criteria). Claim when the interface for the common tasks "meets general contrast guidelines by default — usually 4.5 to 1 for most text elements". If it doesn't by default, an app built with Apple's UI frameworks must "verify that the Increase Contrast setting applies sufficient contrast".
+
+- Non-text controls and states, such as a selection: 3:1 is "commonly recommended".
+- Check both light and dark.
+- Include translucency. Test with Increase Contrast on and Reduce Transparency off, and with both on. Apple also says to turn on Bold Text with them before testing.
+
+**Not confirmed:** a different ratio for large text. Judge text at 4.5:1 and record any case that depends on it.
+
+### Reduced Motion
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/reduced-motion-evaluation-criteria). An app with no problematic motion triggers may claim it. Otherwise, each trigger must be disabled or changed when Reduce Motion is on.
+
+- Triggers named: depth simulation (parallax, animated blur, depth of field), multi-axis or multi-speed motion, spinning, vortex, and scaling. For auto-advancing or ongoing motion, consider stopping it or giving a control that does.
+- Decorative motion: consider stopping it. Motion that carries meaning (a status change, a move in the hierarchy): don't just remove it; use a dissolve, highlight fade or color shift.
+
+**Not confirmed:** whether the system's own navigation and sheet transitions count against an app.
+
+### Captions: does not apply
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/captions-evaluation-criteria). The label is for an app that "provides captions for video played through your app, including game interstitials and audible dialogue", or "text transcripts of audio-only content, such as music lyrics or spoken dialogue in podcasts".
+
+Nudge-inator plays no video and no spoken or sung audio. Its only sounds are alarm and notification sounds, and the previews of them in the sound picker. The page also mentions "other relevant sounds" presented by an app; our reading is that an alarm tone is a signal, not content with anything to transcribe: the nudge it announces is on screen as text, and each tone is listed by name. Not claimed, and not in the matrix.
+
+### Audio Descriptions: does not apply
+
+[Criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/audio-descriptions-evaluation-criteria). The label is for an app that "provides narrated descriptions of relevant on-screen content for video played in your app", including other "on-screen time-based content" such as opening sequences and cut scenes. Nudge-inator has none: its tutorials are still pages a person moves through. Not claimed, and not in the matrix.
+
+## Common tasks
+
+Apple's checklist: the app's primary functionality, plus first launch, login, purchase and settings. A task includes its empty states and any question or error it can raise.
+
+| ID | Task | What the person must be able to do |
+| --- | --- | --- |
+| T1 | First launch | Read the welcome, Continue, and answer the notification and alarm prompts (also Alarms for Urgent Nudges, when only alarms are left to ask). |
+| T2 | Create a reminder | Fill in New Reminder: title, notes, Starts, Repeat (with Custom and End Repeat), strength, pace, Break Through Focus, sound, tags; save or cancel. |
+| T3 | View and edit a reminder | Open details, understand status and schedule, edit and save or discard, including what is Locked while Nudging. Edit is also a row's swipe and VoiceOver action. |
+| T4 | Now | See what is Nudging, Waiting for You, Coming Up and closed in the Last 24 Hours, and open any of them. |
+| T5 | My Day | See today's rows and counts, move between days, filter by count and by tag. |
+| T6 | Reminders tab | Read the list, search, filter, sort and clear them. |
+| T7 | Tags | Add and make tags on a reminder; on the Tags tab search, filter and sort; open Tag details and the tag's reminders; rename and delete a tag. |
+| T8 | Done | Mark a Nudging reminder Done from its card, row, swipe action and details. |
+| T9 | Pause and resume | Pause a reminder, resume it, and choose a new time when asked. |
+| T10 | Delete | Delete a reminder from its details or its row's swipe and VoiceOver action, and confirm. |
+| T11 | Act on a nudge from outside the app | Use a notification's Done action; tap a notification or the alarm's Open button and land on the reminder. The alarm's own screen is the system's. |
+| T12 | Settings and permissions | Read the permission rows and banners and open iOS Settings from them; Send a Test Nudge; set Default Pace and Default Alarm Sound; open the tutorials and About; Delete All Data. |
+| T13 | Quiet hours | Add, edit, turn on and off and delete a schedule; use Quiet Now; read the quiet hours banner. |
+| T14 | Connect with someone | Turn Sharing on and off, invite, accept an invite, change a Connection's choices, disconnect, and answer Connection Ended and the sheet shown after the Apple Account changes. |
+| T15 | Send a reminder | Choose people on Send To; in Sent, read how each copy is going, search and filter, edit and delete. |
+| T16 | Received reminders | Accept or remove one that waits; read who it's from, its change note and a Canceled note; Done, pause, remove, tag, and choose whether to share its status. |
+| T17 | Purchase Pro | On the Pro screen, read what Pro adds and its price, Buy and Restore Purchases; reach it from Settings and from the Pro prompt on a receive-only Connection (Send To, Invite Someone). The purchase sheet is the system's. |
+
+**Not applicable:**
+
+- **Login.** The app has no account or sign-in. Sharing uses the iCloud account already on the iPhone.
+- **Widget.** The app has none: its widget extension is empty on purpose, for AlarmKit. A release that adds a widget adds a task here.
+- **Share Activity.** Not a common task: it is a record read after something has gone wrong with Sharing. The evaluations don't have to cover it.
+
+## Testing matrix: iPhone
+
+Every cell starts **untested**. A tested cell holds **passes**, **fails** or **not applicable**, then the reference of its evidence row, such as `passes (LT3)`. A task is passes only when every screen and step of it passes.
+
+| Task | VoiceOver | Voice Control | Larger Text | Dark Interface | Without Color | Contrast | Reduced Motion |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 First launch | untested | untested | untested | untested | untested | untested | untested |
+| T2 Create | untested | untested | untested | untested | untested | untested | untested |
+| T3 View and edit | untested | untested | untested | untested | untested | untested | untested |
+| T4 Now | untested | untested | untested | untested | untested | untested | untested |
+| T5 My Day | untested | untested | untested | untested | untested | untested | untested |
+| T6 Reminders tab | untested | untested | untested | untested | untested | untested | untested |
+| T7 Tags | untested | untested | untested | untested | untested | untested | untested |
+| T8 Done | untested | untested | untested | untested | untested | untested | untested |
+| T9 Pause and resume | untested | untested | untested | untested | untested | untested | untested |
+| T10 Delete | untested | untested | untested | untested | untested | untested | untested |
+| T11 Nudge outside the app | untested | untested | untested | untested | untested | untested | untested |
+| T12 Settings and permissions | untested | untested | untested | untested | untested | untested | untested |
+| T13 Quiet hours | untested | untested | untested | untested | untested | untested | untested |
+| T14 Connect | untested | untested | untested | untested | untested | untested | untested |
+| T15 Send | untested | untested | untested | untested | untested | untested | untested |
+| T16 Received | untested | untested | untested | untested | untested | untested | untested |
+| T17 Purchase Pro | untested | untested | untested | untested | untested | untested | untested |
+
+## Recording results
+
+The evaluations in 1.7.2 run mainly on the simulators, as spec #590 sets out; the iPhone checks are #266 and #267.
+
+| Ticket | Records |
+| --- | --- |
+| #260 | Larger Text: the tabs, lists, rows, details and empty states. |
+| #261 | Larger Text: forms, sheets, Settings and the pages under it (the Pro screen, Connections and the tutorials among them), onboarding and banners. |
+| #262 | Sufficient Contrast. |
+| #263 | Dark Interface and Without Color. |
+| #265 | Reduced Motion, with its inventory of animations. |
+| #266 | VoiceOver, on the iPhone. |
+| #267 | Voice Control, and Reduced Motion on the iPhone. |
+| #274 | Claim or don't claim, from the filled matrix. |
+
+For each result:
+
+1. Set the cell in the matrix.
+2. Add a row under the feature's heading below: its reference, the tasks, the result, what was checked and seen, and the simulator or iPhone with its iOS version. Screenshots are git-ignored, so the row says what they showed; the ticket's Comments name their folder.
+3. A gap's fix-ticket write-up goes in the evaluating ticket's Comments, and the row names that ticket.
+4. When a fix or a device check changes a result, add a new row and point the cell at it. Old rows stay.
+5. What a result doesn't cover yet goes after it in the cell, such as `passes (LT3), pending languages`, or `passes (SC2), accent picker not shipped`.
+
+Two tickets fill one column (Larger Text, Reduced Motion). The first adds its evidence rows, and a cell stays **untested** until the whole task is covered, unless it already fails; the second completes it. #265's results from code and simulator stand until #267 checks them on the iPhone.
+
+The spike's findings (#259) go in its Comments, not here.
+
+## Evidence
+
+### VoiceOver (VO)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+### Voice Control (VC)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+### Larger Text (LT)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+### Dark Interface (DI)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+### Differentiate Without Color Alone (WC)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+### Sufficient Contrast (SC)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+### Reduced Motion (RM)
+
+| Ref | Tasks | Result | What was checked and seen | Ran on |
+| --- | --- | --- | --- | --- |
+
+#### Animation inventory
+
+#265 lists every animation, transition and moving symbol here; #267 works through it on the iPhone.
+
+| Screen | Animation | Tasks | With Reduce Motion on | iPhone check |
+| --- | --- | --- | --- | --- |
