@@ -136,13 +136,13 @@ Every cell starts **untested**. A tested cell holds **passes**, **fails** or **n
 | T1 First launch | untested | untested | untested | untested | untested | untested | untested |
 | T2 Create | untested | untested | untested | untested | untested | untested | untested |
 | T3 View and edit | untested | untested | untested | untested | untested | untested | untested |
-| T4 Now | untested | untested | untested | untested | untested | untested | untested |
-| T5 My Day | untested | untested | untested | untested | untested | untested | untested |
+| T4 Now | untested | untested | fails (LT1), pending languages | untested | untested | untested | untested |
+| T5 My Day | untested | untested | fails (LT2), pending languages | untested | untested | untested | untested |
 | T6 Reminders tab | untested | untested | untested | untested | untested | untested | untested |
 | T7 Tags | untested | untested | untested | untested | untested | untested | untested |
-| T8 Done | untested | untested | untested | untested | untested | untested | untested |
+| T8 Done | untested | untested | passes (LT5), pending languages | untested | untested | untested | untested |
 | T9 Pause and resume | untested | untested | untested | untested | untested | untested | untested |
-| T10 Delete | untested | untested | untested | untested | untested | untested | untested |
+| T10 Delete | untested | untested | passes (LT5), pending languages | untested | untested | untested | untested |
 | T11 Nudge outside the app | untested | untested | untested | untested | untested | untested | untested |
 | T12 Settings and permissions | untested | untested | untested | untested | untested | untested | untested |
 | T13 Quiet hours | untested | untested | untested | untested | untested | untested | untested |
@@ -194,6 +194,13 @@ The spike's findings (#259) go in its Comments, not here.
 
 | Ref | Tasks | Result | What was checked and seen | Ran on |
 | --- | --- | --- | --- | --- |
+| LT1 | T4 | fails | The Now tab (Nudging cards, Waiting for You, Coming Up and Last 24 Hours rows), its empty state, and a Nudging and a Coming up reminder's details, at the largest size (AX5) in portrait, landscape and right to left (landscape), light and dark. In portrait text grows, wraps and stacks: no overlap, no truncation; the rows and empty state do the same in landscape. In landscape at AX5 a Nudging card's title stays on one line and is cut off ("Reply to Alex about the l…"), before and after Done, so a long title can't be read on Now without turning the phone (its details page shows it whole). Gap written out in #260. Opening the other reminders is LT4. Content scrolls under the floating tab bar and the bar's glass, which are the system's. Pending languages: the build has English only. | iPhone 15 simulator, iOS 27.2 (all three); iPhone 15 Pro simulator, iOS 26.5 (portrait) |
+| LT2 | T5 | fails | Rows, counts, other days and the empty state pass at AX5 in portrait, light and dark. In landscape at the accessibility sizes the day shown ("Tuesday, December 8", "Tomorrow, …") is only the bar's subtitle, at a fixed small size, and a long press on it shows no Large Content Viewer: the person can't read which day they are on without turning the phone. Gap written out in #260. The Filter sheet is #261's. | iPhone 15 simulator, iOS 27.2 (all three); iPhone 15 Pro simulator, iOS 26.5 (portrait) |
+| LT3 | T6, T7, T15 (the tabs' part) | passes | The Reminders tab (Mine and Sent lists, search field, counts, empty states), the Tags tab and Tag details at AX5 in portrait, landscape and right to left (landscape), light and dark, and the tag's reminders in portrait (in landscape the walk stops at Tag details, whose Reminders row is below the fold). Rows wrap; long tag names hyphenate and wrap. Every empty state scrolls to its last line in landscape. Mine \| Sent stays small, and a long press shows both choices large (the system's control). In landscape the pinned search field, with Mine \| Sent under it, leaves about a third of the window to the list; it reads and scrolls. The cells stay untested: the Filter and Sort sheets, New Tag, renaming and Send To are #261's. | iPhone 15 simulator, iOS 27.2; iPhone 15 Pro simulator, iOS 26.5 (portrait) |
+| LT4 | T3, T9, T16 (the details' part) | passes | The details screens (own, Sent and received, with its From line) at AX5 in portrait, landscape and right to left (landscape), light and dark: every row wraps, nothing is cut. The cells stay untested: the edit form, the new-time question and accepting a received reminder are #261's. | iPhone 15 simulator, iOS 27.2; iPhone 15 Pro simulator, iOS 26.5 (portrait) |
+| LT5 | T8, T10 | passes | Done on a Now card, with a My Day row's Done button, from a row's swipe tile and on details; Delete from details and from a row's swipe tile on Reminders, Tags and Sent, then its question. Portrait, landscape and right to left (landscape), light and dark. The Now card's cut-off title in landscape is LT1's gap; its Done button reads whole. The swipe tiles are the system's: their icons show, but their words (Done, Edit, Delete, List) stay small at AX5, and each action is also on the details page at full size (List is Tag details' Reminders row). At AX5 in landscape a delete question's popover shows its title and button, and its message scrolls inside it to the last line; in portrait it shows whole. Pending languages. | iPhone 15 simulator, iOS 27.2 |
+| LT6 | All | passes | The tab bar's items don't grow. At AX5 a long press on one shows the Large Content Viewer with its icon and name (screen recording). | iPhone 15 simulator, iOS 27.2 |
+| LT7 | T4 to T7 | passes | A sample at the default size and at AX1 (Accessibility Medium, the smallest accessibility size): rows that sit side by side at the default size (time, title, status) stack at AX1 and stay stacked at AX5. Nothing overlaps at any size. | iPhone 15 Pro simulator, iOS 26.5 |
 
 ### Dark Interface (DI)
 
