@@ -1,19 +1,30 @@
 import Testing
 @testable import NudgeInator
 
-/// Where My Day's day label goes (#598): a bar subtitle doesn't grow with the text, so in landscape
-/// at the accessibility sizes the label leaves the bar for the top of the list.
+/// Where My Day's day label goes (#598), and what that puts where on the screen.
 struct MyDayDayLabelPlaceTests {
-    @Test func inPortraitTheLabelSitsBetweenPreviousDayAndNextDayAtEverySize() {
-        #expect(MyDayDayLabelPlace(compactHeight: false, accessibilitySize: false) == .besideDayButtons)
-        #expect(MyDayDayLabelPlace(compactHeight: false, accessibilitySize: true) == .besideDayButtons)
+    @Test(arguments: [false, true])
+    func inPortraitTheLabelSitsBetweenPreviousDayAndNextDayAtEverySize(accessibilitySize: Bool) {
+        let place = MyDayDayLabelPlace(compactHeight: false, accessibilitySize: accessibilitySize)
+        #expect(place == .besideDayButtons)
+        #expect(!place.putsDayButtonsInBar)
+        #expect(!place.isBarSubtitle)
+        #expect(!place.leadsList)
     }
 
     @Test func inLandscapeAtTheStandardSizesTheLabelIsTheBarsSubtitle() {
-        #expect(MyDayDayLabelPlace(compactHeight: true, accessibilitySize: false) == .barSubtitle)
+        let place = MyDayDayLabelPlace(compactHeight: true, accessibilitySize: false)
+        #expect(place == .barSubtitle)
+        #expect(place.putsDayButtonsInBar)
+        #expect(place.isBarSubtitle)
+        #expect(!place.leadsList)
     }
 
     @Test func inLandscapeAtTheAccessibilitySizesTheLabelLeadsTheList() {
-        #expect(MyDayDayLabelPlace(compactHeight: true, accessibilitySize: true) == .listTop)
+        let place = MyDayDayLabelPlace(compactHeight: true, accessibilitySize: true)
+        #expect(place == .listTop)
+        #expect(place.putsDayButtonsInBar)
+        #expect(!place.isBarSubtitle)
+        #expect(place.leadsList)
     }
 }

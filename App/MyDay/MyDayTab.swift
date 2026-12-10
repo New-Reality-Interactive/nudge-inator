@@ -35,18 +35,18 @@ struct MyDayTab: View {
             TabScreen(state: state, centersInReadableColumn: false) {
                 VStack(spacing: 0) {
                     // Above the pages, so it stays still while they move, as in the mockup.
-                    if place == .besideDayButtons, let shown {
+                    if !place.putsDayButtonsInBar, let shown {
                         MyDayDayRow(shown: shown) { move($0) }
                             .padding(.horizontal, Design.Spacing.margin)
                             .frame(maxWidth: Design.Spacing.readableWidth)
                             .padding(.bottom, Design.Spacing.s2)
                     }
-                    pages
+                    pages(place)
                 }
                 .background(Color(uiColor: .systemGroupedBackground))
             }
             .navigationTitle(Text(AppTab.myDay.title))
-            .navigationSubtitle(place == .barSubtitle ? dayLabel : Text(verbatim: ""))
+            .navigationSubtitle(place.isBarSubtitle ? dayLabel : Text(verbatim: ""))
             .reminderDetailsDestination()
             .toolbar {
                 // Today, on the leading side, only while another day is showing.
@@ -62,7 +62,7 @@ struct MyDayTab: View {
                 // In landscape the day label is the bar's subtitle or leads the list, so Previous Day
                 // and Next Day sit in the bar, sharing one glass capsule as the tutorials' Back and
                 // Next do.
-                if place != .besideDayButtons, let shown, state == .ready {
+                if place.putsDayButtonsInBar, let shown, state == .ready {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         MyDayDayButtons(shown: shown) { move($0) }
                     }
@@ -96,13 +96,13 @@ struct MyDayTab: View {
 
     /// The days side by side, a page each, which slide to the day the buttons pick. Each page reads
     /// its day again at the start of every minute.
-    @ViewBuilder private var pages: some View {
+    @ViewBuilder private func pages(_ place: MyDayDayLabelPlace) -> some View {
         if let engine {
             let selected = selectedDay(engine)
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(MyDayShownDay.days(of: engine), id: \.self) { day in
-                        page(day, engine: engine, isSelected: day == selected)
+                        page(day, engine: engine, isSelected: day == selected, place: place)
                             .containerRelativeFrame(.horizontal)
                             .id(day)
                             // Only the page on screen is reachable with VoiceOver.
@@ -129,16 +129,16 @@ struct MyDayTab: View {
             .id(verticalSizeClass)
         } else {
             TimelineView(.everyMinute) { context in
-                list(MyDayScreen(filter: filter, now: context.date), now: context.date)
+                list(MyDayScreen(filter: filter, now: context.date), now: context.date, place: place)
                     .quietHoursHolding(model, at: context.date)
             }
         }
     }
 
-    private func page(_ day: CalendarDay, engine: Engine, isSelected: Bool) -> some View {
+    private func page(_ day: CalendarDay, engine: Engine, isSelected: Bool, place: MyDayDayLabelPlace) -> some View {
         TimelineView(.everyMinute) { context in
             let screen = MyDayScreen(engine: engine, filter: filter, now: context.date, senders: model?.senders ?? Senders(), day: day)
-            list(screen, now: context.date)
+            list(screen, now: context.date, place: place)
                 // The bar and the filter follow the page on screen. With the Filter button gone (an
                 // empty day at midnight, the last tag deleted) the tag filter goes too, but not when
                 // the person moved day (#375): it keeps applying from day to day. Only a move
@@ -155,11 +155,11 @@ struct MyDayTab: View {
         }
     }
 
-    private func list(_ screen: MyDayScreen, now: Date) -> some View {
+    private func list(_ screen: MyDayScreen, now: Date, place: MyDayDayLabelPlace) -> some View {
         MyDayList(
             screen: screen,
             reach: engine?.reach,
-            showsDayLabel: labelPlace == .listTop,
+            showsDayLabel: place.leadsList,
             now: now,
             tapCount: { filter.tap($0) },
             removeToken: remove,
@@ -201,7 +201,8 @@ struct MyDayTab: View {
         MyDayDayLabelPlace(compactHeight: verticalSizeClass == .compact, accessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
 
-    /// The bar's subtitle in landscape: the day label, or today's date before the first read.
+    /// The bar's subtitle in landscape at the standard sizes: the day label, or today's date before
+    /// the first read.
     private var dayLabel: Text {
         shown?.labelText ?? todayText(.now)
     }

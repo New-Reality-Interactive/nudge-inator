@@ -15,10 +15,8 @@ enum MyDayMove {
     }
 }
 
-/// Where My Day's day label goes. In compact height (landscape) it moves into the bar as the
-/// title's subtitle, as in the mockup, leaving the room to the list. A bar subtitle keeps a fixed
-/// size, though, so at the accessibility sizes the label leads each page's list at the text size
-/// instead, and scrolls with it (#598).
+/// Where My Day's day label goes. A bar subtitle keeps a fixed size, so at the accessibility sizes
+/// in landscape the label leads the list instead, at the text size (#598).
 enum MyDayDayLabelPlace: Equatable {
     /// Between Previous Day and Next Day, above the pages.
     case besideDayButtons
@@ -34,6 +32,15 @@ enum MyDayDayLabelPlace: Equatable {
             self = accessibilitySize ? .listTop : .barSubtitle
         }
     }
+
+    /// Previous Day and Next Day sit in the bar, not beside the label.
+    var putsDayButtonsInBar: Bool { self != .besideDayButtons }
+
+    /// The label is the bar's subtitle.
+    var isBarSubtitle: Bool { self == .barSubtitle }
+
+    /// The label is the first line of each page's list.
+    var leadsList: Bool { self == .listTop }
 }
 
 extension MyDayShownDay {
