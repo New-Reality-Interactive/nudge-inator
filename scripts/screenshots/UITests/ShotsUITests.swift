@@ -1,4 +1,5 @@
 import notify
+import UIKit
 import XCTest
 
 /// Walks every screen of the harness app and saves a screenshot of each to `SHOTS_DIR` (set by
@@ -151,6 +152,24 @@ final class ShotsUITests: XCTestCase {
         return true
     }
 
+    /// With Reduce Transparency on, drags the list up until `row`'s middle, where a tap lands, is
+    /// clear of the tab bar. A row under the tab bar reports hittable either way. By default a tap
+    /// there reaches the row; with Reduce Transparency on (alone, as with Increase Contrast and Bold
+    /// Text too) the opaque tab bar takes it, as a tap on the current tab, which scrolls the list
+    /// back to the top (#596, iOS 27.2 simulator). So a default run is left as it was. Returns
+    /// whether it dragged, as `dragClearOfPinnedControls` does.
+    private func dragClearOfTabBar(_ row: XCUIElement) -> Bool {
+        let bar = app.tabBars.firstMatch
+        let clearance: CGFloat = 40
+        guard UIAccessibility.isReduceTransparencyEnabled, bar.exists,
+              row.frame.midY > bar.frame.minY - clearance else { return false }
+        let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        let distance = max(row.frame.midY - bar.frame.minY + clearance, clearance)
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -distance)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        pause(0.5)
+        return true
+    }
+
     private func pause(_ seconds: TimeInterval) {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
     }
@@ -226,6 +245,14 @@ final class ShotsUITests: XCTestCase {
         }
         // A row under a pinned control still counts as hittable, and its tap lands on the control.
         if !inSheet, dragClearOfPinnedControls(element) {
+            guard let again = scrollTo(label, scrolls: 0) else {
+                XCTFail("No \(label) after the drag:\n\(app.debugDescription)")
+                return
+            }
+            element = again
+        }
+        // Not in a sheet, which covers the tab bar but leaves it in the hierarchy at its frame.
+        if !inSheet, dragClearOfTabBar(element) {
             guard let again = scrollTo(label, scrolls: 0) else {
                 XCTFail("No \(label) after the drag:\n\(app.debugDescription)")
                 return
