@@ -27,9 +27,7 @@ struct MyDayTab: View {
     @State private var offersFilter = false
 
     var body: some View {
-        // In compact height (landscape) the date moves into the bar as the title's subtitle, as in
-        // the mockup, leaving the room to the list.
-        let compact = verticalSizeClass == .compact
+        let place = labelPlace
         NavigationStack(path: $path) {
             // Each page centers its own list: the column's margins on the row of pages made them
             // narrower than the screen in landscape, so the next day showed and a turn of the
@@ -37,7 +35,7 @@ struct MyDayTab: View {
             TabScreen(state: state, centersInReadableColumn: false) {
                 VStack(spacing: 0) {
                     // Above the pages, so it stays still while they move, as in the mockup.
-                    if !compact, let shown {
+                    if place == .besideDayButtons, let shown {
                         MyDayDayRow(shown: shown) { move($0) }
                             .padding(.horizontal, Design.Spacing.margin)
                             .frame(maxWidth: Design.Spacing.readableWidth)
@@ -48,7 +46,7 @@ struct MyDayTab: View {
                 .background(Color(uiColor: .systemGroupedBackground))
             }
             .navigationTitle(Text(AppTab.myDay.title))
-            .navigationSubtitle(compact ? dayLabel : Text(verbatim: ""))
+            .navigationSubtitle(place == .barSubtitle ? dayLabel : Text(verbatim: ""))
             .reminderDetailsDestination()
             .toolbar {
                 // Today, on the leading side, only while another day is showing.
@@ -61,9 +59,10 @@ struct MyDayTab: View {
                         }
                     }
                 }
-                // In landscape the day label is the bar's subtitle, so Previous Day and Next Day sit
-                // in the bar, sharing one glass capsule as the tutorials' Back and Next do.
-                if compact, let shown, state == .ready {
+                // In landscape the day label is the bar's subtitle or leads the list, so Previous Day
+                // and Next Day sit in the bar, sharing one glass capsule as the tutorials' Back and
+                // Next do.
+                if place != .besideDayButtons, let shown, state == .ready {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         MyDayDayButtons(shown: shown) { move($0) }
                     }
@@ -160,6 +159,7 @@ struct MyDayTab: View {
         MyDayList(
             screen: screen,
             reach: engine?.reach,
+            showsDayLabel: labelPlace == .listTop,
             now: now,
             tapCount: { filter.tap($0) },
             removeToken: remove,
@@ -194,6 +194,11 @@ struct MyDayTab: View {
     private var checkedCount: Int {
         guard let engine else { return 0 }
         return filter.keeping(tagsIn: Set(engine.tags.map(\.id))).checkedCount
+    }
+
+    /// Where the day label goes, from the orientation and the text size.
+    private var labelPlace: MyDayDayLabelPlace {
+        MyDayDayLabelPlace(compactHeight: verticalSizeClass == .compact, accessibilitySize: dynamicTypeSize.isAccessibilitySize)
     }
 
     /// The bar's subtitle in landscape: the day label, or today's date before the first read.
@@ -252,6 +257,8 @@ private struct MyDayList: View {
     /// What can still reach the person, for the permission banners at the top of the list (the
     /// mockup's `permBanner`).
     let reach: Reach?
+    /// Whether the page's day leads the list: in landscape at the accessibility sizes (#598).
+    let showsDayLabel: Bool
     let now: Date
     let tapCount: (MyDayCount) -> Void
     let removeToken: (MyDayScreen.FilterToken) -> Void
@@ -264,13 +271,17 @@ private struct MyDayList: View {
 
     var body: some View {
         List {
-            // A header only with a banner in it: with the date moved above the pages (#375), an
+            // A header only with something in it: with the date moved above the pages (#375), an
             // empty header was a VoiceOver stop with nothing to read (the phone, 2026-11-23).
-            if hasBanner {
+            if hasBanner || showsDayLabel {
                 Section {
                     controls
                 } header: {
                     VStack(alignment: .leading, spacing: Design.Spacing.s3) {
+                        // Above the banners, as the day is above them in portrait.
+                        if showsDayLabel {
+                            MyDayDayLabel(shown: screen.shown)
+                        }
                         if let reach {
                             PermissionBanners(reach: reach)
                         }
@@ -362,6 +373,11 @@ private struct MyDayList: View {
 
 #Preview("Landscape", traits: .landscapeLeft) {
     MyDayTab(state: .ready, path: .constant([]), previewEngine: .myDayPreview())
+}
+
+#Preview("Landscape, largest text", traits: .landscapeLeft) {
+    MyDayTab(state: .ready, path: .constant([]), previewEngine: .myDayPreview())
+        .environment(\.dynamicTypeSize, .accessibility5)
 }
 
 #Preview("Empty") {

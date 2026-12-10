@@ -15,6 +15,27 @@ enum MyDayMove {
     }
 }
 
+/// Where My Day's day label goes. In compact height (landscape) it moves into the bar as the
+/// title's subtitle, as in the mockup, leaving the room to the list. A bar subtitle keeps a fixed
+/// size, though, so at the accessibility sizes the label leads each page's list at the text size
+/// instead, and scrolls with it (#598).
+enum MyDayDayLabelPlace: Equatable {
+    /// Between Previous Day and Next Day, above the pages.
+    case besideDayButtons
+    /// The navigation bar's subtitle, with Previous Day and Next Day in the bar.
+    case barSubtitle
+    /// The first line of each page's list, with Previous Day and Next Day in the bar.
+    case listTop
+
+    init(compactHeight: Bool, accessibilitySize: Bool) {
+        if !compactHeight {
+            self = .besideDayButtons
+        } else {
+            self = accessibilitySize ? .listTop : .barSubtitle
+        }
+    }
+}
+
 extension MyDayShownDay {
     /// The day label as it shows: Yesterday or Tomorrow before the date, or the date alone.
     var labelText: Text {
@@ -71,17 +92,9 @@ struct MyDayDayRow: View {
     var body: some View {
         HStack(spacing: Design.Spacing.s2) {
             circle(.previous)
-            shown.labelText
-                .font(.subheadline)
-                // The secondary grey on every day, as Now's date line and 1.5.0's My Day have it (the
-                // developer's call, 2026-11-23): one color, so no day looks dimmed beside another.
-                .foregroundStyle(Color(uiColor: .secondaryLabel))
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .notAHeading()
+            MyDayDayLabel(shown: shown)
             circle(.next)
         }
-        .textCase(nil)
     }
 
     private func circle(_ direction: MyDayMove) -> some View {
@@ -97,6 +110,25 @@ struct MyDayDayRow: View {
                 MyDayDayButton(move: direction, shown: shown, action: move)
                     .labelStyle(.titleAndIcon)
             }
+    }
+}
+
+/// The day label: Yesterday or Tomorrow before the date, or the date alone, centered at the text
+/// size. Beside Previous Day and Next Day, or leading the list in landscape at the accessibility
+/// sizes (#598).
+struct MyDayDayLabel: View {
+    let shown: MyDayShownDay
+
+    var body: some View {
+        shown.labelText
+            .font(.subheadline)
+            // The secondary grey on every day, as Now's date line and 1.5.0's My Day have it (the
+            // developer's call, 2026-11-23): one color, so no day looks dimmed beside another.
+            .foregroundStyle(Color(uiColor: .secondaryLabel))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .textCase(nil)
+            .notAHeading()
     }
 }
 
