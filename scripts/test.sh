@@ -173,6 +173,10 @@ scripts/tests/metrics-test.sh || failed+=("metrics")
 step "A screenshot run stops at its first failed test"
 scripts/tests/screenshots-failures-test.sh || failed+=("screenshots-failures")
 
+# No simulator needed: stand-ins for xcrun, xcodebuild and xcodegen (#596).
+step "A screenshot run with the contrast settings on puts the simulators back"
+scripts/tests/screenshots-contrast-test.sh || failed+=("screenshots-contrast")
+
 # No simulator needed: stand-ins for xcrun (#350).
 step "The String Catalog sync changes only what is out of date"
 scripts/tests/sync-strings-test.sh || failed+=("sync-strings")
