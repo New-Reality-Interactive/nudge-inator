@@ -39,6 +39,13 @@ struct DefaultAlarmSoundPage: View {
                                 comment: "Under the question asked before Use for All Reminders. 1: how many reminders change, only those not on the sound already. 2: the sound, such as \"Chime\".")
     }
 
+    /// The question's title (#601). One resource, so the dialog gets the sound's name resolved, not
+    /// a `Text` holding a resource it would print as system markup.
+    static func useForAllQuestion(for sound: AlarmSound) -> LocalizedStringResource {
+        LocalizedStringResource("Use \(sound.title) for All Reminders?",
+                                comment: "Asked before Use for All Reminders on the Default Alarm Sound page. The placeholder is the sound chosen, such as \"Chime\".")
+    }
+
     private var useForAllSection: some View {
         Section {
             Button {
@@ -50,7 +57,7 @@ struct DefaultAlarmSoundPage: View {
             // The system's confirmation dialog, from its row, as Delete Reminder asks (#286). Not
             // destructive: nothing is deleted (#456's approval). iOS places focus once it closes.
             .confirmationDialog(
-                Text("Use \(soundName) for All Reminders?", comment: "Asked before Use for All Reminders on the Default Alarm Sound page. The placeholder is the sound chosen, such as \"Chime\"."),
+                Text(Self.useForAllQuestion(for: sound)),
                 isPresented: $isConfirmingUseForAll,
                 titleVisibility: .visible
             ) {
