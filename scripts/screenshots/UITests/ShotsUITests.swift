@@ -1626,8 +1626,13 @@ final class ShotsUITests: XCTestCase {
 
     /// The Quiet Hours page (#498, the Add Button mockup): the empty state with its plus, Quiet Now
     /// on and off, the Add Schedule sheet, and the list with Quiet Now on. Writes what the Quiet Now
-    /// switch exposes to VoiceOver to `quiet-hours-accessibility.txt`.
+    /// switch exposes to VoiceOver to `quiet-hours-accessibility.txt`. The empty state is shot in
+    /// dark too, for measuring its hint's contrast (#610).
     func testQuietHours() {
+        launch(.app, dark: true)
+        tab("Settings")
+        tapText("Quiet Hours")
+        shot("quiet-hours-empty-dark")
         launch(.app)
         tab("Settings")
         tapText("Quiet Hours")

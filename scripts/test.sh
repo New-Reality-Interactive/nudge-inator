@@ -200,6 +200,13 @@ if grep -rn --include='*.swift' 'chevron\.right' App NudgeWidgets Packages; then
   failed+=("chevron-right")
 fi
 
+# SwiftUI's hierarchical .secondary isn't raised by Increase Contrast; secondaryLabel is (#610, SC12).
+step "Secondary text and icons use secondaryLabel, not .secondary"
+if grep -rnE --include='*.swift' '(Color\.secondary|[(,:[:space:]]\.secondary)([^A-Za-z-]|$)' App NudgeWidgets Packages; then
+  echo "FAIL: use Color(uiColor: .secondaryLabel)" >&2
+  failed+=("hierarchical-secondary")
+fi
+
 # A list row with every inset zeroed lets its content touch the screen edges (#351).
 step "List row insets are never all zero without a reason"
 scripts/tests/list-row-insets-test.sh || failed+=("list-row-insets-test")

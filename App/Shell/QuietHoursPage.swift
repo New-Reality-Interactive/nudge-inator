@@ -64,7 +64,7 @@ struct QuietHoursPage: View {
                 }
                 .labelStyle(EmptyStateTitleStyle())
                 Text("Tap + to add a schedule, and no nudge arrives while it runs.", comment: "Quiet Hours page: under \"No Schedules\", pointing at the plus in the navigation bar.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color(uiColor: .secondaryLabel))
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -78,7 +78,7 @@ struct QuietHoursPage: View {
     private struct EmptyStateTitleStyle: LabelStyle {
         func makeBody(configuration: Configuration) -> some View {
             VStack(spacing: Design.Spacing.s2) {
-                configuration.icon.font(.largeTitle).foregroundStyle(.secondary)
+                configuration.icon.font(.largeTitle).foregroundStyle(Color(uiColor: .secondaryLabel))
                 // Centered line by line, so a title that wraps at the largest text size stays under its icon.
                 configuration.title.font(.title2.bold()).multilineTextAlignment(.center)
             }
