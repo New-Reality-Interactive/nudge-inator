@@ -108,6 +108,15 @@ final class DefaultAlarmSoundTests {
         #expect(String(localized: DefaultAlarmSoundPage.useForAllMessage(changing: count, to: sound)) == message)
     }
 
+    /// The question's title names the sound as its row does, with no system markup (#601).
+    @Test(arguments: AlarmSound.allCases)
+    func useForAllRemindersQuestionNamesTheSoundAsItsRowDoes(sound: AlarmSound) {
+        let title = String(localized: DefaultAlarmSoundPage.useForAllQuestion(for: sound))
+
+        #expect(title == "Use \(String(localized: sound.title)) for All Reminders?")
+        #expect(!title.contains("NSLanguage"))
+    }
+
     /// The picker's rows in order, the engine's Default named Default Alarm (#223's review).
     @Test func theSoundsAreNamedInThePickersOrder() {
         let names = AlarmSound.allCases.map { String(localized: $0.title) }
