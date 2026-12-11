@@ -101,7 +101,8 @@ struct TagSheet: View {
                     }
                 }
                 Section {
-                    TextField(text: $text) {
+                    // Vertical, so a long name wraps and reads whole as it's typed at any size (#602).
+                    TextField(text: $text, axis: .vertical) {
                         Text("Tag Name", comment: "The New Tag and Rename Tag sheet's field for the tag's name.")
                     }
                     .multilineTextAlignment(.center)
@@ -110,8 +111,14 @@ struct TagSheet: View {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .focused($isFocused)
-                    .onSubmit(save)
-                    .onChange(of: text) { refused = nil }
+                    // A vertical field takes Return as a new line rather than a submit. A tag is
+                    // one word, so the line goes and Return saves, as Done does.
+                    .onChange(of: text) { old, new in
+                        refused = nil
+                        let edit = TagNameEdit(from: old, to: new)
+                        if edit.text != new { text = edit.text }
+                        if edit.isReturn { save() }
+                    }
                 } header: {
                     // In landscape the keyboard covers whatever sits below the field (even at the
                     // largest text size the field alone ends at its edge), so the error goes above it.
