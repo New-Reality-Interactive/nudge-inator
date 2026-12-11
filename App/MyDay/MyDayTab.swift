@@ -213,10 +213,15 @@ struct MyDayTab: View {
         self.move(to: target)
     }
 
-    /// Shows `day`, today if `nil`: the pages slide to it.
+    /// Shows `day`, today if `nil`: the pages slide to it, or with Reduce Motion on the screen
+    /// cross-dissolves to it, the day label and the bar with it (#605).
     private func move(to day: CalendarDay?) {
-        withAnimation(reduceMotion ? nil : .default) {
-            askedDay = day == engine?.today ? nil : day
+        let asked = day == engine?.today ? nil : day
+        if reduceMotion {
+            ReduceMotion.crossDissolveScreen()
+            askedDay = asked
+        } else {
+            withAnimation(.default) { askedDay = asked }
         }
     }
 

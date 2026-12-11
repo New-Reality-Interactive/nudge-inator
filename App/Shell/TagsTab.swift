@@ -16,7 +16,6 @@ struct TagsTab: View {
     var previewEngine: Engine?
 
     @Environment(AppModel.self) private var model: AppModel?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: TagSheetKind?
     /// The sort previews show, since they have no app model to keep it.
     @State private var previewSort = TagSort.nameAToZ
@@ -57,8 +56,9 @@ struct TagsTab: View {
                     }
                 }
             }
-            // Here as well as on the list's rows: the last tag's delete swaps the list for the empty state.
-            .animation(reduceMotion ? nil : .default, value: hasTags)
+            // Here as well as on the list's rows: the last tag's delete swaps the list for the empty
+            // state, or with Reduce Motion on cross-dissolves to it (#605).
+            .animatesOrDissolves(value: hasTags)
             .modifier(ListSearchField(
                 isShown: hasTags,
                 text: $searchText,
