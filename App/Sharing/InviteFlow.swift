@@ -232,7 +232,9 @@ private struct InviteSheet: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: Design.Spacing.line) {
                                     Text(suggestion.name)
-                                    Text(suggestion.address).font(.footnote).foregroundStyle(.secondary)
+                                    Text(suggestion.address)
+                                        .font(.footnote)
+                                        .foregroundStyle(Color(uiColor: .secondaryLabel))
                                 }
                             }
                             .foregroundStyle(.primary)

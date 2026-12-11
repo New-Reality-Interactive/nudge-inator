@@ -36,6 +36,7 @@ Apple's SwiftUI accessibility docs and the WWDC accessibility sessions confirm t
 - Combine multi-part cells into one accessibility element with a meaningful label and value.
 - Any custom gesture needs an equivalent `accessibilityAction` or a real `Button`.
 - Don't use color as the only signal.
+- Secondary text and icons use `secondaryLabel` (`Color(uiColor: .secondaryLabel)`), never SwiftUI's hierarchical `.secondary`: Increase Contrast raises only the former past 4.5:1 (#610, measured in `docs/accessibility.md`, SC7 and SC12). `scripts/test.sh` fails on `.secondary`.
 
 ## Localization
 
