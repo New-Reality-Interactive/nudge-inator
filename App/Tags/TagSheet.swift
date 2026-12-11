@@ -58,8 +58,10 @@ struct TagSheet: View {
     @Environment(AppModel.self) private var model: AppModel?
     @Environment(\.dismiss) private var dismiss
     @State private var text: String
-    /// What the engine refused on Done, when the sheet's copy of the tags had gone stale.
-    @State private var refused: TagNameDraft.Problem?
+    /// What the engine refused on Done, when the sheet's copy of the tags had gone stale, and the
+    /// name it refused: shown while the field holds that name, so removing Return's line break
+    /// doesn't wipe it, and any other name hides it.
+    @State private var refused: (problem: TagNameDraft.Problem, name: String)?
     @FocusState private var isFocused: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -86,7 +88,7 @@ struct TagSheet: View {
     private var isCompactHeight: Bool { verticalSizeClass == .compact }
 
     private var shownProblem: TagNameDraft.Problem? {
-        draft.shownProblem ?? refused
+        draft.shownProblem ?? refused.flatMap { $0.name == text ? $0.problem : nil }
     }
 
     var body: some View {
@@ -111,13 +113,11 @@ struct TagSheet: View {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .focused($isFocused)
-                    // A vertical field takes Return as a new line rather than a submit. A tag is
-                    // one word, so the line goes and Return saves, as Done does.
+                    // Return arrives as a line break, not a submit: see TagNameEdit.
                     .onChange(of: text) { old, new in
-                        refused = nil
                         let edit = TagNameEdit(from: old, to: new)
                         if edit.text != new { text = edit.text }
-                        if edit.isReturn { save() }
+                        if edit.isReturn { save(edit.text) }
                     }
                 } header: {
                     // In landscape the keyboard covers whatever sits below the field (even at the
@@ -142,7 +142,7 @@ struct TagSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     let name = Text("Done", comment: "The tag sheet's confirm button (a checkmark).")
-                    Button(role: .confirm, action: save) {
+                    Button(role: .confirm) { save(text) } label: {
                         Label {
                             name
                         } icon: {
@@ -169,18 +169,19 @@ struct TagSheet: View {
         .accessibilityRemoveTraits(.isHeader)
     }
 
-    private func save() {
-        guard let model, draft.problem == nil else { return }
+    /// Saves `name`, passed in because Return saves in the same change that sets the field.
+    private func save(_ name: String) {
+        guard let model, TagNameDraft(text: name, renaming: kind.renamedTagID, in: engine).problem == nil else { return }
         do throws(TagNameError) {
             if let renamedTagID = kind.renamedTagID {
-                try model.renameTag(renamedTagID, to: text)
+                try model.renameTag(renamedTagID, to: name)
             } else {
-                try model.createTag(named: text)
+                try model.createTag(named: name)
             }
             dismiss()
         } catch {
             // The draft checked the same rules, so this is only a tag that changed under the sheet.
-            refused = TagNameDraft.Problem(error)
+            refused = (TagNameDraft.Problem(error), name)
         }
     }
 }

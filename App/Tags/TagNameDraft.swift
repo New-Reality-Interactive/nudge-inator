@@ -53,25 +53,3 @@ struct TagNameDraft {
         }
     }
 }
-
-/// What one edit to the tag sheet's name means. The field wraps (a vertical text field), and such
-/// a field takes Return as a new line; a tag is one word, so the line never stays.
-struct TagNameEdit {
-    /// The name to keep.
-    let text: String
-    /// Whether the edit was Return, which saves as Done does.
-    let isReturn: Bool
-
-    init(from old: String, to new: String) {
-        // Return adds one line break at the caret, wherever it is, and nothing else.
-        if new.count == old.count + 1, new.filter(\.isNewline).count == 1,
-           new.filter({ !$0.isNewline }) == old {
-            text = old
-            isReturn = true
-        } else {
-            // A pasted line break is a space, which the engine makes a hyphen on save.
-            text = String(new.map { $0.isNewline ? " " : $0 })
-            isReturn = false
-        }
-    }
-}

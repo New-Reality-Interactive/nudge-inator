@@ -51,25 +51,4 @@ struct TagNameDraftTests {
         #expect(TagSheetKind.rename(work).hasChanges(text: "office"))
         #expect(TagSheetKind.rename(work).hasChanges(text: ""))
     }
-
-    @Test func returnAtTheEndOfTheNameSavesAndAddsNoLine() {
-        let edit = TagNameEdit(from: "garden", to: "garden\n")
-
-        #expect(edit.text == "garden")
-        #expect(edit.isReturn)
-    }
-
-    @Test func returnWithTheCaretInsideTheNameSavesAndAddsNoLine() {
-        let edit = TagNameEdit(from: "gardenchores", to: "garden\nchores")
-
-        #expect(edit.text == "gardenchores")
-        #expect(edit.isReturn)
-    }
-
-    @Test func aPastedLineBreakBecomesASpaceAndDoesNotSave() {
-        let edit = TagNameEdit(from: "", to: "garden\nchores")
-
-        #expect(edit.text == "garden chores")
-        #expect(!edit.isReturn)
-    }
 }
