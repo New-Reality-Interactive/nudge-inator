@@ -314,6 +314,20 @@ final class ShotsUITests: XCTestCase {
     }
 
     /// A return in the focused title hides the keyboard, so the rows under it can be reached.
+    /// Taps one of My Day's day buttons (Previous Day, Today, Next Day) and lets the page settle.
+    private func tapDayButton(_ label: String) {
+        let button = app.buttons[label].firstMatch
+        XCTAssert(button.waitForExistence(timeout: 3), "No \(label) on My Day:\n\(app.debugDescription)")
+        button.tap()
+        pause(0.8)
+    }
+
+    /// Asserts My Day shows the day whose title starts with `day`, such as "Tomorrow".
+    private func assertMyDay(on day: String, line: UInt = #line) {
+        let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", day)).firstMatch
+        XCTAssert(title.waitForExistence(timeout: 3), "My Day isn't on \(day.lowercased())", line: line)
+    }
+
     private func hideKeyboard() {
         if app.keyboards.firstMatch.waitForExistence(timeout: 2) { app.typeText("\n") }
     }
@@ -362,19 +376,41 @@ final class ShotsUITests: XCTestCase {
         // Another day (#374, #375): tomorrow, then back past today to yesterday, unfiltered.
         launch(.app)
         tab("My Day")
-        func tapDayButton(_ label: String) {
-            let button = app.buttons[label].firstMatch
-            XCTAssert(button.waitForExistence(timeout: 3), "No \(label) on My Day:\n\(app.debugDescription)")
-            button.tap()
-            pause(0.8)
-        }
         tapDayButton("Next Day")
-        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Tomorrow")).firstMatch.waitForExistence(timeout: 3), "My Day isn't on tomorrow")
+        assertMyDay(on: "Tomorrow")
         shot("myday-tomorrow", pages: 20, stopsAtEnd: true)
         tapDayButton("Today")
         tapDayButton("Previous Day")
-        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Yesterday")).firstMatch.waitForExistence(timeout: 3), "My Day isn't on yesterday")
+        assertMyDay(on: "Yesterday")
         shot("myday-yesterday", pages: 20, stopsAtEnd: true)
+    }
+
+    /// My Day's zero counts (#609, SC6): tomorrow has three, in light and dark, for measuring their
+    /// contrast; each count's enabled state is in the test log (`ACCESSIBILITY` lines), and a zero
+    /// stays disabled, which VoiceOver reads as dimmed.
+    func testMyDayZeroCountsStayDisabledAndUndimmed() {
+        for dark in [false, true] {
+            launch(.app, dark: dark)
+            tab("My Day")
+            tapDayButton("Next Day")
+            assertMyDay(on: "Tomorrow")
+            // The pages either side stay in the hierarchy, so look only in tomorrow's counts.
+            let counts = app.otherElements["Counts for tomorrow. Choose one to show only those."].firstMatch
+            XCTAssert(counts.waitForExistence(timeout: 3), "No counts for tomorrow:\n\(app.debugDescription)")
+            var zeros = 0
+            for kind in ["Done", "Nudging", "Missed", "Left"] {
+                let count = counts.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", \(kind)")).firstMatch
+                XCTAssert(count.exists, "No \(kind) count:\n\(app.debugDescription)")
+                print("ACCESSIBILITY count \(dark ? "dark" : "light"): label=\"\(count.label)\" enabled=\(count.isEnabled)")
+                if count.label.hasPrefix("0") {
+                    zeros += 1
+                    XCTAssertFalse(count.isEnabled, "A zero \(kind) count can be tapped")
+                }
+            }
+            XCTAssertGreaterThan(zeros, 0, "Tomorrow has no zero count to measure")
+            shot("myday-zero-counts\(dark ? "-dark" : "")")
+            app.terminate()
+        }
     }
 
     /// My Day's bar (#161): the Filter button is a glass circle of its own with New apart from it,
