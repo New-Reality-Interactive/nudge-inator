@@ -59,7 +59,7 @@ colors:
   tertiary-fill-dark-elevated: '#3A3A3C'
   token-fill: '#FFFFFF'
   token-fill-dark: '#1C1C1E'
-  # Settings icon tiles: the same value in every mode, with white glyphs.
+  # Settings icon tiles: the same value in every mode, with on-tile glyphs.
   tile-red: '#E9152D'
   tile-orange: '#C55300'
   tile-gray: '#6C6C70'
@@ -68,6 +68,8 @@ colors:
   tile-green: '#008932'
   # Swipe action tile that goes somewhere (Reminders on a tag's row): Lagoon teal, the accent's light value.
   tile-teal: '#04666B'
+  # Glyphs on any tile: white in every mode, as the tiles are.
+  on-tile: '#FFFFFF'
 typography:
   # Platform text styles only. Sizes are at the default (Large) size and scale with Dynamic Type.
   family:
@@ -252,8 +254,8 @@ Increased Contrast and dark Increased Contrast values (frontmatter suffixes).
   UIKit for it). A count of 0 shows no badge, so it is never red. At the accessibility text sizes
   no Filter button has a badge: on iOS 27 the system draws it at the text size, so it covers
   the icon. My Day's chosen-tag tokens and each button's VoiceOver label carry the count there.
-- **Tiles** are Apple's Increased Contrast light values in every mode with white glyphs. The swipe
-  actions are `{colors.tile-green}` (Done), `{colors.tile-red}` (Delete), `{colors.tile-blue}` (Edit) and `{colors.tile-teal}` (Reminders, on a tag's row). Settings rows: red (Notifications, Badges, Delete All Data), orange
+- **Tiles** are Apple's Increased Contrast light values in every mode with `{colors.on-tile}`
+  (white) glyphs. The swipe actions are `{colors.tile-green}` (Done), `{colors.tile-red}` (Delete), `{colors.tile-blue}` (Edit) and `{colors.tile-teal}` (Reminders, on a tag's row). Settings rows: red (Notifications, Badges, Delete All Data), orange
   (Alarms), gray (About, Purchase Pro, Default Pace, Default Alarm Sound, the Tutorials rows, and About's Privacy Policy
   and Support), blue (Send a Test Nudge, Sharing). The Pro screen: a 60 pt gray `star` tile with
   14 pt corners over its heading, then, under a Premium Features header, blue (Send Reminders)
@@ -275,18 +277,30 @@ Rules:
 - **Lagoon sits near green and gray.** Tappability never depends on hue alone: Done buttons have a
   shape, the Done status has a glyph, and plain text buttons honor Button Shapes.
 
-**Contrast** (WCAG; inherited from the 2026-10-03 audit, **not re-measured for the first version**).
-Targets are 4.5:1, or 7:1 with Increase Contrast; large text 3:1, or 4.5:1.
+**Contrast** (WCAG), on Apple's routes, as `docs/accessibility.md` measures it: text in one of the
+app's color sets 4.5:1 in every mode; text in a system color (the labels) 4.5:1 with Increase
+Contrast, which is Apple's second route, as the system's labels are under it by default; glyphs
+that are icons, not text (the tiles'), 3:1 in every mode. A text color's number is the lowest on
+the grouped background and on a cell, base and elevated (a sheet); a pair with a fill is measured
+on its fill. `ContrastTests`
+computes every row from the color sets and the system colors and fails on a pair below its
+target, so a new pair of colors gets a row here and in that test.
 
-| Text color | Light | Dark (cell / elevated cell) | IC light | IC dark |
+| Text color | Light | Dark | IC light | IC dark |
 |---|---|---|---|---|
-| Accent | 6.04 | 10.12 / 8.29 | 9.38 | 14.35 |
-| Negative | 4.83 | 6.03 / 4.94 | 7.65 | 8.89 |
-| Warning | 4.73 | 8.28 / 6.78 | 7.61 | 9.54 |
-| Positive | 4.78 | 8.42 / 6.89 | 7.48 | 10.06 |
-| Secondary label | 4.69 | 7.69 / 6.30 | 9.80 | 11.18 |
+| Accent | 6.04 | 8.29 | 8.81 | 10.17 |
+| Negative | 4.83 | 4.94 | 7.18 | 6.30 |
+| Warning | 4.73 | 6.78 | 7.15 | 6.76 |
+| Positive | 4.78 | 6.89 | 7.03 | 7.13 |
+| Secondary label (system) | 3.30 | 5.27 | 5.33 | 5.87 |
 | On-accent on accent fill | 6.74 | 12.49 | 10.47 | 17.71 |
 | On-accent on negative fill | 5.38 | 7.45 | 8.53 | 10.97 |
+| On-tile on tile-red (icon) | 4.56 | 4.56 | 4.56 | 4.56 |
+| On-tile on tile-orange (icon) | 4.55 | 4.55 | 4.55 | 4.55 |
+| On-tile on tile-gray (icon) | 5.23 | 5.23 | 5.23 | 5.23 |
+| On-tile on tile-blue (icon) | 4.57 | 4.57 | 4.57 | 4.57 |
+| On-tile on tile-green (icon) | 4.54 | 4.54 | 4.54 | 4.54 |
+| On-tile on tile-teal (icon) | 6.74 | 6.74 | 6.74 | 6.74 |
 
 Device checks (not verifiable in a simulator): the selected tab's title on iOS 26's glass pill, in
 all four appearances.
@@ -415,7 +429,7 @@ actions" means the component of that name below. Read only the file you need.
 ## Mapping to code
 
 - **Colors:** asset-catalog color sets named after the frontmatter keys without suffix (`Accent` is
-  `AccentColor`, plus `Negative`, `Warning`, `Positive`, `Neutral`, `Badge`, `TileRed` etc.), each
+  `AccentColor`, plus `Negative`, `Warning`, `Positive`, `Neutral`, `Badge`, `TileRed` etc., `OnTile`), each
   with Any/Dark and Increased Contrast appearances. Expose them as `Color` statics in the app target
   and, where the widget needs them, in `NudgeShared`. `NudgeEngine` never imports them.
 - **Type:** `Font` text styles (`.headline`, `.subheadline`, ...) with `.weight(...)` where the role

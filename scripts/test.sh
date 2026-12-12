@@ -207,6 +207,14 @@ if grep -rnE --include='*.swift' '(Color\.secondary|[(,:[:space:]]\.secondary)([
   failed+=("hierarchical-secondary")
 fi
 
+# Fixed white on the accent is unreadable in dark, where the accent is light (#611, SC8). Text and
+# glyphs on a fill take that fill's On token (OnAccent, OnTile), which ContrastTests checks.
+step "No fixed white"
+if grep -rnE --include='*.swift' '(Color\.white|[([,:=[:space:]]\.white)([^A-Za-z]|$)|(Color|UIColor)\((\.)?white\b' App NudgeWidgets Packages; then
+  echo "FAIL: text and glyphs on a fill use its On token (Color.onAccent, Color.onTile), never fixed white" >&2
+  failed+=("fixed-white")
+fi
+
 # A list row with every inset zeroed lets its content touch the screen edges (#351).
 step "List row insets are never all zero without a reason"
 scripts/tests/list-row-insets-test.sh || failed+=("list-row-insets-test")
