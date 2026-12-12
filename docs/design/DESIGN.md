@@ -285,6 +285,8 @@ the grouped background and on a cell, base and elevated (a sheet); a pair with a
 on its fill. `ContrastTests`
 computes every row from the color sets and the system colors and fails on a pair below its
 target, so a new pair of colors gets a row here and in that test.
+The row press highlight (`systemGray4`) is drawn only in dark with Increase Contrast, where iOS
+draws no press highlight on a form's button row (#619), so its pairs have that column alone.
 
 | Text color | Light | Dark | IC light | IC dark |
 |---|---|---|---|---|
@@ -295,6 +297,9 @@ target, so a new pair of colors gets a row here and in that test.
 | Secondary label (system) | 3.30 | 5.27 | 5.33 | 5.87 |
 | On-accent on accent fill | 6.74 | 12.49 | 10.47 | 17.71 |
 | On-accent on negative fill | 5.38 | 7.45 | 8.53 | 10.97 |
+| Label on row press highlight (system) | — | — | — | 9.72 |
+| Secondary label on row press highlight (system) | — | — | — | 4.96 |
+| Accent on row press highlight (icon) | — | — | — | 8.19 |
 | On-tile on tile-red (icon) | 4.56 | 4.56 | 4.56 | 4.56 |
 | On-tile on tile-orange (icon) | 4.55 | 4.55 | 4.55 | 4.55 |
 | On-tile on tile-gray (icon) | 5.23 | 5.23 | 5.23 | 5.23 |
