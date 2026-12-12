@@ -1706,6 +1706,28 @@ final class ShotsUITests: XCTestCase {
         tutorialShots("tutorial-how-it-nudges-escalating", pages: 4)
     }
 
+    /// How Sharing Works' Connect page, the only tutorial page with numbered steps, in dark and in
+    /// light, for measuring the step numbers' OnAccent on the accent (#611, SC13).
+    func testTutorialStepNumbers() {
+        for (dark, name) in [(true, "tutorial-step-numbers-dark"), (false, "tutorial-step-numbers")] {
+            launch(.app, dark: dark)
+            tab("Settings")
+            tapText("How Sharing Works")
+            let next = app.buttons["Next"].firstMatch
+            guard next.waitForExistence(timeout: 3) else {
+                XCTFail("No Next on How Sharing Works:\n\(app.debugDescription)")
+                return
+            }
+            next.tap()
+            pause(0.8)
+            guard app.staticTexts["Invite Someone"].waitForExistence(timeout: 3) else {
+                XCTFail("Not on the Connect page:\n\(app.debugDescription)")
+                return
+            }
+            shot(name)
+        }
+    }
+
     /// Saves each page of the open tutorial sheet as `<name>-p1` to `-p<pages>`, the first page in
     /// one shot and the others in as many as their schedules need (as the mockup's shots are),
     /// tapping Next between them, then closes it with the last page's Done.

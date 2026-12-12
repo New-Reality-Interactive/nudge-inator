@@ -37,6 +37,8 @@ Apple's SwiftUI accessibility docs and the WWDC accessibility sessions confirm t
 - Any custom gesture needs an equivalent `accessibilityAction` or a real `Button`.
 - Don't use color as the only signal.
 - Secondary text and icons use `secondaryLabel` (`Color(uiColor: .secondaryLabel)`), never SwiftUI's hierarchical `.secondary`: Increase Contrast raises only the former past 4.5:1 (#610, measured in `docs/accessibility.md`, SC7 and SC12). `scripts/test.sh` fails on `.secondary`.
+- Text and glyphs on a fill use that fill's On token, never fixed white: OnAccent (`Color.onAccent`) on the accent and the negative fill, OnTile (`Color.onTile`) on a tile. The accent is light in dark, where white on it was 1.68:1 (#611, `docs/accessibility.md`, SC8 and SC13). `scripts/test.sh` fails on fixed white anywhere.
+- Every pair of text and fill colors is a row of DESIGN.md's contrast table and of `ContrastTests`, which fails on a pair below its target (Apple's routes: the app's color sets 4.5:1 in every mode, system colors 4.5:1 with Increase Contrast, icon glyphs 3:1). A new pair gets a row in both.
 
 ## Localization
 

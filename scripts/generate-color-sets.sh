@@ -26,6 +26,7 @@ perl -e '
     [warning => "Warning"], [positive => "Positive"], [neutral => "Neutral"], [badge => "Badge"],
     ["tile-red" => "TileRed"], ["tile-orange" => "TileOrange"], ["tile-gray" => "TileGray"],
     ["tile-blue" => "TileBlue"], ["tile-green" => "TileGreen"], ["tile-teal" => "TileTeal"],
+    ["on-tile" => "OnTile"],
   );
 
   open(my $fh, "<", $design) or die "$design: $!\n";
