@@ -65,6 +65,8 @@ struct ContrastTests {
         Pair(row: "Label on row press highlight (system)", text: .label, fill: .rowPressHighlight, target: .systemText, onlyIn: (.dark, .high)),
         Pair(row: "Secondary label on row press highlight (system)", text: .secondaryLabel, fill: .rowPressHighlight, target: .systemText, onlyIn: (.dark, .high)),
         Pair(row: "Accent on row press highlight (icon)", text: .set("AccentColor"), fill: .rowPressHighlight, target: .icon, onlyIn: (.dark, .high)),
+        Pair(row: "Accent on row press highlight", text: .set("AccentColor"), fill: .rowPressHighlight, target: .text, onlyIn: (.dark, .high)),
+        Pair(row: "Negative on row press highlight", text: .set("Negative"), fill: .rowPressHighlight, target: .text, onlyIn: (.dark, .high)),
         Pair(row: "On-tile on tile-red (icon)", text: .set("OnTile"), fill: .set("TileRed"), target: .icon),
         Pair(row: "On-tile on tile-orange (icon)", text: .set("OnTile"), fill: .set("TileOrange"), target: .icon),
         Pair(row: "On-tile on tile-gray (icon)", text: .set("OnTile"), fill: .set("TileGray"), target: .icon),

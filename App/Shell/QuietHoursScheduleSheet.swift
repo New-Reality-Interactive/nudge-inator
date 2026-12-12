@@ -133,7 +133,9 @@ struct QuietHoursScheduleSheet: View {
                 } icon: {
                     Image(systemName: "trash")
                 }
+                .destructiveRowLabel()
             }
+            .rowPressHighlight()
             // The system's confirmation dialog with its title showing, as Settings' other deletions ask (#286).
             .confirmationDialog(
                 Text("Delete This Schedule?", comment: "Edit Schedule (quiet hours): title of the question that asks before deleting the schedule."),

@@ -54,6 +54,7 @@ struct DefaultAlarmSoundPage: View {
                 Text(Self.useForAllTitle)
             }
             .disabled(remindersToChange == 0)
+            .rowPressHighlight()
             // The system's confirmation dialog, from its row, as Delete Reminder asks (#286). Not
             // destructive: nothing is deleted (#456's approval). iOS places focus once it closes.
             .confirmationDialog(

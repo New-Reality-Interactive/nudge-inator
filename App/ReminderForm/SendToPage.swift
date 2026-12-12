@@ -37,6 +37,7 @@ struct SendToSection: View {
                             .foregroundStyle(Color(uiColor: .label))
                     }
                 }
+                .rowPressHighlight()
             } else {
                 NavigationLink(value: ReminderFormPage.sendTo) {
                     LabeledContent {
@@ -100,6 +101,7 @@ struct SendToPage: View {
                     .switchedOffLooksSecondary()
                 }
                 .disabled(form.sendToPause != nil)
+                .rowPressHighlight()
             } header: {
                 SharingBannerView(banner: form.sendToBanner)
             } footer: {
@@ -137,6 +139,7 @@ private struct ProBadgedRow: View {
         // "Sam Okafor, Pro", then why, in the footer's words.
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text(SendToPage.sendingNeedsPro))
+        .rowPressHighlight()
     }
 }
 

@@ -103,7 +103,9 @@ struct ConnectionPage: View {
                     } icon: {
                         Image(systemName: "person.slash")
                     }
+                    .destructiveRowLabel()
                 }
+                .rowPressHighlight()
             }
         }
         .navigationTitle(Text(verbatim: name))

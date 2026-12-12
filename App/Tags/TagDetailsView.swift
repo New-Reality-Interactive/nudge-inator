@@ -92,11 +92,11 @@ private struct TagDetailsList: View {
                     Label {
                         Text("Delete Tag", comment: "A tag's details page: opens the question that asks before deleting the tag, as Delete Reminder does on a reminder's details.")
                     } icon: {
-                        // Red with the word: a Label's glyph took the accent here (#378's phone check).
                         Image(systemName: "trash")
-                            .foregroundStyle(.red)
                     }
+                    .destructiveRowLabel()
                 }
+                .rowPressHighlight()
             }
         }
         .disabled(!isEnabled)

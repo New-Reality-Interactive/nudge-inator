@@ -153,7 +153,9 @@ private struct SentDetailsList: View {
                     } icon: {
                         Image(systemName: "trash")
                     }
+                    .destructiveRowLabel()
                 }
+                .rowPressHighlight()
                 .deleteReminderConfirmation(title: details.title, kind: .sent, isPresented: $isConfirmingDelete, confirm: delete)
             } footer: {
                 Text("This doesn't nudge you. Deleting cancels it on everyone's iPhone, with a note.", comment: "A sent reminder's details: under Delete Reminder.")

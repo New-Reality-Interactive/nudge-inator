@@ -207,6 +207,14 @@ if grep -rnE --include='*.swift' '(Color\.secondary|[(,:[:space:]]\.secondary)([
   failed+=("hierarchical-secondary")
 fi
 
+# System red is under 4.5:1 on a sheet's cell in dark with Increase Contrast, and in light, and on
+# the row press highlight; the app's Negative meets it everywhere (#622).
+step "Red uses Negative, not system red"
+if grep -rnE --include='*.swift' '(Color\.red|UIColor\.systemRed|[([,:=[:space:]]\.(red|systemRed))([^A-Za-z]|$)' App NudgeWidgets Packages; then
+  echo "FAIL: use Color.negative" >&2
+  failed+=("system-red")
+fi
+
 # Fixed white on the accent is unreadable in dark, where the accent is light (#611, SC8). Text and
 # glyphs on a fill take that fill's On token (OnAccent, OnTile), which ContrastTests checks.
 step "No fixed white"
