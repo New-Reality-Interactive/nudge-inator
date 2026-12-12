@@ -239,6 +239,7 @@ private struct InviteSheet: View {
                             }
                             .foregroundStyle(.primary)
                             .accessibilityElement(children: .combine)
+                            .rowPressHighlight()
                         }
                     }
                 }
@@ -265,6 +266,7 @@ private struct InviteSheet: View {
                             }
                             .foregroundStyle(.primary)
                             .accessibilityAddTraits(candidate == route ? .isSelected : [])
+                            .rowPressHighlight()
                         }
                     } header: {
                         Text("Send With", comment: "Invite Someone: heading of the list of ways to send the invite.")

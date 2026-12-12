@@ -11,12 +11,17 @@ struct ContrastTests {
     /// A color set by name, or a system color the app uses by name.
     enum Source: Sendable {
         case set(String)
+        case label
         case secondaryLabel
+        /// The press highlight a form's button row draws where iOS draws none (#619).
+        case rowPressHighlight
 
         @MainActor var color: UIColor? {
             switch self {
             case .set(let name): UIColor(named: name, in: Bundle(for: AppDelegate.self), compatibleWith: nil)
+            case .label: .label
             case .secondaryLabel: .secondaryLabel
+            case .rowPressHighlight: RowPressHighlight.uiColor
             }
         }
     }
@@ -44,6 +49,8 @@ struct ContrastTests {
         /// The fill under the text, or nil for text on the screen: the grouped background and a cell.
         let fill: Source?
         let target: Target
+        /// The one appearance the fill is drawn in, or nil for every appearance.
+        var onlyIn: (style: UIUserInterfaceStyle, contrast: UIAccessibilityContrast)? = nil
         var testDescription: String { row }
     }
 
@@ -55,6 +62,9 @@ struct ContrastTests {
         Pair(row: "Secondary label (system)", text: .secondaryLabel, fill: nil, target: .systemText),
         Pair(row: "On-accent on accent fill", text: .set("OnAccent"), fill: .set("AccentColor"), target: .text),
         Pair(row: "On-accent on negative fill", text: .set("OnAccent"), fill: .set("Negative"), target: .text),
+        Pair(row: "Label on row press highlight (system)", text: .label, fill: .rowPressHighlight, target: .systemText, onlyIn: (.dark, .high)),
+        Pair(row: "Secondary label on row press highlight (system)", text: .secondaryLabel, fill: .rowPressHighlight, target: .systemText, onlyIn: (.dark, .high)),
+        Pair(row: "Accent on row press highlight (icon)", text: .set("AccentColor"), fill: .rowPressHighlight, target: .icon, onlyIn: (.dark, .high)),
         Pair(row: "On-tile on tile-red (icon)", text: .set("OnTile"), fill: .set("TileRed"), target: .icon),
         Pair(row: "On-tile on tile-orange (icon)", text: .set("OnTile"), fill: .set("TileOrange"), target: .icon),
         Pair(row: "On-tile on tile-gray (icon)", text: .set("OnTile"), fill: .set("TileGray"), target: .icon),
@@ -72,14 +82,16 @@ struct ContrastTests {
     ]
 
     /// Main actor: `UIMutableTraits`' setters are isolated to it. Text on the screen is checked on
-    /// each of its backgrounds; text on a fill, on its fill.
+    /// each of its backgrounds; text on a fill, on its fill, in a screen and raised in a sheet.
     @Test(arguments: pairs, ColorSetTests.appearances) @MainActor
     func thePairMeetsItsTarget(_ pair: Pair, in appearance: (UIUserInterfaceStyle, UIAccessibilityContrast)) throws {
         let (style, contrast) = appearance
+        if let only = pair.onlyIn, (only.style, only.contrast) != (style, contrast) { return }
         guard let minimum = pair.target.minimum(contrast) else { return }
         let text = try #require(pair.text.color)
         let fill = try pair.fill.map { try #require($0.color) }
-        let backgrounds = fill.map { [("fill", $0, UIUserInterfaceLevel.base)] } ?? Self.screenBackgrounds
+        let backgrounds = fill.map { [("fill", $0, UIUserInterfaceLevel.base), ("elevated fill", $0, .elevated)] }
+            ?? Self.screenBackgrounds
 
         for (name, background, level) in backgrounds {
             let traits = UITraitCollection {
