@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nudge-inator change: My Day's day in landscape at the accessibility sizes (#598)</title>
+<title>Nudge-inator 1.7.2</title>
 <style>
 /* ============ Colors =============
    Follows Apple's HIG "Color" and "Dark Mode" pages (docs/apple/design). Every token is a dynamic color
@@ -1194,6 +1194,13 @@ details.occ[open] .chev svg { transform: rotate(90deg); }
       <button type="button" class="cbtn" id="c-pro-noconn">Without Pro, no one connected: New Reminder</button>
       <button type="button" class="cbtn" id="c-pro-edit">Without Pro: change a sent reminder</button>
       <button type="button" class="cbtn" id="c-pro-prosendto">With Pro: Send To</button>
+    </fieldset>
+    <fieldset>
+      <legend>The tag name wraps while it's typed (#602)</legend>
+      <p class="why">New in #602. The New Tag and Rename Tag name field wraps onto more lines as a name grows, as a reminder's title does, so a long name reads whole at any text size. Before, it stayed one line and scrolled sideways, hiding the name's start at the accessibility sizes. A tag is still one word: spaces (and a pasted line break) become hyphens as they're typed, and Return saves, as Done does, and never adds a line. The hint under the field, and the error, are as in 1.7.1. At the standard sizes and in landscape a name of ordinary length is one line, as before. The first two buttons set portrait and AX5; put the text size back to Large to compare.</p>
+      <button type="button" class="cbtn" id="c-tw-new">New Tag at AX5, a long name typed</button>
+      <button type="button" class="cbtn" id="c-tw-rename">Rename Tag at AX5, a long name typed</button>
+      <button type="button" class="cbtn" id="c-tw-land">New Tag at AX5 in landscape, a long name typed</button>
     </fieldset>
     <fieldset>
       <legend>My Day's day in landscape at AX5 (#598)</legend>
@@ -4760,7 +4767,7 @@ function tagSheet(sh) {
   return `${sheetNav(cancelButton(), sh.id ? "Rename Tag" : "New Tag", done)}
   <div class="sheet-body" tabindex="-1">
     <div class="sec" style="text-align:center"><span class="ico round" style="width:84px;height:84px;margin:0 auto;background:var(--tile-gray)">${I("tag", 40)}</span></div>
-    <div class="sec"><ul class="list"><li><div class="formrow"><input class="plain-input" id="t-name" data-t="name" placeholder="Tag Name" aria-label="Tag name" aria-describedby="t-name-h" value="${esc(sh.draft.name)}" autocomplete="off" autocapitalize="none" style="text-align:center;font-weight:var(--semibold)"></div></li></ul>
+    <div class="sec"><ul class="list"><li><div class="formrow"><textarea class="plain-input grow" id="t-name" data-t="name" rows="1" placeholder="Tag Name" aria-label="Tag name" aria-describedby="t-name-h" autocomplete="off" autocapitalize="none" enterkeyhint="done" style="text-align:center;font-weight:var(--semibold)">${esc(sh.draft.name)}</textarea></div></li></ul>
     ${dup ? `<p class="errtext" role="alert">You already have a tag with this name.</p>` : ""}
     <p class="sec-f" id="t-name-h">One word. Spaces become hyphens. ${sh.id ? "Every reminder with this tag gets the new name." : "Add it to a reminder when you create or edit one."}</p></div>
   </div>`;
@@ -5729,7 +5736,9 @@ function onCustomField(t) {
   render();
 }
 function onTagField(t) {
+  // #602: a line break (a paste) becomes a hyphen, as a space does; the field grows to the name.
   shapeTagField(t);
+  growField(t);
   state.sheet.draft.name = t.value;
   const name = cleanTag(t.value), dup = tagNameTaken(state.sheet.id, name);
   const btn = document.querySelector("[data-tag-save]");
@@ -5788,6 +5797,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   if (e.target.id === "f-newtag") { e.preventDefault(); addDraftTag(); }
   if (e.target.id === "f-title") e.preventDefault();
+  // #602: the name wraps, but Return still saves (when Done is on) and never adds a line.
+  if (e.target.id === "t-name") { e.preventDefault(); if (!document.querySelector("[data-tag-save]")?.disabled) saveTag(); }
 });
 const CHANGE = {
   "f-dt": () => { if (state.sheet) refresh("#f-dt"); },
@@ -5975,6 +5986,19 @@ document.getElementById("c-td-delete").addEventListener("click", () => { showTag
 document.getElementById("c-td-gone").addEventListener("click", () => { showTagDetails("yoga"); tags = tags.filter((t) => t.id !== "yoga"); render(); });
 document.getElementById("c-tag-swipe").addEventListener("click", () => { showTagsTab(); revealTagSwipe("home"); });
 document.getElementById("c-tag-delete").addEventListener("click", () => { showTagsTab(); confirmDeleteTag(tagById("home") ?? tags[0]); });
+/* #602's buttons: the tag sheet at AX5 with a long name typed. */
+function tagWrap(rename, landscape) {
+  document.documentElement.dataset.type = "ax5";
+  document.getElementById("c-type").value = "ax5";
+  setOrientation(landscape);
+  showTagsTab();
+  openTagSheet(rename ? (tagById("home") ?? tags[0]).id : null);
+  state.sheet.draft.name = "Garden-and-balcony-chores";
+  render();
+}
+document.getElementById("c-tw-new").addEventListener("click", () => tagWrap(false, false));
+document.getElementById("c-tw-rename").addEventListener("click", () => tagWrap(true, false));
+document.getElementById("c-tw-land").addEventListener("click", () => tagWrap(false, true));
 document.getElementById("c-tag-rename").addEventListener("click", () => { showTagsTab(); openTagSheet((tagById("home") ?? tags[0]).id); });
 document.getElementById("c-tag-search").addEventListener("click", () => showTagsTab({ q: "home" }));
 document.getElementById("c-tag-filter").addEventListener("click", () => showTagsTab(withFilterOn));
