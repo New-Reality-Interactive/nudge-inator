@@ -286,7 +286,12 @@ on its fill. `ContrastTests`
 computes every row from the color sets and the system colors and fails on a pair below its
 target, so a new pair of colors gets a row here and in that test.
 The row press highlight (`systemGray4`) is drawn only in dark with Increase Contrast, where iOS
-draws no press highlight on a form's button row (#619), so its pairs have that column alone.
+draws no press highlight on a form's button row (#619), so its pairs have that column alone. Every
+form row that acts as a button draws it there (#622). System red isn't in the table: it is 4.11
+on a sheet's cell in dark with Increase Contrast, 3.57 on a cell in light and 3.31 on the
+highlight, so a destructive row's words and glyph are Negative (`destructiveRowLabel()`).
+`scripts/test.sh` fails on system red named in the code; a destructive row that sets no color
+still draws the role's system red, and only review catches that.
 
 | Text color | Light | Dark | IC light | IC dark |
 |---|---|---|---|---|
@@ -300,6 +305,8 @@ draws no press highlight on a form's button row (#619), so its pairs have that c
 | Label on row press highlight (system) | — | — | — | 9.72 |
 | Secondary label on row press highlight (system) | — | — | — | 4.96 |
 | Accent on row press highlight (icon) | — | — | — | 8.19 |
+| Accent on row press highlight | — | — | — | 8.19 |
+| Negative on row press highlight | — | — | — | 5.08 |
 | On-tile on tile-red (icon) | 4.56 | 4.56 | 4.56 | 4.56 |
 | On-tile on tile-orange (icon) | 4.55 | 4.55 | 4.55 | 4.55 |
 | On-tile on tile-gray (icon) | 5.23 | 5.23 | 5.23 | 5.23 |

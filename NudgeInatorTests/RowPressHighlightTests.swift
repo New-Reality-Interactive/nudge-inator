@@ -17,3 +17,19 @@ struct RowPressHighlightTests {
         #expect(RowPressHighlight.drawsOwn(in: scheme, contrast: contrast) == drawsOwn)
     }
 }
+
+/// Where the app draws its own highlight, its button style turns off the form's colors, so it
+/// draws the ones the row had: the tint, the app's red for a destructive row, the secondary label once
+/// switched off (#622).
+struct RowPressHighlightLabelTests {
+    @Test(arguments: [
+        (ButtonRole?.none, true, RowPressHighlight.LabelColor.tint),
+        (.cancel, true, .tint),
+        (.destructive, true, .destructive),
+        (.none, false, .switchedOff),
+        (.destructive, false, .switchedOff),
+    ])
+    func theRowKeepsTheFormsColor(_ role: ButtonRole?, _ isEnabled: Bool, _ color: RowPressHighlight.LabelColor) {
+        #expect(RowPressHighlight.labelColor(role: role, isEnabled: isEnabled) == color)
+    }
+}

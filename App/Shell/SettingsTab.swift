@@ -238,6 +238,7 @@ struct SettingsTab: View {
             label()
         }
         .accessibilityHint(row.hint)
+        .rowPressHighlight()
     }
 
     private var nudgesSection: some View {
@@ -282,6 +283,7 @@ struct SettingsTab: View {
                 )
             }
             .disabled(!status.canSendTestNudge || !canAct)
+            .rowPressHighlight()
             NavigationLink {
                 DefaultPacePage(defaultPace: defaultPace)
             } label: {
@@ -349,6 +351,7 @@ struct SettingsTab: View {
                 } label: {
                     SettingsRow(tile: .tileGray, symbol: tutorial.symbol, title: Text(tutorial.title), titleColor: .accentColor)
                 }
+                .rowPressHighlight()
             }
         } header: {
             Text("Tutorials", comment: "Settings: header of the section with a row for each feature's tutorial, such as How It Nudges and How Sharing Works.")
@@ -375,6 +378,7 @@ struct SettingsTab: View {
                 )
             }
             .disabled(!canAct)
+            .rowPressHighlight()
         } header: {
             Text("Your Data", comment: "Settings: header of the section with Delete All Data.")
         } footer: {

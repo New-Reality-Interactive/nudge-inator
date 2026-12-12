@@ -78,6 +78,7 @@ struct InvitePage: View {
                 }
                 // No invite can be made without iCloud (ticket 210), as the mockup's `viewInvite`.
                 .disabled(sharing.pause != nil)
+                .rowPressHighlight()
                 Button(role: .destructive) {
                     isConfirmingCancel = true
                 } label: {
@@ -86,7 +87,9 @@ struct InvitePage: View {
                     } icon: {
                         Image(systemName: "xmark")
                     }
+                    .destructiveRowLabel()
                 }
+                .rowPressHighlight()
             } footer: {
                 Text("Canceling stops the invite from working.", comment: "An invited person's page: under Cancel Invite.")
             }

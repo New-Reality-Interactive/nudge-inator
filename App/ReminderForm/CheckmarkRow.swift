@@ -12,6 +12,7 @@ struct CheckmarkRow: View {
             CheckmarkLabel(title: title, isChecked: isChecked)
         }
         .accessibilityAddTraits(isChecked ? .isSelected : [])
+        .rowPressHighlight()
     }
 }
 

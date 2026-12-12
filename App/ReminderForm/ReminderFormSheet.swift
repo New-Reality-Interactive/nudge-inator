@@ -453,6 +453,7 @@ private struct CustomRepeatRow: View {
                         .accessibilityHidden(true)
                 }
             }
+            .rowPressHighlight()
             .accessibilityHint(Text("Opens the custom repeat.", comment: "VoiceOver hint on the reminder form's row that writes out a custom repeat: it opens the Custom repeat sheet."))
         }
     }

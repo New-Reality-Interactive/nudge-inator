@@ -6,7 +6,9 @@ intro there for the item format and the rules every component follows.
 - Every button is at least 44 pt tall.
 - `button-prominent` (accent fill, semibold) for one primary action per context; `button-bordered` for
   secondary; plain accent text for tertiary (honors Button Shapes). A destructive action in a list
-  row or a system dialog is text in `{colors.negative}`.
+  row or a system dialog is text in `{colors.negative}`. A list row sets it on its label with
+  `destructiveRowLabel()` (secondary label once disabled), never leaving the role's system red,
+  which is under 4.5:1 on a sheet's cell (#622); a system dialog's button is drawn by iOS.
 - `button-destructive` (negative fill, on-accent text, semibold) for a destructive action that is a
   screen's own button rather than a list row or a dialog's: Disconnect's and Turn Off Sharing's
   confirmation, and Waiting for You's Remove. Red text on the tertiary fill read as a dimmed control

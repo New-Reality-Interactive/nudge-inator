@@ -16,9 +16,37 @@ enum RowPressHighlight {
     /// contrast table and `ContrastTests`.
     static let uiColor = UIColor.systemGray4
     static let color = Color(uiColor: uiColor)
+
+    /// The color a row's label takes where the app draws its own highlight. Its button style turns
+    /// off the form's own colors there, so it draws the ones the row had (#622): the tint, the
+    /// app's red (Negative) for a destructive row, and the secondary label once switched off, as
+    /// the app's other switched-off rows are. A color set in the row's label still wins.
+    enum LabelColor: Equatable {
+        case tint, destructive, switchedOff
+
+        var style: AnyShapeStyle {
+            switch self {
+            case .tint: AnyShapeStyle(.tint)
+            case .destructive: AnyShapeStyle(Color.negative)
+            case .switchedOff: AnyShapeStyle(Color(uiColor: .secondaryLabel))
+            }
+        }
+    }
+
+    static func labelColor(role: ButtonRole?, isEnabled: Bool) -> LabelColor {
+        guard isEnabled else { return .switchedOff }
+        return role == .destructive ? .destructive : .tint
+    }
 }
 
 extension View {
+    /// For a destructive row's label, in every appearance: the app's red (Negative), not the role's
+    /// system red, which is under 4.5:1 on a sheet's cell (#622), and the secondary label once
+    /// switched off, as iOS dimmed the role's red. Set on the label, the color reaches its glyph too.
+    func destructiveRowLabel() -> some View {
+        modifier(DestructiveRowLabel())
+    }
+
     /// For a plain `Button` that is a form's row: shows the press where iOS doesn't.
     func rowPressHighlight() -> some View {
         modifier(RowPressHighlightModifier())
@@ -42,14 +70,24 @@ private struct RowPressHighlightModifier: ViewModifier {
     }
 }
 
-/// Draws the label as it is and reports the press, so the row can draw the highlight behind it.
-/// A custom style makes only the label tappable, so the label fills the row's width, and its tap
-/// area reaches over the row's top and bottom padding without changing the row's height.
+private struct DestructiveRowLabel: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(RowPressHighlight.labelColor(role: .destructive, isEnabled: isEnabled).style)
+    }
+}
+
+/// Draws the label in the row's color and reports the press, so the row can draw the highlight
+/// behind it. A custom style makes only the label tappable, so the label fills the row's width, and
+/// its tap area reaches over the row's top and bottom padding without changing the row's height.
 private struct PressReportingButtonStyle: ButtonStyle {
     @Binding var isPressed: Bool
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .foregroundStyle(RowPressHighlight.labelColor(role: configuration.role, isEnabled: isEnabled).style)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, Design.Spacing.s3)
             .contentShape(.rect)
