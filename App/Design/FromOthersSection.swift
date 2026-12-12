@@ -56,6 +56,7 @@ struct SubtitledCheckmarkRow: View {
             }
         }
         .accessibilityAddTraits(isChecked ? .isSelected : [])
+        .rowPressHighlight()
     }
 }
 

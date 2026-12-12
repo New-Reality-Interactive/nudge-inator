@@ -195,6 +195,7 @@ struct RemindersTab: View {
         if let screen, screen.emptyState != .noReminders {
             RemindersListView(
                 screen: screen,
+                sort: sort.wrappedValue,
                 filter: filter,
                 countFocusRequests: countFocusRequests,
                 clearFilters: clearSearchAndFilter,
@@ -323,6 +324,7 @@ struct RemindersTab: View {
 
 private struct RemindersListView: View {
     let screen: RemindersScreen
+    let sort: RemindersSort
     let filter: RemindersFilter
     /// Each new value puts VoiceOver on the count, which reads the result itself.
     let countFocusRequests: Int
@@ -332,8 +334,13 @@ private struct RemindersListView: View {
     let edit: (Reminder.ID) -> Void
     let delete: (Reminder.ID) -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var countFocused: Bool
+
+    /// What the person chose to sort and narrow by: a change of it redraws the rows at once.
+    private struct ListTools: Equatable {
+        let sort: RemindersSort
+        let filter: RemindersFilter
+    }
 
     var body: some View {
         SearchResultsContainer(countFocus: $countFocused) { didClear in
@@ -370,8 +377,10 @@ private struct RemindersListView: View {
         }
         .onChange(of: countFocusRequests) { countFocused = true }
         // By the rows, not `withAnimation` around Done and Delete: a row can also leave on the
-        // minute, when the clock alone takes it out of the filter.
-        .animation(reduceMotion ? nil : .default, value: screen.rows.map(\.id))
+        // minute, when the clock alone takes it out of the filter. With Reduce Motion on, the list
+        // cross-dissolves instead, with no row moving, except when a Sort choice, a filter or the
+        // search changed the rows: those redraw at once with either setting (#605).
+        .animatesOrDissolves(value: screen.rows.map(\.id), unlessChanged: ListTools(sort: sort, filter: filter))
     }
 }
 

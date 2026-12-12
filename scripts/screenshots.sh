@@ -26,6 +26,11 @@
 # the same simulator and variant, and keeps their images. It does so only if the app, the harness
 # and SHOTS_NOW are as they were; otherwise it says so and runs everything. A run without
 # SHOTS_RESUME empties the ledger first.
+# SHOTS_CONTRAST=1 runs the walk with Increase Contrast, Bold Text and Reduce Transparency on, on
+# every simulator of the run, for any variant (#596); its default folder is
+# docs/screenshots/<today>-contrast. Each simulator's accessibility preferences are saved first and
+# put back afterwards, even after a failure or an interrupt, and the simulator is restarted and
+# Increase Contrast read back as off; the run fails if either doesn't hold (contrast_restore_one).
 # Each variant's run adds a record to the test metrics (scripts/metrics.sh, #303): pass, fail, or
 # stopped for a run that was cut short because another failed or the script was interrupted.
 # Writes <SHOTS_OUT>/<simulator>/<variant>/<screen>.png, a clone's under the simulator it clones.
@@ -39,7 +44,7 @@ SIMULATORS="${SIMULATORS-iPhone 15 Pro - iOS 26.5;iPhone 15 - iOS 27.2}"
 source scripts/screenshots-plan.sh
 source scripts/screenshots-watch.sh
 source scripts/metrics.sh
-out="${SHOTS_OUT:-docs/screenshots/$(date +%F)}"
+out="${SHOTS_OUT:-docs/screenshots/$(date +%F)$([ "${SHOTS_CONTRAST:-0}" = 1 ] && echo -contrast)}"
 defaults=(portrait landscape largest-text)
 
 # Prints the variants in $1 (separated by spaces), with "rtl" expanded to its three.
@@ -60,10 +65,12 @@ build=.build/screenshots
 logs="$PWD/.build/test-logs"
 mkdir -p "$build/Generated" "$logs"
 
-# What a passed test depends on: the sources it ran against and the clock it ran at. Hashed by
+# What a passed test depends on: the sources it ran against, the clock it ran at and, only when
+# it was on, SHOTS_CONTRAST (so a default run's fingerprint is as before). Hashed by
 # content, so an edit that isn't committed yet counts.
 fingerprint="$( { find scripts/screenshots App Packages NudgeInatorTests/Fakes.swift -type f \( -name '*.swift' -o -name '*.yml' \) -not -path '*/.build/*' -print0 2> /dev/null \
-  | LC_ALL=C sort -z | xargs -0 shasum; echo "now=${SHOTS_NOW:-}"; } | shasum | cut -d' ' -f1)"
+  | LC_ALL=C sort -z | xargs -0 shasum; echo "now=${SHOTS_NOW:-}"
+  [ "${SHOTS_CONTRAST:-0}" != 1 ] || echo "contrast=1"; } | shasum | cut -d' ' -f1)"
 resume=0
 if [ "${SHOTS_RESUME:-0}" = 1 ]; then
   if [ "$(cat "$ledger/fingerprint" 2> /dev/null)" = "$fingerprint" ]; then
@@ -92,6 +99,8 @@ simulator_udid() {
 }
 
 restore=()          # per simulator: UDID|text size|appearance, put back at the end
+contrast_restore=() # UDIDs whose accessibility preferences SHOTS_CONTRAST changed (contrast_save)
+contrast_saved="$(mktemp -d)"
 shut_down_at_exit=() # UDIDs of the simulators that were shut down when the run began
 pids=()
 failures="$(mktemp -d)" # one file per simulator and variant, a line per failure
@@ -108,13 +117,18 @@ cleanup() {
     xcrun simctl uninstall "$udid" com.newrealityinteractive.nudgeinator.shots 2>/dev/null
     xcrun simctl uninstall "$udid" com.newrealityinteractive.nudgeinator.shots.uitests.xctrunner 2>/dev/null
   done
+  local restore_failed=0
+  for udid in ${contrast_restore[@]+"${contrast_restore[@]}"}; do
+    contrast_restore_one "$udid" || restore_failed=1
+  done
   for udid in ${shut_down_at_exit[@]+"${shut_down_at_exit[@]}"}; do
     xcrun simctl shutdown "$udid" 2>/dev/null
   done
   # After the simulators are put back, so a slow write can't hold that up. Here, not in each lane: a
   # lane that was just stopped can't record itself.
   record_metrics
-  rm -rf "$failures" "$metrics_scratch"
+  rm -rf "$failures" "$metrics_scratch" "$contrast_saved"
+  [ "$restore_failed" = 0 ] || exit 1
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -235,6 +249,69 @@ quiet_media_analysis() {
   xcrun simctl spawn "$1" launchctl bootout system/com.apple.mediaanalysisd > /dev/null 2>&1 || true
 }
 
+# SHOTS_CONTRAST=1 (#596): Increase Contrast, Bold Text and Reduce Transparency, set as #259's
+# spike found (its findings 3). Increase Contrast has its own simctl command, which writes the first
+# two keys; Bold Text and Reduce Transparency are the last two, written directly.
+contrast_keys=(DarkenSystemColors PointerIncreasedContrastEnabled EnhancedTextLegibilityEnabled EnhancedBackgroundContrastEnabled)
+
+# The file in $contrast_saved that holds the simulator $1's saved copy of kind $2: txt, plist or had.
+saved() { echo "$contrast_saved/$1.$2"; }
+
+# Saves the simulator $1's (a UDID, booted) accessibility preferences in $contrast_saved: as
+# `defaults read` prints them, to check the restore by; exported, to import back; and which of
+# contrast_keys it has, since an import only merges and a key it lacked has to be deleted. Then
+# registers the simulator for contrast_restore.
+contrast_save() {
+  local key
+  xcrun simctl spawn "$1" defaults read com.apple.Accessibility > "$(saved "$1" txt)" \
+    && xcrun simctl spawn "$1" defaults export com.apple.Accessibility - > "$(saved "$1" plist)" \
+    || { echo "FAIL: could not save the accessibility preferences of $1" >&2; return 1; }
+  : > "$(saved "$1" had)"
+  for key in "${contrast_keys[@]}"; do
+    if xcrun simctl spawn "$1" defaults read com.apple.Accessibility "$key" > /dev/null 2>&1; then
+      echo "$key" >> "$(saved "$1" had)"
+    fi
+  done
+  contrast_restore+=("$1")
+}
+
+# Switches the three settings on, on the simulator $1 (a UDID, booted). The walk launches the app
+# for each test, and a key written before a launch applies to it.
+contrast_on() {
+  xcrun simctl ui "$1" increase_contrast enabled
+  xcrun simctl spawn "$1" defaults write com.apple.Accessibility EnhancedTextLegibilityEnabled -bool true
+  xcrun simctl spawn "$1" defaults write com.apple.Accessibility EnhancedBackgroundContrastEnabled -bool true
+}
+
+# Puts the simulator $1's (a UDID, booted) accessibility preferences back as contrast_save found
+# them, and restarts it: Increase Contrast off first, since deleting its keys alone leaves the
+# running system with it on; then the saved copy imported, and the keys it lacked deleted. The
+# restart applies that to the running system, which Bold Text and Reduce Transparency have no
+# command to read back. The simulator is left booted; the caller shuts it down if it was shut down
+# before the run. Fails, saying why, if the preferences don't match the saved copy or Increase
+# Contrast doesn't read off after the restart; a mismatch still restarts it, so the running system
+# drops the settings the walk switched on.
+contrast_restore_one() {
+  local key current contrast matched=1
+  xcrun simctl ui "$1" increase_contrast disabled
+  xcrun simctl spawn "$1" defaults import com.apple.Accessibility - < "$(saved "$1" plist)"
+  for key in "${contrast_keys[@]}"; do
+    grep -qx "$key" "$(saved "$1" had)" \
+      || xcrun simctl spawn "$1" defaults delete com.apple.Accessibility "$key" > /dev/null 2>&1
+  done
+  if ! current="$(xcrun simctl spawn "$1" defaults read com.apple.Accessibility)" || [ "$current" != "$(cat "$(saved "$1" txt)")" ]; then
+    echo "FAIL: the accessibility preferences of $1 don't match the ones saved before the run:" >&2
+    diff "$(saved "$1" txt)" <(printf '%s\n' "$current") >&2
+    matched=0
+  fi
+  xcrun simctl shutdown "$1" 2>/dev/null
+  xcrun simctl boot "$1" 2>/dev/null
+  xcrun simctl bootstatus "$1" -b > /dev/null 2>&1
+  contrast="$(xcrun simctl ui "$1" increase_contrast)"
+  [ "$contrast" = disabled ] || { echo "FAIL: Increase Contrast reads \"$contrast\" on $1 after the restart" >&2; return 1; }
+  [ "$matched" = 1 ]
+}
+
 failed=()
 # One entry per lane, by the same index: its simulator's name, the matrix simulator it is or clones,
 # its UDID, its variants, and whether it was booted before this run.
@@ -281,6 +358,10 @@ for i in ${!udids[@]}; do
   xcrun simctl bootstatus "${udids[$i]}" -b > /dev/null 2>&1 || true
   restore+=("${udids[$i]}|$(xcrun simctl ui "${udids[$i]}" content_size)|$(xcrun simctl ui "${udids[$i]}" appearance)")
   xcrun simctl ui "${udids[$i]}" appearance light
+  if [ "${SHOTS_CONTRAST:-0}" = 1 ]; then
+    contrast_save "${udids[$i]}" || exit 1
+    contrast_on "${udids[$i]}"
+  fi
   [ "${folders[$i]}" = "${names[$i]}" ] || quiet_media_analysis "${udids[$i]}"
 done
 

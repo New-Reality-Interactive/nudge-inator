@@ -155,6 +155,7 @@ struct DisconnectChoiceOption: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(choice == value ? .isSelected : [])
+        .rowPressHighlight()
     }
 }
 

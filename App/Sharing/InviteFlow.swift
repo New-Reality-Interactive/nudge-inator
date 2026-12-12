@@ -232,11 +232,14 @@ private struct InviteSheet: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: Design.Spacing.line) {
                                     Text(suggestion.name)
-                                    Text(suggestion.address).font(.footnote).foregroundStyle(.secondary)
+                                    Text(suggestion.address)
+                                        .font(.footnote)
+                                        .foregroundStyle(Color(uiColor: .secondaryLabel))
                                 }
                             }
                             .foregroundStyle(.primary)
                             .accessibilityElement(children: .combine)
+                            .rowPressHighlight()
                         }
                     }
                 }
@@ -263,6 +266,7 @@ private struct InviteSheet: View {
                             }
                             .foregroundStyle(.primary)
                             .accessibilityAddTraits(candidate == route ? .isSelected : [])
+                            .rowPressHighlight()
                         }
                     } header: {
                         Text("Send With", comment: "Invite Someone: heading of the list of ways to send the invite.")

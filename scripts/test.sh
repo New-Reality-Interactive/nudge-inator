@@ -173,6 +173,10 @@ scripts/tests/metrics-test.sh || failed+=("metrics")
 step "A screenshot run stops at its first failed test"
 scripts/tests/screenshots-failures-test.sh || failed+=("screenshots-failures")
 
+# No simulator needed: stand-ins for xcrun, xcodebuild and xcodegen (#596).
+step "A screenshot run with the contrast settings on puts the simulators back"
+scripts/tests/screenshots-contrast-test.sh || failed+=("screenshots-contrast")
+
 # No simulator needed: stand-ins for xcrun (#350).
 step "The String Catalog sync changes only what is out of date"
 scripts/tests/sync-strings-test.sh || failed+=("sync-strings")
@@ -194,6 +198,29 @@ step "Chevrons use chevron.forward"
 if grep -rn --include='*.swift' 'chevron\.right' App NudgeWidgets Packages; then
   echo "FAIL: use chevron.forward" >&2
   failed+=("chevron-right")
+fi
+
+# SwiftUI's hierarchical .secondary isn't raised by Increase Contrast; secondaryLabel is (#610, SC12).
+step "Secondary text and icons use secondaryLabel, not .secondary"
+if grep -rnE --include='*.swift' '(Color\.secondary|[(,:[:space:]]\.secondary)([^A-Za-z-]|$)' App NudgeWidgets Packages; then
+  echo "FAIL: use Color(uiColor: .secondaryLabel)" >&2
+  failed+=("hierarchical-secondary")
+fi
+
+# System red is under 4.5:1 on a sheet's cell in dark with Increase Contrast, and in light, and on
+# the row press highlight; the app's Negative meets it everywhere (#622).
+step "Red uses Negative, not system red"
+if grep -rnE --include='*.swift' '(Color\.red|UIColor\.systemRed|[([,:=[:space:]]\.(red|systemRed))([^A-Za-z]|$)' App NudgeWidgets Packages; then
+  echo "FAIL: use Color.negative" >&2
+  failed+=("system-red")
+fi
+
+# Fixed white on the accent is unreadable in dark, where the accent is light (#611, SC8). Text and
+# glyphs on a fill take that fill's On token (OnAccent, OnTile), which ContrastTests checks.
+step "No fixed white"
+if grep -rnE --include='*.swift' '(Color\.white|[([,:=[:space:]]\.white)([^A-Za-z]|$)|(Color|UIColor)\((\.)?white\b' App NudgeWidgets Packages; then
+  echo "FAIL: text and glyphs on a fill use its On token (Color.onAccent, Color.onTile), never fixed white" >&2
+  failed+=("fixed-white")
 fi
 
 # A list row with every inset zeroed lets its content touch the screen edges (#351).

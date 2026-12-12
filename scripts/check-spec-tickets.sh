@@ -17,8 +17,10 @@
 #     number that doesn't exist. A mention of a pull request is allowed: GitHub numbers issues and
 #     pull requests from one sequence, so a ticket that names a PR is correct. So is a mention of
 #     an issue in a closed milestone, a released feature's ticket: "Builds on: #201" is how a
-#     ticket points at what an earlier release left. A lookup that fails for another reason
-#     (such as the network) fails the check too, rather than passing it.
+#     ticket points at what an earlier release left. So is a mention of a split partner (the
+#     spec this one was split from, or a spec split from this one, by its "Split on <date> from
+#     spec #<n>" line) or of one of its tickets. A lookup that fails for another reason (such as
+#     the network) fails the check too, rather than passing it.
 # It can't tell that a mention of a real ticket is stale (a criterion that moved in a split), so
 # read the mentions of any ticket that was split.
 set -uo pipefail
@@ -51,7 +53,23 @@ lookup() {
   kinds="$kinds $1=$kind "
 }
 
+# Prints the specs that spec #$1's "Split on <date> from spec #<n>" line names.
+split_from() { gh issue view "$1" --json body --jq .body | sed -n -E 's/^Split on .* from spec #([0-9]+).*/\1/p'; }
+
+# Succeeds when #$1 is a split partner of the spec, or a ticket (sub-issue) of one.
+split_related() {
+  local p
+  is_partner "$1" && return 0
+  p="$(gh api "repos/$repo/issues/$1/parent" --jq .number 2>/dev/null)" || return 1
+  [ -n "$p" ] && is_partner "$p"
+}
+is_partner() {
+  case " $own_split " in *" $1 "*) return 0 ;; esac
+  split_from "$1" | grep -qx "$spec"
+}
+
 body="$(gh issue view "$spec" --json body --jq .body)"
+own_split="$(printf '%s\n' "$body" | sed -n -E 's/^Split on .* from spec #([0-9]+).*/\1/p' | numbers)"
 section="$(printf '%s\n' "$body" | awk '/^## Tickets$/ {on=1; next} /^## / {on=0} on')"
 if [ -z "$section" ]; then
   echo "FAIL: spec #$spec has no '## Tickets' section" >&2
@@ -101,7 +119,7 @@ for n in $subs; do
         lookup "$m"
         case "$kind" in
           pr | released) ;;
-          issue) fail "#$n mentions #$m, which is neither the spec nor one of its tickets" ;;
+          issue) split_related "$m" || fail "#$n mentions #$m, which is neither the spec, one of its tickets nor a split partner's" ;;
           missing) fail "#$n mentions #$m, which doesn't exist" ;;
           *) fail "#$n mentions #$m, which couldn't be looked up" ;;
         esac ;;

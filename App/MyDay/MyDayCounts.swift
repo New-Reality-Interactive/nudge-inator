@@ -104,7 +104,7 @@ private struct CountCell: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        Button(action: tap) {
+        let button = Button(action: tap) {
             content
                 .frame(maxWidth: .infinity, minHeight: Design.Spacing.rowMin)
                 .background(background)
@@ -117,7 +117,16 @@ private struct CountCell: View {
                 .clipShape(shape)
                 .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        Group {
+            if count.isEnabled {
+                button.buttonStyle(.plain)
+            } else {
+                // A zero is a fact a person reads, so it keeps `secondaryLabel`, which Increase
+                // Contrast raises past 4.5:1; the plain style would dim it below that (SC6, #609).
+                // Still disabled, so it can't be tapped and VoiceOver says it's dimmed.
+                button.buttonStyle(UndimmedButtonStyle())
+            }
+        }
         .disabled(!count.isEnabled)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(count.isChosen ? .isSelected : [])
@@ -164,6 +173,14 @@ private struct CountCell: View {
         case (.pill, false): shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
         case (.cell, false): Color.clear
         }
+    }
+}
+
+/// Draws the label as it is, with no dimmed or pressed look: for a disabled button whose text
+/// must still read at full contrast.
+private struct UndimmedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
     }
 }
 

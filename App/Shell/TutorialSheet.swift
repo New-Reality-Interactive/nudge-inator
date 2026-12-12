@@ -267,7 +267,7 @@ private struct StepRow: View {
                 // The number shrinks to stay inside the capped circle at the largest sizes.
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
-                .foregroundStyle(Color.white)
+                .foregroundStyle(Color.onAccent)
                 .frame(width: cappedCircle, height: cappedCircle)
                 .background(Circle().fill(Color.accentColor))
             RowText(title: step.title, text: step.text, note: nil)

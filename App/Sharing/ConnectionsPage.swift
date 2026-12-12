@@ -40,6 +40,7 @@ struct ConnectionsPage: View {
                             InviteSomeoneLabel()
                         }
                         .disabled(sharing.pause != nil)
+                        .rowPressHighlight()
                     } header: {
                         SharingBannerView(banner: sharing.banner)
                     }

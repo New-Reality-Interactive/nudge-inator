@@ -25,4 +25,6 @@ extension Color {
     static let tileGreen = Color("TileGreen")
     /// A swipe tile that goes somewhere: Reminders on a tag's row.
     static let tileTeal = Color("TileTeal")
+    /// Glyphs on any tile: white in every mode, as the tiles are. Never on the accent (`onAccent`).
+    static let onTile = Color("OnTile")
 }

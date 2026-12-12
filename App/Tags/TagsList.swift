@@ -16,7 +16,6 @@ struct TagsList: View {
     /// Called once the person confirms.
     let delete: (TagSummary) -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var countFocused: Bool
 
     var body: some View {
@@ -51,8 +50,9 @@ struct TagsList: View {
         }
         .onChange(of: countFocusRequests) { countFocused = true }
         // A row a delete or the minute's read takes out animates, and a Sort choice slides the rows
-        // to their new places (Brian, on the iPhone, #140).
-        .animation(reduceMotion ? nil : .default, value: screen.rows.map(\.tag.id))
+        // to their new places (Brian, on the iPhone, #140). With Reduce Motion on, the list
+        // cross-dissolves instead, with no row moving (#605).
+        .animatesOrDissolves(value: screen.rows.map(\.tag.id))
     }
 }
 

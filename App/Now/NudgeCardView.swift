@@ -79,6 +79,10 @@ struct NudgeCardView: View {
                 Text(verbatim: card.title)
                     .font(.headline)
                     .foregroundStyle(Color(uiColor: .label))
+                    // It wraps, never truncates: in landscape at the accessibility sizes the
+                    // summary's button gave it one line's height ("Reply to Alex about the l…",
+                    // #599), as it did the From line's name.
+                    .fixedSize(horizontal: false, vertical: true)
                 // Here, not in the details: at accessibility sizes Done comes between the two,
                 // and the label stays under the title (DESIGN.md). The top row's badge shows the
                 // strength.

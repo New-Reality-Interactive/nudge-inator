@@ -1,4 +1,5 @@
 import notify
+import UIKit
 import XCTest
 
 /// Walks every screen of the harness app and saves a screenshot of each to `SHOTS_DIR` (set by
@@ -151,6 +152,24 @@ final class ShotsUITests: XCTestCase {
         return true
     }
 
+    /// With Reduce Transparency on, drags the list up until `row`'s middle, where a tap lands, is
+    /// clear of the tab bar. A row under the tab bar reports hittable either way. By default a tap
+    /// there reaches the row; with Reduce Transparency on (alone, as with Increase Contrast and Bold
+    /// Text too) the opaque tab bar takes it, as a tap on the current tab, which scrolls the list
+    /// back to the top (#596, iOS 27.2 simulator). So a default run is left as it was. Returns
+    /// whether it dragged, as `dragClearOfPinnedControls` does.
+    private func dragClearOfTabBar(_ row: XCUIElement) -> Bool {
+        let bar = app.tabBars.firstMatch
+        let clearance: CGFloat = 40
+        guard UIAccessibility.isReduceTransparencyEnabled, bar.exists,
+              row.frame.midY > bar.frame.minY - clearance else { return false }
+        let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        let distance = max(row.frame.midY - bar.frame.minY + clearance, clearance)
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -distance)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        pause(0.5)
+        return true
+    }
+
     private func pause(_ seconds: TimeInterval) {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
     }
@@ -232,6 +251,14 @@ final class ShotsUITests: XCTestCase {
             }
             element = again
         }
+        // Not in a sheet, which covers the tab bar but leaves it in the hierarchy at its frame.
+        if !inSheet, dragClearOfTabBar(element) {
+            guard let again = scrollTo(label, scrolls: 0) else {
+                XCTFail("No \(label) after the drag:\n\(app.debugDescription)")
+                return
+            }
+            element = again
+        }
         element.tap()
         pause(0.8)
     }
@@ -287,6 +314,20 @@ final class ShotsUITests: XCTestCase {
     }
 
     /// A return in the focused title hides the keyboard, so the rows under it can be reached.
+    /// Taps one of My Day's day buttons (Previous Day, Today, Next Day) and lets the page settle.
+    private func tapDayButton(_ label: String) {
+        let button = app.buttons[label].firstMatch
+        XCTAssert(button.waitForExistence(timeout: 3), "No \(label) on My Day:\n\(app.debugDescription)")
+        button.tap()
+        pause(0.8)
+    }
+
+    /// Asserts My Day shows the day whose title starts with `day`, such as "Tomorrow".
+    private func assertMyDay(on day: String, line: UInt = #line) {
+        let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", day)).firstMatch
+        XCTAssert(title.waitForExistence(timeout: 3), "My Day isn't on \(day.lowercased())", line: line)
+    }
+
     private func hideKeyboard() {
         if app.keyboards.firstMatch.waitForExistence(timeout: 2) { app.typeText("\n") }
     }
@@ -335,19 +376,41 @@ final class ShotsUITests: XCTestCase {
         // Another day (#374, #375): tomorrow, then back past today to yesterday, unfiltered.
         launch(.app)
         tab("My Day")
-        func tapDayButton(_ label: String) {
-            let button = app.buttons[label].firstMatch
-            XCTAssert(button.waitForExistence(timeout: 3), "No \(label) on My Day:\n\(app.debugDescription)")
-            button.tap()
-            pause(0.8)
-        }
         tapDayButton("Next Day")
-        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Tomorrow")).firstMatch.waitForExistence(timeout: 3), "My Day isn't on tomorrow")
+        assertMyDay(on: "Tomorrow")
         shot("myday-tomorrow", pages: 20, stopsAtEnd: true)
         tapDayButton("Today")
         tapDayButton("Previous Day")
-        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Yesterday")).firstMatch.waitForExistence(timeout: 3), "My Day isn't on yesterday")
+        assertMyDay(on: "Yesterday")
         shot("myday-yesterday", pages: 20, stopsAtEnd: true)
+    }
+
+    /// My Day's zero counts (#609, SC6): tomorrow has three, in light and dark, for measuring their
+    /// contrast; each count's enabled state is in the test log (`ACCESSIBILITY` lines), and a zero
+    /// stays disabled, which VoiceOver reads as dimmed.
+    func testMyDayZeroCountsStayDisabledAndUndimmed() {
+        for dark in [false, true] {
+            launch(.app, dark: dark)
+            tab("My Day")
+            tapDayButton("Next Day")
+            assertMyDay(on: "Tomorrow")
+            // The pages either side stay in the hierarchy, so look only in tomorrow's counts.
+            let counts = app.otherElements["Counts for tomorrow. Choose one to show only those."].firstMatch
+            XCTAssert(counts.waitForExistence(timeout: 3), "No counts for tomorrow:\n\(app.debugDescription)")
+            var zeros = 0
+            for kind in ["Done", "Nudging", "Missed", "Left"] {
+                let count = counts.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", \(kind)")).firstMatch
+                XCTAssert(count.exists, "No \(kind) count:\n\(app.debugDescription)")
+                print("ACCESSIBILITY count \(dark ? "dark" : "light"): label=\"\(count.label)\" enabled=\(count.isEnabled)")
+                if count.label.hasPrefix("0") {
+                    zeros += 1
+                    XCTAssertFalse(count.isEnabled, "A zero \(kind) count can be tapped")
+                }
+            }
+            XCTAssertGreaterThan(zeros, 0, "Tomorrow has no zero count to measure")
+            shot("myday-zero-counts\(dark ? "-dark" : "")")
+            app.terminate()
+        }
     }
 
     /// My Day's bar (#161): the Filter button is a glass circle of its own with New apart from it,
@@ -1563,8 +1626,13 @@ final class ShotsUITests: XCTestCase {
 
     /// The Quiet Hours page (#498, the Add Button mockup): the empty state with its plus, Quiet Now
     /// on and off, the Add Schedule sheet, and the list with Quiet Now on. Writes what the Quiet Now
-    /// switch exposes to VoiceOver to `quiet-hours-accessibility.txt`.
+    /// switch exposes to VoiceOver to `quiet-hours-accessibility.txt`. The empty state is shot in
+    /// dark too, for measuring its hint's contrast (#610).
     func testQuietHours() {
+        launch(.app, dark: true)
+        tab("Settings")
+        tapText("Quiet Hours")
+        shot("quiet-hours-empty-dark")
         launch(.app)
         tab("Settings")
         tapText("Quiet Hours")
@@ -1636,6 +1704,28 @@ final class ShotsUITests: XCTestCase {
         back()
         tapText("How It Nudges")
         tutorialShots("tutorial-how-it-nudges-escalating", pages: 4)
+    }
+
+    /// How Sharing Works' Connect page, the only tutorial page with numbered steps, in dark and in
+    /// light, for measuring the step numbers' OnAccent on the accent (#611, SC13).
+    func testTutorialStepNumbers() {
+        for (dark, name) in [(true, "tutorial-step-numbers-dark"), (false, "tutorial-step-numbers")] {
+            launch(.app, dark: dark)
+            tab("Settings")
+            tapText("How Sharing Works")
+            let next = app.buttons["Next"].firstMatch
+            guard next.waitForExistence(timeout: 3) else {
+                XCTFail("No Next on How Sharing Works:\n\(app.debugDescription)")
+                return
+            }
+            next.tap()
+            pause(0.8)
+            guard app.staticTexts["Invite Someone"].waitForExistence(timeout: 3) else {
+                XCTFail("Not on the Connect page:\n\(app.debugDescription)")
+                return
+            }
+            shot(name)
+        }
     }
 
     /// Saves each page of the open tutorial sheet as `<name>-p1` to `-p<pages>`, the first page in
