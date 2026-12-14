@@ -178,22 +178,170 @@ final class ShotsUITests: XCTestCase {
     /// With `stopsAtEnd`, `pages` is a limit: it stops once a scroll leaves the screen as one of
     /// the last two pages, for a page whose length differs a lot between the variants. Two, since
     /// at the end a scroll expands or collapses the tab bar, so the last pages alternate.
-    private func shot(_ name: String, pages: Int = 1, stopsAtEnd: Bool = false) {
+    /// In the audit pass (`isAuditing`) an audited screen's pages are audited too: each page by the
+    /// audit types that leave it as it is, then, unless something is `open`, the shown page by the
+    /// two that don't, last, so a scroll they cause can't change which pages the pass reaches.
+    private func shot(_ name: String, pages: Int = 1, stopsAtEnd: Bool = false, open: OpenOnScreen? = nil) {
         pause(0.8)
-        var lastTwo: [Data] = []
+        let audits = isAuditing && Self.isAudited(name)
+        var lastTwo: [(data: Data, screen: String)] = []
+        var shown = name
         for page in 1...pages {
             let suffix = pages > 1 ? "-\(page)" : ""
             let data = XCUIScreen.main.screenshot().pngRepresentation
-            if stopsAtEnd, lastTwo.contains(data) {
+            if stopsAtEnd, let same = lastTwo.first(where: { $0.data == data }) {
+                shown = same.screen
                 break
             }
-            lastTwo = Array((lastTwo + [data]).suffix(2))
-            try? data.write(to: directory.appending(path: "\(name)\(suffix).png"))
+            shown = "\(name)\(suffix)"
+            lastTwo = Array((lastTwo + [(data, shown)]).suffix(2))
+            try? data.write(to: directory.appending(path: "\(shown).png"))
+            if audits {
+                audit(shown, for: Self.auditsThatLeaveTheScreen)
+            }
             if page < pages {
                 scroll(down: true)
                 pause(0.8)
             }
         }
+        if audits {
+            if let open {
+                print("AUDIT \(shown): dynamicType and textClipped skipped: \(open.whySkipped)")
+            } else {
+                audit(shown, for: Self.auditsThatDisturbTheScreen)
+            }
+        }
+    }
+
+    // MARK: The audit pass (#269)
+
+    /// `SHOTS_AUDIT` `1` (`scripts/screenshots.sh`): this run is the accessibility audit pass, apart
+    /// from the screenshot walk, which never audits (#259's findings 2). Off by default.
+    private let isAuditing = ProcessInfo.processInfo.environment["SHOTS_AUDIT"] == "1"
+
+    /// The screens the pass audits: the tabs' (Now, My Day, Reminders, Tags, Settings) and what
+    /// opens on them, by the shot's name. Other shots are taken as in the walk, not audited.
+    private static let auditedScreens = ["now", "myday", "reminders", "tags", "settings"]
+
+    private static func isAudited(_ name: String) -> Bool {
+        auditedScreens.contains { name == $0 || name.hasPrefix("\($0)-") }
+    }
+
+    /// The audit types that leave the screen as it is: run alone over 23 shots each on both
+    /// simulators, none closed or moved anything (#259's findings 1).
+    private static let auditsThatLeaveTheScreen: XCUIAccessibilityAuditType =
+        [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait]
+
+    /// The two that change the text size to measure: they close an open menu, swipe actions, Delete
+    /// question or popover, and scroll lists and sheets (#259's findings 1).
+    private static let auditsThatDisturbTheScreen: XCUIAccessibilityAuditType = [.dynamicType, .textClipped]
+
+    /// What a shot has open, which `dynamicType` and `textClipped` would close: the shot gets the
+    /// other five audit types only (#259's findings 2, decision 3).
+    private enum OpenOnScreen {
+        case menu, swipeActions, question, popover
+
+        var whySkipped: String {
+            switch self {
+            case .menu: "they close an open Filter menu and scroll the list behind a Sort menu"
+            case .swipeActions: "they close a row's swipe actions"
+            case .question: "they close an open question, such as Delete's"
+            case .popover: "they close an open popover"
+            }
+        }
+    }
+
+    /// Audits the screen shown, named `screen`, for `types`, and fails the test on each issue that
+    /// isn't excused, naming the screen, the issue type and the element. Issues are reported only
+    /// after a complete audit, so the one retry after "Audit failed to complete in time" can't
+    /// report one twice; a second timeout fails.
+    private func audit(_ screen: String, for types: XCUIAccessibilityAuditType) {
+        for attempt in 1...2 {
+            var issues: [XCUIAccessibilityAuditIssue] = []
+            do {
+                try app.performAccessibilityAudit(for: types) { issue in
+                    issues.append(issue)
+                    return true // handled here: reported below, once the audit has completed
+                }
+            } catch where Self.isAuditTimeout(error) && attempt == 1 {
+                print("AUDIT \(screen): timed out, auditing again")
+                continue
+            } catch {
+                XCTFail("Audit: \(screen): the audit didn't complete: \(error.localizedDescription)")
+                return
+            }
+            for issue in issues {
+                report(issue, on: screen)
+            }
+            return
+        }
+    }
+
+    /// "Audit failed to complete in time": error -56 of the audit's domain, as #259's spike saw it.
+    private static func isAuditTimeout(_ error: Error) -> Bool {
+        let error = error as NSError
+        return error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
+    }
+
+    /// Logs every issue in full (an `AUDIT` line), then fails the test on one that isn't excused.
+    private func report(_ issue: XCUIAccessibilityAuditIssue, on screen: String) {
+        let type = Self.name(of: issue.auditType)
+        // The element can be gone by now, and reading a gone element's label fails the test.
+        let element = issue.element.flatMap { $0.exists ? $0 : nil }
+        let label = element.map { "\"\($0.label)\"" } ?? (issue.element == nil ? "none named" : "named, but gone")
+        let elementDetails = element.map { "\($0.elementType.rawValue) id=\"\($0.identifier)\"" } ?? "-"
+        print("AUDIT \(screen) | \(type) | \(issue.compactDescription) | \(label) | \(elementDetails) | \(issue.detailedDescription)")
+        if let excusal = Self.excusal(for: issue) {
+            print("AUDIT \(screen): excused, \(excusal)")
+            return
+        }
+        XCTFail("Audit: \(screen): \(issue.compactDescription) (\(type)), element: \(label)")
+    }
+
+    /// The issue's audit type by its name in `XCUIAccessibilityAuditType`.
+    private static func name(of type: XCUIAccessibilityAuditType) -> String {
+        switch type {
+        case .contrast: "contrast"
+        case .elementDetection: "elementDetection"
+        case .hitRegion: "hitRegion"
+        case .sufficientElementDescription: "sufficientElementDescription"
+        case .dynamicType: "dynamicType"
+        case .textClipped: "textClipped"
+        case .trait: "trait"
+        default: "type \(type.rawValue)"
+        }
+    }
+
+    /// An issue in what the system draws, which the app can't change: excused by its audit type
+    /// and the class its detailed description names ("This <class> is …" or "The size of this
+    /// <class> is …"), never by type alone.
+    private struct Excusal {
+        let type: XCUIAccessibilityAuditType
+        let className: String
+        let reason: String
+    }
+
+    private static let excusals = [
+        // The keyboard's predictive text cells, over the search field while it is typed in.
+        Excusal(type: .sufficientElementDescription, className: "TUIPredictionViewCell",
+                reason: "the system keyboard's predictive text cell"),
+        // The search field's clear button (Clear text), 20 pt, which UIKit draws and sizes.
+        Excusal(type: .hitRegion, className: "_UITextFieldClearButton",
+                reason: "the search field's clear button, which the system draws and sizes"),
+    ]
+
+    /// Why the issue is excused, or nil.
+    private static func excusal(for issue: XCUIAccessibilityAuditIssue) -> String? {
+        excusals.first { excusal in
+            issue.auditType == excusal.type && issue.detailedDescription.range(of: "this \(excusal.className) ", options: .caseInsensitive) != nil
+        }?.reason
+    }
+
+    /// In the audit pass, `dynamicType` and `textClipped` can leave a list scrolled (#259's findings
+    /// 1), so a step that needs the list at its top scrolls it back first. The walk never audits,
+    /// so there this does nothing and the walk's steps stay as they were.
+    private func scrollBackAfterAudit() {
+        if isAuditing { scrollToTop() }
     }
 
     /// Scrolls to the top first: scrolling down collapses the tab bar to the current tab. The Now
@@ -590,17 +738,21 @@ final class ShotsUITests: XCTestCase {
         assertTagHeaderAndTopRows("#appointments", "#health")
         let sort = app.buttons["Sort"].firstMatch
         sort.tap()
-        shot("tags-sort-menu")
+        shot("tags-sort-menu", open: .menu)
         app.buttons["Z to A"].firstMatch.tap()
         pause(0.5)
+        // The open menu's audit left the list behind it scrolled once (iOS 26.5, largest text).
+        scrollBackAfterAudit()
         assertTagHeaderAndTopRows("#work", "#travel")
         shot("tags-sort-z-a")
+        scrollBackAfterAudit() // a new sort keeps the list where it is
         sort.tap()
         pause(0.5)
         app.buttons["Most First"].firstMatch.tap()
         pause(0.5)
         assertTagHeaderAndTopRows("#home", "#health")
         shot("tags-sort-most")
+        scrollBackAfterAudit()
         sort.tap()
         pause(0.5)
         app.buttons["Fewest First"].firstMatch.tap()
@@ -609,7 +761,7 @@ final class ShotsUITests: XCTestCase {
         assertTagHeaderAndTopRows("#appointments", "#travel")
         shot("tags-sort-fewest")
         sort.tap()
-        shot("tags-sort-menu-fewest")
+        shot("tags-sort-menu-fewest", open: .menu)
     }
 
     /// The mockup's `tags-search-*` and `tags-no-match-search` (#141): the field under the title, the
@@ -702,7 +854,7 @@ final class ShotsUITests: XCTestCase {
         shot("tags-no-match-filter")
         filterButtons.firstMatch.tap()
         XCTAssert(app.buttons["Clear All Filters"].waitForExistence(timeout: 3), "No Filter menu")
-        shot("tags-filter-menu")
+        shot("tags-filter-menu", open: .menu)
         app.buttons["Clear All Filters"].firstMatch.tap()
         pause(0.5)
         assertTagCount(startsWith: "7 tags out of 7")
@@ -772,7 +924,7 @@ final class ShotsUITests: XCTestCase {
         swipe("#home")
         assertRoundTile("Edit", on: "Tags")
         assertRoundTile("Delete", on: "Tags")
-        shot("tags-swipe")
+        shot("tags-swipe", open: .swipeActions)
         app.buttons["Edit"].firstMatch.tap()
         XCTAssert(app.navigationBars["Rename Tag"].waitForExistence(timeout: 3), "No Rename Tag sheet")
         dismissKeyboardTip()
@@ -796,7 +948,7 @@ final class ShotsUITests: XCTestCase {
         swipe("#home")
         app.buttons["Delete"].firstMatch.tap()
         deleteQuestion(titled: "Delete #home?", saying: "use this tag")
-        shot("tags-delete")
+        shot("tags-delete", open: .question)
         closeDeleteQuestion(titled: "Delete #home?")
         XCTAssertNotNil(scrollTo("#home", scrolls: 0), "Closing the question changed the list")
 
@@ -844,7 +996,7 @@ final class ShotsUITests: XCTestCase {
         swipe("#spare")
         app.buttons["Delete"].firstMatch.tap()
         let question = deleteQuestion(titled: "Delete #spare?", saying: "use this tag")
-        shot("tags-delete-row-leaves-before")
+        shot("tags-delete-row-leaves-before", open: .question)
 
         // #spare gets a reminder, so the filter no longer shows it. The name is the harness's
         // `ShotsSeed.giveSpareAReminderNotification`, which this target can't import.
@@ -890,7 +1042,7 @@ final class ShotsUITests: XCTestCase {
         swipe("Take the bins out")
         app.buttons["Delete"].firstMatch.tap()
         let question = deleteQuestion(titled: "Delete “Take the bins out”?", saying: reminderDeleteMessage)
-        shot("reminders-delete-row-leaves-before")
+        shot("reminders-delete-row-leaves-before", open: .question)
 
         // The bins are marked Done, so the Nudging status no longer shows them. The name is the
         // harness's `ShotsSeed.markTheBinsDoneNotification`, which this target can't import.
@@ -1192,7 +1344,7 @@ final class ShotsUITests: XCTestCase {
         tab("Reminders")
         let sort = app.buttons["Sort"].firstMatch
         sort.tap()
-        shot("reminders-sort-menu")
+        shot("reminders-sort-menu", open: .menu)
         app.buttons["Newest First"].firstMatch.tap()
         shot("reminders-newest")
         sort.tap()
@@ -1202,7 +1354,7 @@ final class ShotsUITests: XCTestCase {
         shot("reminders-due-date", pages: 2)
         scrollToTop()
         sort.tap()
-        shot("reminders-sort-menu-due-date")
+        shot("reminders-sort-menu-due-date", open: .menu)
     }
 
     /// The mockup's `reminders-swipe-nudging`, `reminders-swipe-other`, `reminders-delete` and
@@ -1212,16 +1364,16 @@ final class ShotsUITests: XCTestCase {
         launch(.app)
         tab("Reminders")
         swipe("Take the bins out")
-        shot("reminders-swipe-nudging")
+        shot("reminders-swipe-nudging", open: .swipeActions)
         swipe("Water the plants")
-        shot("reminders-swipe-other")
+        shot("reminders-swipe-other", open: .swipeActions)
         // A new launch rather than scrolling back: at the largest text four drags don't reach the top.
         launch(.app)
         tab("Reminders")
         swipe("Pay rent")
         app.buttons["Delete"].firstMatch.tap()
         deleteQuestion(titled: "Delete “Pay rent”?", saying: reminderDeleteMessage)
-        shot("reminders-delete")
+        shot("reminders-delete", open: .question)
         closeDeleteQuestion(titled: "Delete “Pay rent”?")
         XCTAssert(rowExists("Pay rent"), "Closing the question deleted the reminder:\n\(app.debugDescription)")
         swipe("Take the bins out")
@@ -1242,7 +1394,7 @@ final class ShotsUITests: XCTestCase {
         swipe("Take the bins out")
         assertRoundTile("Done", on: "Reminders, tags")
         assertRoundTile("Delete", on: "Reminders, tags")
-        shot("reminders-tile-tags")
+        shot("reminders-tile-tags", open: .swipeActions)
         // Two lines of title, so a tall row.
         swipe("Reply to Alex about the lease")
         assertRoundTile("Done", on: "Reminders, tall row")
@@ -1257,7 +1409,7 @@ final class ShotsUITests: XCTestCase {
         tab("Reminders")
         swipe("Call Grandma")
         assertRoundTile("Delete", on: "Reminders, no tags")
-        shot("reminders-tile-no-tags")
+        shot("reminders-tile-no-tags", open: .swipeActions)
     }
 
     /// The header row reads every tag, on the screen and above the rows, and `first` is above `second`.
@@ -1454,8 +1606,11 @@ final class ShotsUITests: XCTestCase {
         shot("reminders-due-date-one-end")
         flipSwitch("To")
         shot("reminders-due-date-both")
+        // In the pass, the shot's audit can scroll the sheet: down to the From picker again. Not
+        // scrollBackAfterAudit, whose drags down would pull at the sheet.
+        if isAuditing { _ = scrollTo("From") }
         openDatePicker("From")
-        shot("reminders-due-date-picker")
+        shot("reminders-due-date-picker", open: .popover)
         closeDatePicker(titled: "Filter Reminders")
 
         applyRemindersFilter()
@@ -1512,7 +1667,7 @@ final class ShotsUITests: XCTestCase {
         // iOS 27.0; iOS 26.5, which runs landscape again (#300), hasn't been checked for this.
         filterButtons.firstMatch.tap()
         XCTAssert(app.buttons["Clear All Filters"].waitForExistence(timeout: 3), "No Filter menu")
-        shot("reminders-filter-menu")
+        shot("reminders-filter-menu", open: .menu)
         app.buttons["Clear All Filters"].firstMatch.tap()
         pause(0.5)
         shot("reminders-filter-cleared")
@@ -1556,6 +1711,7 @@ final class ShotsUITests: XCTestCase {
         }
         clear.tap()
         pause(0.8)
+        scrollBackAfterAudit() // as after Clear Search: the walk checks Clear Filters' own return
         shot("reminders-filters-cleared")
         assertListAtTop(below: app.searchFields.firstMatch, after: "Clear Filters")
     }
@@ -1582,6 +1738,9 @@ final class ShotsUITests: XCTestCase {
         XCTAssert(clearSearch.exists, "No Clear Search:\n\(app.debugDescription)")
         clearSearch.tap()
         pause(0.8)
+        // The audit of the no-match screen scrolled the list under it. So in the pass the check
+        // below sees the scroll back, not Clear Search's own return to the top: the walk checks that.
+        scrollBackAfterAudit()
         shot("reminders-search-cleared")
         assertListAtTop(below: field, after: "Clear Search")
         openRemindersFilter()
@@ -1595,6 +1754,7 @@ final class ShotsUITests: XCTestCase {
         XCTAssert(clearBoth.exists, "No Clear Search and Filters:\n\(app.debugDescription)")
         clearBoth.tap()
         pause(0.8)
+        scrollBackAfterAudit()
         shot("reminders-search-status-cleared")
         assertListAtTop(below: field, after: "Clear Search and Filters")
         // Cancel ends the search in one tap on both iOS versions: the Search button's X took three
@@ -2366,7 +2526,7 @@ final class ShotsUITests: XCTestCase {
         tapText("Default Alarm Sound")
         shot("settings-default-sound", pages: 3, stopsAtEnd: true)
         tapText("Use for All Reminders", inSheet: true)
-        shot("settings-use-for-all-confirm")
+        shot("settings-use-for-all-confirm", open: .question)
         launch(.app)
         tab("Settings")
         _ = scrollTo("Tutorials")
