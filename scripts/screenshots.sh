@@ -32,7 +32,7 @@
 # put back afterwards, even after a failure or an interrupt, and the simulator is restarted and
 # Increase Contrast read back as off; the run fails if either doesn't hold (contrast_restore_one).
 # SHOTS_AUDIT=1 runs the accessibility audit pass instead of the walk (#269): the same tests, which
-# audit the tab screens' shots as they take them (ShotsUITests, "The audit pass"), and fail a test on
+# audit every shot as they take it (#270; ShotsUITests, "The audit pass"), and fail a test on
 # each issue they find; the run's output lists them with their screen, type and element. Off by
 # default, so the walk itself never audits. Its default folder is docs/screenshots/<today>-audit, a
 # resumed pass never reuses a walk's ledger, and it runs every test unless SHOTS_KEEP_GOING=0.

@@ -106,5 +106,17 @@ run_shots SHOTS_OUT="$work/out" SHOTS_AUDIT=1 SHOTS_VARIANTS="portrait landscape
 expect "a pass keeps going past a failed test" "audit=1 dir=$work/out/Stub A/portrait
 audit=1 dir=$work/out/Stub A/landscape" "$(cat "$stub/runs")"
 
+# The pass's one list of shots with something open (#270) names shots the walk takes: a renamed
+# shot would leave its old name here, and the pass would run dynamicType and textClipped over the
+# open menu, closing it.
+walk=scripts/screenshots/UITests/ShotsUITests.swift
+listed="$(sed -n '/shotsWithSomethingOpen: \[String: OpenOnScreen\] = \[/,/^    \]/p' "$walk" | grep -o '"[^"]*": \.' | cut -d'"' -f2)"
+expect "the list of shots with something open isn't empty" "1" "$([ -n "$listed" ] && echo 1)"
+unshot=""
+for name in $listed; do
+  grep -qF "shot(\"$name\"" "$walk" || unshot+="$name "
+done
+expect "every shot listed with something open is a shot the walk takes" "" "$unshot"
+
 [ "$failures" -eq 0 ] || { echo "FAIL: $failures check(s)" >&2; exit 1; }
 echo "PASS: the audit pass runs only when asked"
