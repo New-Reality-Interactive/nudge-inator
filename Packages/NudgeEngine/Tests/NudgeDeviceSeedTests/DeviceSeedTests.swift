@@ -409,6 +409,33 @@ struct SeedQuietWindowTests {
         #expect(plain.pace == .escalating)
     }
 
+    /// A set can load a reminder paused (#628), through the target's own pause once it is added;
+    /// the rest of the set's reminders aren't paused.
+    @Test func aPausedSeedReminderIsPausedOnceAdded() {
+        let set = SeedSet(name: "paused", reminders: [
+            SeedReminder(id: SeedReminder.fixedID(107), title: "Held", dueIn: 60, paused: true),
+            SeedReminder(id: SeedReminder.fixedID(108), title: "Running", dueIn: 60),
+        ])
+
+        _ = DeviceSeed.run(command: "paused", sets: [set], on: target, record: store)
+
+        #expect(target.pausedIDs == [SeedReminder.fixedID(107)])
+        #expect(target.reminderIDsWhenPaused == [SeedReminder.fixedID(107), SeedReminder.fixedID(108)])
+    }
+
+    /// #628's phone check: one one-time reminder, paused at the load and due within the minute, so
+    /// it falls due while paused and Resume has no time left to resume at.
+    @Test func thePausedPastDueSetFallsDueWhilePaused() throws {
+        _ = DeviceSeed.run(command: "paused-past-due", sets: SeedSet.all, on: target, record: store)
+
+        let reminder = try #require(target.reminders.first)
+        #expect(target.reminders.count == 1)
+        #expect(reminder.repeatRule == nil)
+        #expect(target.pausedIDs == [reminder.id])
+        #expect(reminder.dueTime > target.now)
+        #expect(reminder.dueTime <= target.now.addingTimeInterval(60))
+    }
+
     @Test func theWindowStartsAndEndsOnWholeMinutesCountedFromTheLoad() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!

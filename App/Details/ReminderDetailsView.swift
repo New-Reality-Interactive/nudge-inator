@@ -119,13 +119,18 @@ struct ReminderDetailsView: View {
         }
     }
 
-    /// After "Choose Time", Save resumes the reminder, or asks again if the Edit left no time.
-    /// Cancel changed nothing, so nothing happens.
+    /// After "Choose Time", Save resumes the reminder and says so, as plain Resume does, or asks
+    /// again if the Edit left no time. Cancel changed nothing, so nothing happens.
     private func resumeAfterEdit() {
         guard let before = resumeBaseline else { return }
         resumeBaseline = nil
-        if model?.resumeAfterEdit(of: before) == .needsNewDueTime {
+        guard let model else { return }
+        let outcome = model.resumeAfterEdit(of: before)
+        if outcome == .needsNewDueTime {
             isAskingForNewTime = true
+        }
+        if let sentence = outcome.announcement {
+            VoiceOverAnnouncement.post(sentence)
         }
     }
 }

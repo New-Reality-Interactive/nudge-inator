@@ -52,9 +52,10 @@ enum VoiceOverAnnouncement {
         LocalizedStringResource("\(title) paused. It won't nudge you until you resume it.", comment: "VoiceOver: spoken after Pause Reminder on a reminder's details. The placeholder is the reminder's title.")
     }
 
-    /// Resume Reminder on the details, whose button becomes Pause Reminder.
+    /// Resume Reminder on the details, whose button becomes Pause Reminder, or a Save through Choose a
+    /// New Time that resumes it (#628).
     static func resumed(_ title: String) -> LocalizedStringResource {
-        LocalizedStringResource("\(title) resumed. It nudges you when it's next due.", comment: "VoiceOver: spoken after Resume Reminder on a reminder's details. The placeholder is the reminder's title.")
+        LocalizedStringResource("\(title) resumed. It nudges you when it's next due.", comment: "VoiceOver: spoken after Resume Reminder on a reminder's details, or after Choose a New Time's Save resumes it. The placeholder is the reminder's title.")
     }
 
     /// An invite sent from Messages or Mail, as Invite Someone or Invite Again closes. Copy Link has

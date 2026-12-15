@@ -49,6 +49,8 @@ public struct SeedReminder: Sendable {
     /// nudges are real AlarmKit alarms, which uninstalling the app doesn't remove, so `clean` is
     /// what cancels them. Only the sets the tests name may turn it on.
     public var breakThroughFocus: Bool
+    /// Paused at the load (#628), through the app's own pause, once the set's reminders are added.
+    public var paused: Bool
 
     public init(
         id: UUID,
@@ -62,7 +64,8 @@ public struct SeedReminder: Sendable {
         origin: ReminderOrigin = .mine,
         alarmSound: AlarmSound = .default,
         pace: Pace = .escalating,
-        breakThroughFocus: Bool = false
+        breakThroughFocus: Bool = false,
+        paused: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -76,6 +79,7 @@ public struct SeedReminder: Sendable {
         self.alarmSound = alarmSound
         self.pace = pace
         self.breakThroughFocus = breakThroughFocus
+        self.paused = paused
     }
 
     /// A reminder ID that never changes, so the same set always has the same IDs. `number` is
@@ -204,6 +208,6 @@ extension SeedSet {
     }
 
     /// Every set a launch can name.
-    public static let all: [SeedSet] = [.search, .dueDates, .swipeTiles, .tagSearch, .lastTag, .nameOrder, .deliveredNudges, .keptOrder, .received, .fromOthers, .rowSwipes, .urgencyCards, .alarmSound, .detailsSound, .useForAll, .missedNote, .quietHoursPage, .quietHoursNone, .quietHoursTutorial, .quietHoursBanner, .quietHoursBannerEmpty, .quietHoursWindow, .quietHoursRinging, .quietHoursEdit, .quietHoursQuietNow, .myDayDays, .onboarding, .nowCardTitles]
+    public static let all: [SeedSet] = [.search, .dueDates, .swipeTiles, .tagSearch, .lastTag, .nameOrder, .deliveredNudges, .keptOrder, .received, .fromOthers, .rowSwipes, .urgencyCards, .alarmSound, .detailsSound, .useForAll, .missedNote, .quietHoursPage, .quietHoursNone, .quietHoursTutorial, .quietHoursBanner, .quietHoursBannerEmpty, .quietHoursWindow, .quietHoursRinging, .quietHoursEdit, .quietHoursQuietNow, .myDayDays, .onboarding, .nowCardTitles, .pausedPastDue]
 }
 #endif

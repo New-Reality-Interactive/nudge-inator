@@ -92,6 +92,9 @@ public enum DeviceSeed {
             let tagIDs = seeded.tagNames.compactMap { tagIDsByName[$0] }
             target.add(seeded.reminder(tagIDs: tagIDs, now: now))
         }
+        for seeded in set.reminders where seeded.paused {
+            target.pause(seeded.id)
+        }
     }
 
     /// Deletes what the record lists, found by ID, and what the stand-in sharing's person sent
