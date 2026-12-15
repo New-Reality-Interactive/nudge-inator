@@ -2317,11 +2317,40 @@ final class ShotsUITests: XCTestCase {
         launch(.sharing, standIn: "sent", pro: .free)
         tab("Settings")
         tapText("Purchase Pro")
-        guard app.buttons["Buy Pro for \(ShotPro.price)"].waitForExistence(timeout: 5) else {
+        guard scrollToBuy() else {
             XCTFail("No priced Buy on the Pro screen:\n\(app.debugDescription)")
             return
         }
         shot("app-store-8-pro")
+    }
+
+    /// On the Pro screen, waits for the priced Buy and scrolls down to it when it isn't on screen.
+    /// Buy is in the list's last section, which isn't built until it scrolls near: at the largest
+    /// text, and in landscape, it starts below the screen (#630). Where it shows at once, as in
+    /// portrait, nothing scrolls, so that shot stays as it was. Returns whether Buy is on screen.
+    private func scrollToBuy() -> Bool {
+        let label = "Buy Pro for \(ShotPro.price)"
+        let buy = app.buttons[label]
+        // The price comes from the App Store stand-in after the screen opens; until then Buy is
+        // "Buy Pro". The wait is as before, so a slow price doesn't start a scroll in portrait;
+        // off screen Buy isn't built, so it costs those seconds once, at this one shot.
+        if buy.waitForExistence(timeout: 5), buy.isHittable { return true }
+        let mostScrolls = 6 // a bound, not a measure: the screen is about three pages at the largest text
+        // What scrollTo returns is bound to its place among any element with the label, which a
+        // drag can change, so Buy is read through its own button query.
+        guard scrollTo(label, scrolls: mostScrolls) != nil else { return false }
+        // A scroll stops once Buy is hittable, which at the largest text left half of it under the
+        // tab bar: a short drag up shows it whole, as a person scrolling to it would see it.
+        let bar = app.tabBars.firstMatch
+        let clearance: CGFloat = 16
+        if bar.exists, buy.frame.maxY > bar.frame.minY - clearance {
+            let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let shortestDrag: CGFloat = 40 // shorter is taken for a tap
+            let distance = max(buy.frame.maxY - bar.frame.minY + clearance, shortestDrag)
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -distance)), withVelocity: .slow, thenHoldForDuration: 0.2)
+            pause(0.5)
+        }
+        return buy.isHittable
     }
 
     /// From a fresh launch: Now, My Day, Reminders' Sent view and Tags, one shot each.
