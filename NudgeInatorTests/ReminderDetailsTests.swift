@@ -350,11 +350,30 @@ struct ReminderDetailsTests {
         edited.dueTime = NewYork.local(2026, 10, 16, 12)
         try model.edit(edited)
 
-        #expect(model.resumeAfterEdit(of: before) == .resumed)
+        #expect(model.resumeAfterEdit(of: before) == .resumed(title: "Take the bins out"))
 
         let details = try #require(ReminderDetails(engine: model.engine, id: bins.id))
         #expect(details.status == .comingUp)
         #expect(details.next.english == ["Today", "12:00\u{202F}PM"])
+    }
+
+    /// The resume after Choose Time's Save is spoken as plain Resume is (#628), under the title the
+    /// same Save gave it.
+    @Test func aResumeAfterAnEditIsAnnouncedUnderItsNewTitle() async throws {
+        let model = try await launchedModel()
+        model.add(bins)
+        model.pause(bins.id)
+        clock.now = NewYork.local(2026, 10, 16, 9, 30)
+        await model.appOpened()
+        let before = try #require(model.engine.reminders.first)
+        var edited = before
+        edited.title = "Bins"
+        edited.dueTime = NewYork.local(2026, 10, 16, 12)
+        try model.edit(edited)
+
+        let announcement = try #require(model.resumeAfterEdit(of: before).announcement)
+
+        #expect(String(localized: announcement) == "Bins resumed. It nudges you when it's next due.")
     }
 
     /// A Save that left the time alone, a new title say, still has no time to resume at: the
@@ -370,7 +389,9 @@ struct ReminderDetailsTests {
         renamed.title = "Bins"
         try model.edit(renamed)
 
-        #expect(model.resumeAfterEdit(of: before) == .needsNewDueTime)
+        let outcome = model.resumeAfterEdit(of: before)
+        #expect(outcome == .needsNewDueTime)
+        #expect(outcome.announcement == nil)
 
         #expect(try #require(ReminderDetails(engine: model.engine, id: bins.id)).status == .paused)
     }
@@ -384,7 +405,9 @@ struct ReminderDetailsTests {
         await model.appOpened()
         let before = try #require(model.engine.reminders.first)
 
-        #expect(model.resumeAfterEdit(of: before) == .unchanged)
+        let outcome = model.resumeAfterEdit(of: before)
+        #expect(outcome == .unchanged)
+        #expect(outcome.announcement == nil)
 
         #expect(try #require(ReminderDetails(engine: model.engine, id: bins.id)).status == .paused)
     }

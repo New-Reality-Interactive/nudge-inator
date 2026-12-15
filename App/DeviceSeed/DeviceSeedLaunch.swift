@@ -54,6 +54,10 @@ struct ModelSeedTarget: SeedTarget {
         model.delete(reminderID)
     }
 
+    func pause(_ reminderID: Reminder.ID) {
+        model.pause(reminderID)
+    }
+
     func createTag(named name: String) -> Tag? {
         try? model.createTag(named: name)
     }

@@ -69,6 +69,16 @@ final class FakeTarget: SeedTarget {
         quietSpans.removeAll { $0.replacedAt == replacedAt }
     }
 
+    /// The reminders paused, in order (#628).
+    private(set) var pausedIDs: [Reminder.ID] = []
+    /// The reminders there were when the last one was paused.
+    private(set) var reminderIDsWhenPaused: [Reminder.ID] = []
+
+    func pause(_ reminderID: Reminder.ID) {
+        pausedIDs.append(reminderID)
+        reminderIDsWhenPaused = reminders.map(\.id)
+    }
+
     /// Whether Quiet Now is on (#497); a check turns it on by hand.
     var isQuietNowOn = false
 
@@ -141,6 +151,7 @@ final class MovingClockTarget: SeedTarget {
     var tags: [Tag] { base.tags }
     func add(_ reminder: Reminder) { base.add(reminder) }
     func delete(_ reminderID: Reminder.ID) { base.delete(reminderID) }
+    func pause(_ reminderID: Reminder.ID) { base.pause(reminderID) }
     func createTag(named name: String) -> Tag? { base.createTag(named: name) }
     func deleteTag(_ tagID: Tag.ID) { base.deleteTag(tagID) }
     func setting(_ setting: SeedSetting) -> String { base.setting(setting) }

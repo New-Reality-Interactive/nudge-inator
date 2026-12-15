@@ -88,7 +88,7 @@
       "comment" : "VoiceOver: spoken after Remove on a Waiting for You row on Now is confirmed, as the row goes. The placeholder is the reminder's title."
     },
     "%@ resumed. It nudges you when it's next due." : {
-      "comment" : "VoiceOver: spoken after Resume Reminder on a reminder's details. The placeholder is the reminder's title."
+      "comment" : "VoiceOver: spoken after Resume Reminder on a reminder's details, or after Choose a New Time's Save resumes it. The placeholder is the reminder's title."
     },
     "%@ sees how the reminders they send you are going: Done, Paused, Missed or Removed, and the last 7 days of a repeating one. They also see when you last opened the app." : {
       "comment" : "A connection's page: under Status Sharing when it's on. The argument is the other person's name, such as \"Alex Morgan\"."
