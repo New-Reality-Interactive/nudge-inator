@@ -374,29 +374,12 @@ final class ShotsUITests: XCTestCase {
         if isAuditing { scrollToTop() }
     }
 
-    /// In the audit pass, a sheet the audit left scrolled past `label` scrolls up until it shows,
-    /// since `tapText` in a sheet scrolls only down. It stops once `label` shows, so it doesn't pull
-    /// at the sheet from its top unless `label` is at the top. The walk never audits, so there this
+    /// In the audit pass, an audit can leave a sheet's row under its bar (#270: the Custom row and
+    /// the Repeat menu, landscape), so it is dragged clear. The walk never audits, so there this
     /// does nothing.
-    private func scrollUpAfterAudit(to label: String) {
-        guard isAuditing else { return }
-        let mostScrolls = 6 // a bound, not a measure: if `label` never shows, `tapText` fails next, by name
-        for _ in 0..<mostScrolls where scrollTo(label, scrolls: 0) == nil { scroll(down: false) }
-    }
-
-    /// In the audit pass, an audit can leave a sheet's row under its bar, where it still reports
-    /// hittable but a tap at its middle lands on the bar (#270: the Custom row and the Repeat menu,
-    /// landscape). Drags the sheet's content down just far enough to bring the row's middle clear of
-    /// the bar. The walk never audits, so there this does nothing.
-    private func dragClearOfBarAfterAudit(_ row: XCUIElement) {
+    private func dragClearOfSheetBarAfterAudit(_ row: XCUIElement) {
         guard isAuditing, row.exists else { return }
-        let barBottom = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? 0
-        let clearance: CGFloat = 40
-        guard row.frame.midY < barBottom + clearance else { return }
-        let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        let distance = barBottom + clearance - row.frame.midY
-        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow, thenHoldForDuration: 0.2)
-        pause(0.5)
+        dragClearOfSheetBar(row)
     }
 
     /// Scrolls to the top first: scrolling down collapses the tab bar to the current tab. The Now
@@ -434,6 +417,33 @@ final class ShotsUITests: XCTestCase {
             tries += 1
         }
         return onScreen()
+    }
+
+    /// Scrolls a sheet up until `label` shows, since `tapText` in a sheet scrolls only down: for a
+    /// row above what the last step reached, at the largest text (#631) or where the audit pass left
+    /// the sheet (#270). Where `label` shows already, clear of the sheet's bar, nothing moves. It
+    /// stops once `label` shows, so it doesn't pull at the sheet from its top unless `label` is there.
+    private func scrollUpInSheet(to label: String) {
+        let mostScrolls = 6 // a bound, not a measure: if `label` never shows, `tapText` fails next, by name
+        var row = scrollTo(label, scrolls: 0)
+        for _ in 0..<mostScrolls where row == nil {
+            scroll(down: false)
+            row = scrollTo(label, scrolls: 0)
+        }
+        if let row { dragClearOfSheetBar(row) }
+    }
+
+    /// Drags a sheet's content down until `row`'s middle is clear of the sheet's bar: a row under the
+    /// bar still reports hittable, but a tap at its middle lands on the bar. The drag is never shorter
+    /// than the clearance, so it isn't taken for a tap. Does nothing where `row` is clear.
+    private func dragClearOfSheetBar(_ row: XCUIElement) {
+        let barBottom = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? 0
+        let clearance: CGFloat = 40
+        guard row.frame.midY < barBottom + clearance else { return }
+        let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let distance = max(barBottom + clearance - row.frame.midY, clearance)
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        pause(0.5)
     }
 
     /// The first element whose label is `label`, of any type, scrolling down to find it: from the
@@ -2133,7 +2143,7 @@ final class ShotsUITests: XCTestCase {
     private func openRepeatMenu(showing current: String, line: UInt = #line) {
         let menu = app.buttons[current].firstMatch
         // Under the bar, `reveal`'s hittability check fails the test rather than returning false.
-        dragClearOfBarAfterAudit(menu)
+        dragClearOfSheetBarAfterAudit(menu)
         reveal(menu)
         XCTAssert(menu.waitForExistence(timeout: 3), "No Repeat menu showing \(current):\n\(app.debugDescription)", line: line)
         menu.tap()
@@ -2156,7 +2166,7 @@ final class ShotsUITests: XCTestCase {
         // At the largest text the row is taller than `reveal` can fit clear of the screen's edges,
         // so scrolling for it lost it. A row already hittable is tapped where it is.
         if !(row.exists && row.isHittable) { reveal(row) }
-        dragClearOfBarAfterAudit(row)
+        dragClearOfSheetBarAfterAudit(row)
         XCTAssert(row.waitForExistence(timeout: 3), "No Custom row:\n\(app.debugDescription)")
         row.tap()
         XCTAssert(app.navigationBars["Custom"].waitForExistence(timeout: 3), "The Custom row didn't open the Custom sheet")
@@ -2379,7 +2389,8 @@ final class ShotsUITests: XCTestCase {
         }
         tapText("Relentless", inSheet: true)
         shot(filled)
-        scrollUpAfterAudit(to: "Send To")
+        // Above Strength in the form, so scrolled away at the largest text.
+        scrollUpInSheet(to: "Send To")
         tapText("Send To", inSheet: true)
         tapText("Riley Park", inSheet: true)
         shot(sendTo)
