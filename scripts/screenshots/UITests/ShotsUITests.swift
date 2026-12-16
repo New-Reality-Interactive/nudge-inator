@@ -679,14 +679,16 @@ final class ShotsUITests: XCTestCase {
         return frames
     }
 
-    /// Checks that `tap` left every tag row on screen where it was (ticket 23).
-    private func keepingTagRows(_ what: String, _ tap: () -> Void) {
+    /// Checks that `tap` left every tag row on screen where it was (ticket 23). One it can't find
+    /// afterwards fails too, and so does one that only then comes on screen. With no tag row on
+    /// screen before, it fails unless `needsRow` is false.
+    private func keepingTagRows(_ what: String, needsRow: Bool = true, _ tap: () -> Void) {
         let before = tagRowFrames()
         tap()
         let after = tagRowFrames()
-        XCTAssertFalse(before.isEmpty, "\(what): no tag row on screen")
-        for (tag, frame) in before {
-            XCTAssertEqual(after[tag], frame, "\(what) moved \(tag)")
+        if needsRow { XCTAssertFalse(before.isEmpty, "\(what): no tag row on screen") }
+        for tag in seedTags {
+            XCTAssertEqual(after[tag], before[tag], "\(what) moved \(tag)")
         }
     }
 
@@ -697,7 +699,30 @@ final class ShotsUITests: XCTestCase {
         keepingTagRows("Tapping \(label)") { tapText(label, inSheet: true) }
     }
 
-    /// Checking or unchecking a tag, checking or unchecking No Tags, and Clear leave every tag row
+    /// Taps Reset in the filter sheet, checking every tag row stays where it was. At the largest text
+    /// no tag row is on screen with Reset, so the rows are measured with the sheet at its top, before
+    /// and after, as well as around the tap when one is on screen then. It needs the sheet just
+    /// opened, so at its top, with a filter applied: what Reset leaves then differs from what's
+    /// applied, so pulling the sheet from its top doesn't close it.
+    private func resetKeepingTagRows() {
+        keepingTagRows("Reset, then back at the top") {
+            guard let reset = scrollTo("Reset") else {
+                XCTFail("No Reset:\n\(app.debugDescription)")
+                return
+            }
+            XCTAssert(reset.isEnabled, "Reset has nothing to clear")
+            keepingTagRows("Reset", needsRow: false) {
+                reset.tap()
+                pause(0.8)
+            }
+            // Found again: `reset` is found by its place in a query.
+            XCTAssertEqual(scrollTo("Reset", scrolls: 0)?.isEnabled, false, "Reset didn't clear the choices")
+            scrollToTop()
+            pause(0.8)
+        }
+    }
+
+    /// Checking or unchecking a tag, checking or unchecking No Tags, and Reset leave every tag row
     /// where it was, starting from one tag and from two (ticket 23): Match is always shown above the
     /// rows, so nothing appears there as the count crosses two.
     func testMyDayFilterRowsStayPut() {
@@ -709,18 +734,15 @@ final class ShotsUITests: XCTestCase {
             start.forEach(tapKeepingTagRows)
             tapKeepingTagRows("#home")
             tapKeepingTagRows("#home")
+            barTap { tapButton(containing: "Apply", inSheet: true) }
+            openMyDayFilter()
+            // Not a bar button, but measured in portrait: landscape may show no tag row at the sheet's top.
+            barTap { resetKeepingTagRows() }
+            start.forEach(tapKeepingTagRows)
+            // Checking No Tags unchecks the tags, so this applies nothing.
             tapKeepingTagRows("No Tags")
             tapKeepingTagRows("No Tags")
             barTap { tapButton(containing: "Apply", inSheet: true) }
-            openMyDayFilter()
-            start.forEach(tapKeepingTagRows)
-            barTap {
-                keepingTagRows("Reset") {
-                    tapText("Reset", inSheet: true)
-                    pause(0.8)
-                }
-                tapButton(containing: "Apply", inSheet: true)
-            }
         }
     }
 
