@@ -680,14 +680,15 @@ final class ShotsUITests: XCTestCase {
     }
 
     /// Checks that `tap` left every tag row on screen where it was (ticket 23). One it can't find
-    /// afterwards fails too. With no tag row on screen it fails, unless `needsRow` is false.
+    /// afterwards fails too, and so does one that only then comes on screen. With no tag row on
+    /// screen before, it fails unless `needsRow` is false.
     private func keepingTagRows(_ what: String, needsRow: Bool = true, _ tap: () -> Void) {
         let before = tagRowFrames()
         tap()
         let after = tagRowFrames()
         if needsRow { XCTAssertFalse(before.isEmpty, "\(what): no tag row on screen") }
-        for (tag, frame) in before {
-            XCTAssertEqual(after[tag], frame, "\(what) moved \(tag)")
+        for tag in seedTags {
+            XCTAssertEqual(after[tag], before[tag], "\(what) moved \(tag)")
         }
     }
 
@@ -704,7 +705,7 @@ final class ShotsUITests: XCTestCase {
     /// opened, so at its top, with a filter applied: what Reset leaves then differs from what's
     /// applied, so pulling the sheet from its top doesn't close it.
     private func resetKeepingTagRows() {
-        keepingTagRows("Reset, back at the top,") {
+        keepingTagRows("Reset, then back at the top") {
             guard let reset = scrollTo("Reset") else {
                 XCTFail("No Reset:\n\(app.debugDescription)")
                 return
@@ -714,7 +715,8 @@ final class ShotsUITests: XCTestCase {
                 reset.tap()
                 pause(0.8)
             }
-            XCTAssertFalse(reset.isEnabled, "Reset didn't clear the choices")
+            // Found again: `reset` is found by its place in a query.
+            XCTAssertEqual(scrollTo("Reset", scrolls: 0)?.isEnabled, false, "Reset didn't clear the choices")
             scrollToTop()
             pause(0.8)
         }
@@ -734,6 +736,7 @@ final class ShotsUITests: XCTestCase {
             tapKeepingTagRows("#home")
             barTap { tapButton(containing: "Apply", inSheet: true) }
             openMyDayFilter()
+            // Not a bar button, but measured in portrait: landscape may show no tag row at the sheet's top.
             barTap { resetKeepingTagRows() }
             start.forEach(tapKeepingTagRows)
             // Checking No Tags unchecks the tags, so this applies nothing.
