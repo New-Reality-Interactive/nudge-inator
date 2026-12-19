@@ -69,8 +69,8 @@ struct QuietHoursScheduleSheet: View {
                 ToolbarItem(placement: .confirmationAction) { confirmButton }
             }
             // A reason that appears is mentioned, as an error under a field is, since focus isn't on it.
-            // It waits for VoiceOver to start on a day's new state: posted at once, it was spoken first
-            // and VoiceOver then said "On" for the day just turned off (#640).
+            // It waits for VoiceOver to start on a day's new state: posted at once, VoiceOver could
+            // drop it for that state (#640).
             .task(id: draft.problems) {
                 let problems = draft.problems
                 let due = mentions.due(in: problems)
@@ -115,11 +115,16 @@ struct QuietHoursScheduleSheet: View {
     private var daysSection: some View {
         Section {
             ForEach(wording.weekOrder, id: \.self) { day in
-                CheckmarkRow(title: Text(wording.date(of: day), format: wording.dayName), isChecked: draft.days.contains(day)) {
+                let title = Text(wording.date(of: day), format: wording.dayName)
+                CheckmarkRow(title: title, isChecked: draft.days.contains(day)) {
                     draft.toggle(day)
                 }
-                // Each day turns on and off on its own, as the Custom repeat page's days do.
-                .accessibilityAddTraits(.isToggle)
+                // Each day turns on and off on its own, and VoiceOver is given a switch for it, as
+                // the Schedule switch is: the button with the toggle trait said "On" for a day just
+                // turned off (#640).
+                .accessibilityRepresentation {
+                    Toggle(isOn: isChecked(day)) { title }
+                }
             }
         } header: {
             Text("Days", comment: "Add Schedule and Edit Schedule (quiet hours): header of the days of the week the schedule starts on.")
@@ -197,6 +202,15 @@ struct QuietHoursScheduleSheet: View {
     private func problemText(_ problem: QuietHoursScheduleDraft.Problem) -> some View {
         Text(problem.message)
             .foregroundStyle(Color.negative)
+    }
+
+    /// Whether `day` is checked, for the switch VoiceOver is given.
+    private func isChecked(_ day: RepeatRule.Weekday) -> Binding<Bool> {
+        Binding {
+            draft.days.contains(day)
+        } set: { isChecked in
+            if isChecked != draft.days.contains(day) { draft.toggle(day) }
+        }
     }
 
     /// A time pill's date for the draft's `field`, written back as its hour and minute.
