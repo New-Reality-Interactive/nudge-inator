@@ -31,20 +31,24 @@ struct QuietHoursScheduleSheet: View {
 
     @State private var draft: QuietHoursScheduleDraft
     @State private var isConfirmingDelete = false
+    @State private var mentions: QuietHoursProblemMentions
     @Environment(\.dismiss) private var dismiss
 
     /// `schedules` are the ones there are, which a new or edited schedule may not copy.
     init(kind: QuietHoursSheetKind, schedules: [QuietHoursSchedule], wording: QuietHoursWording, save: @escaping (QuietHoursSchedule) -> Void, delete: @escaping (QuietHoursSchedule.ID) -> Void) {
         self.wording = wording
         self.save = save
+        let opened: QuietHoursScheduleDraft
         switch kind {
         case .add:
-            _draft = State(initialValue: QuietHoursScheduleDraft(among: schedules))
+            opened = QuietHoursScheduleDraft(among: schedules)
             self.delete = nil
         case .edit(let schedule):
-            _draft = State(initialValue: QuietHoursScheduleDraft(editing: schedule, among: schedules))
+            opened = QuietHoursScheduleDraft(editing: schedule, among: schedules)
             self.delete = { delete(schedule.id) }
         }
+        _draft = State(initialValue: opened)
+        _mentions = State(initialValue: QuietHoursProblemMentions(standing: opened.problems))
     }
 
     var body: some View {
@@ -65,10 +69,15 @@ struct QuietHoursScheduleSheet: View {
                 ToolbarItem(placement: .confirmationAction) { confirmButton }
             }
             // A reason that appears is mentioned, as an error under a field is, since focus isn't on it.
-            .onChange(of: draft.problems) { old, new in
-                for problem in new where !old.contains(problem) {
-                    VoiceOverAnnouncement.mention(problem.message)
-                }
+            // It waits for VoiceOver to start on a day's new state: posted at once, it was spoken first
+            // and VoiceOver then said "On" for the day just turned off (#640).
+            .task(id: draft.problems) {
+                let problems = draft.problems
+                let due = mentions.due(in: problems)
+                // Another change cancels the wait, so a problem that has gone is never mentioned.
+                guard !due.isEmpty, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+                due.forEach { VoiceOverAnnouncement.mention($0.message) }
+                mentions.mentioned(problems)
             }
         }
         // A swipe down mustn't lose a change; Cancel asks first instead.

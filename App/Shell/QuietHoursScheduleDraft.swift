@@ -101,3 +101,22 @@ struct QuietHoursScheduleDraft {
         start != openedStart || end != openedEnd || days != openedDays || isOn != openedIsOn
     }
 }
+
+/// Which of the sheet's problems VoiceOver has yet to be told of: each is mentioned once while it
+/// stands. Those standing when the sheet opens count as told, so opening it mentions nothing.
+struct QuietHoursProblemMentions {
+    /// The problems VoiceOver has been told of and that still stand.
+    private var told: [QuietHoursScheduleDraft.Problem]
+
+    init(standing problems: [QuietHoursScheduleDraft.Problem]) { told = problems }
+
+    /// The `problems` to mention now. Those no longer among them are forgotten, so each is mentioned
+    /// again if it comes back.
+    mutating func due(in problems: [QuietHoursScheduleDraft.Problem]) -> [QuietHoursScheduleDraft.Problem] {
+        told.removeAll { !problems.contains($0) }
+        return problems.filter { !told.contains($0) }
+    }
+
+    /// Records that VoiceOver has been told of all `problems`.
+    mutating func mentioned(_ problems: [QuietHoursScheduleDraft.Problem]) { told = problems }
+}
