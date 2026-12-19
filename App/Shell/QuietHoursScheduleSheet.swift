@@ -115,16 +115,7 @@ struct QuietHoursScheduleSheet: View {
     private var daysSection: some View {
         Section {
             ForEach(wording.weekOrder, id: \.self) { day in
-                let title = Text(wording.date(of: day), format: wording.dayName)
-                CheckmarkRow(title: title, isChecked: draft.days.contains(day)) {
-                    draft.toggle(day)
-                }
-                // Each day turns on and off on its own, and VoiceOver is given a switch for it, as
-                // the Schedule switch is: the button with the toggle trait said "On" for a day just
-                // turned off (#640).
-                .accessibilityRepresentation {
-                    Toggle(isOn: isChecked(day)) { title }
-                }
+                CheckmarkSwitchRow(title: Text(wording.date(of: day), format: wording.dayName), isOn: isChecked(day))
             }
         } header: {
             Text("Days", comment: "Add Schedule and Edit Schedule (quiet hours): header of the days of the week the schedule starts on.")
@@ -204,7 +195,7 @@ struct QuietHoursScheduleSheet: View {
             .foregroundStyle(Color.negative)
     }
 
-    /// Whether `day` is checked, for the switch VoiceOver is given.
+    /// Whether `day` is checked, for its row.
     private func isChecked(_ day: RepeatRule.Weekday) -> Binding<Bool> {
         Binding {
             draft.days.contains(day)
