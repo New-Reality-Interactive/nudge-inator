@@ -8,7 +8,7 @@ struct ComingUpRowView: View {
     let openDetails: () -> Void
 
     var body: some View {
-        ReminderRowLayout(openDetails: openDetails) {
+        ReminderRowLayout(title: row.title, openDetails: openDetails) {
             TimeColumn(time: row.time, day: row.day)
         } main: {
             Text(verbatim: row.title)
@@ -59,6 +59,8 @@ struct WaitingRowView: View {
             }
             .opensDetails(openDetails)
             .accessibilityElement(children: .combine)
+            // The combined label starts with the time, so Voice Control is given the title (#647).
+            .voiceControlNames(forTitle: row.title)
             SizeAdaptiveStack(rowSpacing: Design.Spacing.s2, stackedSpacing: Design.Spacing.s2) {
                 Button {
                     if accept() {
@@ -96,7 +98,7 @@ struct ClosedRowView: View {
     let openDetails: () -> Void
 
     var body: some View {
-        ReminderRowLayout(openDetails: openDetails) {
+        ReminderRowLayout(title: row.title, openDetails: openDetails) {
             TimeColumn(time: row.time, day: row.day)
         } main: {
             Text(verbatim: row.title)
@@ -120,6 +122,8 @@ struct ClosedRowView: View {
 /// trailing item, then DESIGN.md's chevron. The row is a button that opens the reminder. At
 /// accessibility sizes they stack and wrap. VoiceOver reads the row as one element.
 struct ReminderRowLayout<Leading: View, Main: View, Trailing: View, Footer: View>: View {
+    /// The reminder's title, which is what Voice Control calls the row.
+    let title: String
     let openDetails: () -> Void
     /// Inside the button, so the height it adds opens the details too.
     var minHeight: CGFloat? = nil
@@ -163,6 +167,8 @@ struct ReminderRowLayout<Leading: View, Main: View, Trailing: View, Footer: View
         .frame(minHeight: minHeight)
         .opensDetails(openDetails)
         .accessibilityElement(children: .combine)
+        // The combined label starts with the time, or a Sent row's person (#647).
+        .voiceControlNames(forTitle: title)
     }
 
     private var mainStack: some View {
@@ -183,13 +189,14 @@ struct ReminderRowLayout<Leading: View, Main: View, Trailing: View, Footer: View
 extension ReminderRowLayout where Footer == EmptyView {
     /// A row with nothing under it: every row but a repeating Sent row's.
     init(
+        title: String,
         openDetails: @escaping () -> Void,
         minHeight: CGFloat? = nil,
         @ViewBuilder leading: @escaping () -> Leading,
         @ViewBuilder main: @escaping () -> Main,
         @ViewBuilder trailing: @escaping () -> Trailing
     ) {
-        self.init(openDetails: openDetails, minHeight: minHeight, leading: leading, main: main, trailing: trailing, footer: { EmptyView() })
+        self.init(title: title, openDetails: openDetails, minHeight: minHeight, leading: leading, main: main, trailing: trailing, footer: { EmptyView() })
     }
 }
 

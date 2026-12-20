@@ -426,7 +426,7 @@ private struct RemindersRowView: View {
     @State private var isConfirmingDelete = false
 
     var body: some View {
-        ReminderRowLayout(openDetails: openDetails, minHeight: Design.Size.swipeRowContentHeight) {
+        ReminderRowLayout(title: row.title, openDetails: openDetails, minHeight: Design.Size.swipeRowContentHeight) {
             TimeColumn(time: row.time, day: row.day)
         } main: {
             Text(verbatim: row.title)
