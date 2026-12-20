@@ -60,7 +60,7 @@ struct WaitingRowView: View {
             .opensDetails(openDetails)
             .accessibilityElement(children: .combine)
             // The combined label starts with the time, so Voice Control is given the title (#647).
-            .accessibilityInputLabels([Text(verbatim: row.title)])
+            .voiceControlNames(forTitle: row.title)
             SizeAdaptiveStack(rowSpacing: Design.Spacing.s2, stackedSpacing: Design.Spacing.s2) {
                 Button {
                     if accept() {
@@ -168,7 +168,7 @@ struct ReminderRowLayout<Leading: View, Main: View, Trailing: View, Footer: View
         .opensDetails(openDetails)
         .accessibilityElement(children: .combine)
         // The combined label starts with the time, or a Sent row's person (#647).
-        .accessibilityInputLabels([Text(verbatim: title)])
+        .voiceControlNames(forTitle: title)
     }
 
     private var mainStack: some View {

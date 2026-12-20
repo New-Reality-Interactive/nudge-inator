@@ -84,7 +84,7 @@ struct MyDayRowView: View {
         .opensDetails(openDetails)
         .accessibilityElement(children: .combine)
         // The combined label starts with the time, so Voice Control is given the title (#647).
-        .accessibilityInputLabels([Text(verbatim: item.title)])
+        .voiceControlNames(forTitle: item.title)
     }
 
     /// DESIGN.md's Reminder row chevron, in the tertiary label color. Decorative.
