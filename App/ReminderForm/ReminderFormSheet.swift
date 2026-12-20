@@ -515,6 +515,13 @@ private struct BreakThroughFocusSection: View {
             }
             .disabled(form.isBreakThroughFocusFixed)
             .lockedWhileNudging(isLocked)
+            // Voice Control didn't flip this switch for its full title, set as a name or not, but
+            // does for its first two words, so both are names, the title first (#646, checked on
+            // the iPhone).
+            .accessibilityInputLabels([
+                Text("Break Through Focus", comment: "The reminder form's switch: whether its nudges get through a Focus."),
+                Text("Break Through", comment: "A shorter Voice Control name for the Break Through Focus switch: the start of its title, in the words the title uses."),
+            ])
             if form.showsSound { SoundRow(sound: form.alarmSound) }
         } footer: {
             VStack(alignment: .leading, spacing: Design.Spacing.s1) {

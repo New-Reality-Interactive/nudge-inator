@@ -1345,6 +1345,9 @@
     "Both nudges ring as alarms." : {
       "comment" : "How It Nudges footer, when a reminder sends two nudges, as a long Consistent wait can, and both ring as alarms."
     },
+    "Break Through" : {
+      "comment" : "A shorter Voice Control name for the Break Through Focus switch: the start of its title, in the words the title uses."
+    },
     "Break Through Focus" : {
       "comment" : "Reminder details, Schedule: the per-reminder switch that sends nudges as alarms.\nThe reminder form's switch: whether its nudges get through a Focus."
     },
@@ -1632,6 +1635,9 @@
     },
     "Disconnected from %@." : {
       "comment" : "VoiceOver: spoken after Disconnect's sheet ends a connection, as the connection's page closes. The placeholder is the other person's name, such as \"Alex Morgan\"."
+    },
+    "Don't share" : {
+      "comment" : "A shorter Voice Control name for the Don't share this one switch: the start of its title, in the words the title uses."
     },
     "Don't share this one" : {
       "comment" : "Reminder details: on a received reminder, the switch that keeps its status from its sender."

@@ -133,6 +133,7 @@ struct ConnectionPage: View {
             Toggle(isOn: choice(\.sharesStatus, of: connection)) {
                 ConnectionChoiceRows.statusSharingTitle
             }
+            .accessibilityInputLabels([ConnectionChoiceRows.statusSharingTitle])
         } header: {
             Text("Reminders from \(name)", comment: "A connection's page: header of this person's choices for what they receive. The argument is the other person's name, such as \"Alex Morgan\".")
         } footer: {
