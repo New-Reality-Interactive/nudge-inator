@@ -12,6 +12,14 @@ enum ReminderRowVoiceControlNames {
         guard words.count > startWordCount else { return [title] }
         return [title, words.prefix(startWordCount).joined(separator: " "), String(words[0])]
     }
+
+    /// What Voice Control calls a tag on My Day's filter token: its name, and for one of more than
+    /// one word also its first word (#648). Not its first three words: the first word is what the
+    /// iPhone heard (VC14).
+    static func names(forTagName name: String) -> [String] {
+        guard let first = name.split(whereSeparator: \.isWhitespace).first, String(first) != name else { return [name] }
+        return [name, String(first)]
+    }
 }
 
 extension View {

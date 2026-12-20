@@ -108,6 +108,8 @@ struct MyDayScreen {
         /// "#home". `nil` for No Tags and From others, whose words are the view's, so they are
         /// localized there.
         var tagText: String?
+        /// "home": the tag's name, without the "#". `nil` for No Tags and From others.
+        var tagName: String? = nil
 
         var id: Kind { kind }
 
@@ -172,7 +174,7 @@ struct MyDayScreen {
         if filter.noTags {
             filterTokens = [FilterToken(kind: .noTags, tagText: nil)] + fromOthersToken
         } else {
-            filterTokens = chosenTags.map { FilterToken(kind: .tag($0.id), tagText: $0.label) }
+            filterTokens = chosenTags.map { FilterToken(kind: .tag($0.id), tagText: $0.label, tagName: $0.name) }
                 + fromOthersToken
         }
         // The tokens name the tags, so the line says only how they combine (ticket 20).

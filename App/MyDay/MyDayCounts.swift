@@ -130,6 +130,8 @@ private struct CountCell: View {
         .disabled(!count.isEnabled)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(count.isChosen ? .isSelected : [])
+        // The combined label starts with the number, so Voice Control is given the caption (#648).
+        .accessibilityInputLabels([Text(count.kind.title)])
     }
 
     @ViewBuilder private var content: some View {
