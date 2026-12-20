@@ -305,6 +305,9 @@ private struct ScheduleSection: View {
 /// The Repeat row: a pop-up menu of Never, the presets, a divider and Custom, as in Apple's
 /// Reminders. A choice is the form's repeat at once (#283). Locked while nudging, it is plain
 /// text, as the form's other locked rows are.
+///
+/// Only the value is a control, so Voice Control is given the row's label as its menu's first
+/// name, then the value (#645). End Repeat's menu is named the same way.
 private struct RepeatRow: View {
     let form: ReminderForm
     let isLocked: Bool
@@ -332,6 +335,7 @@ private struct RepeatRow: View {
                 } label: {
                     value
                 }
+                .accessibilityInputLabels([label, value])
             } label: {
                 label
             }
@@ -368,6 +372,7 @@ private struct EndRepeatRows: View {
                 } label: {
                     value
                 }
+                .accessibilityInputLabels([label, value])
             } label: {
                 label
             }
