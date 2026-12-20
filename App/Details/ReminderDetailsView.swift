@@ -418,9 +418,11 @@ private struct DontShareSection: View {
 
     var body: some View {
         Section {
+            let title = Text("Don't share this one", comment: "Reminder details: on a received reminder, the switch that keeps its status from its sender.")
             Toggle(isOn: Binding { isOn } set: { set($0) }) {
-                Text("Don't share this one", comment: "Reminder details: on a received reminder, the switch that keeps its status from its sender.")
+                title
             }
+            .accessibilityInputLabels([title])
         } header: {
             Text("Status Sharing", comment: "Reminder details: section header above a received reminder's Don't share this one.")
         } footer: {

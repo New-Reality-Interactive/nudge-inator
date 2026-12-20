@@ -1345,6 +1345,9 @@
     "Both nudges ring as alarms." : {
       "comment" : "How It Nudges footer, when a reminder sends two nudges, as a long Consistent wait can, and both ring as alarms."
     },
+    "Break Through" : {
+      "comment" : "A shorter Voice Control name for the Break Through Focus switch: the start of its title, in the words the title uses."
+    },
     "Break Through Focus" : {
       "comment" : "Reminder details, Schedule: the per-reminder switch that sends nudges as alarms.\nThe reminder form's switch: whether its nudges get through a Focus."
     },
