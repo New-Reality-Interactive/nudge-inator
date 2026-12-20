@@ -1636,6 +1636,9 @@
     "Disconnected from %@." : {
       "comment" : "VoiceOver: spoken after Disconnect's sheet ends a connection, as the connection's page closes. The placeholder is the other person's name, such as \"Alex Morgan\"."
     },
+    "Don't share" : {
+      "comment" : "A shorter Voice Control name for the Don't share this one switch: the start of its title, in the words the title uses."
+    },
     "Don't share this one" : {
       "comment" : "Reminder details: on a received reminder, the switch that keeps its status from its sender."
     },

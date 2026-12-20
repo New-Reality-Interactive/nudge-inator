@@ -422,7 +422,9 @@ private struct DontShareSection: View {
             Toggle(isOn: Binding { isOn } set: { set($0) }) {
                 title
             }
-            .accessibilityInputLabels([title])
+            // Voice Control didn't flip this switch for its full title, but does for its first three
+            // words, so both are names, the title first (#646, checked on the iPhone).
+            .accessibilityInputLabels([title, Text("Don't share", comment: "A shorter Voice Control name for the Don't share this one switch: the start of its title, in the words the title uses.")])
         } header: {
             Text("Status Sharing", comment: "Reminder details: section header above a received reminder's Don't share this one.")
         } footer: {
