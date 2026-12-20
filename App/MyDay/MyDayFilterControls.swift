@@ -213,14 +213,11 @@ private struct FilterTokenView: View {
     }
 
     /// What Voice Control calls the token: what it shows, as the label starts with "Remove"
-    /// (#648). A tag is its name, then its first word, since a long name wasn't always heard whole
-    /// (#647's VC14).
+    /// (#648). A tag is named as `ReminderRowVoiceControlNames` says.
     private var inputLabels: [Text] {
         switch token.kind {
         case .tag:
-            let name = String((token.tagText ?? "").dropFirst())
-            let firstWord = name.split(separator: " ").first.map(String.init) ?? name
-            return name == firstWord ? [Text(verbatim: name)] : [Text(verbatim: name), Text(verbatim: firstWord)]
+            return ReminderRowVoiceControlNames.names(forTagName: token.tagName ?? "").map { Text(verbatim: $0) }
         case .noTags:
             return [Text("No Tags", comment: "My Day: the filter token that shows only reminders without tags.")]
         case .fromOthers:

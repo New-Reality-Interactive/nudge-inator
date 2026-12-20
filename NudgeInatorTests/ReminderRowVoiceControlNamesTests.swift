@@ -28,4 +28,12 @@ struct ReminderRowVoiceControlNamesTests {
     func emptyTitle() {
         #expect(ReminderRowVoiceControlNames.names(forTitle: "") == [""])
     }
+
+    @Test("A one-word tag is its own only name; a longer one adds its first word (#648)")
+    func tagName() {
+        #expect(ReminderRowVoiceControlNames.names(forTagName: "health") == ["health"])
+        #expect(ReminderRowVoiceControlNames.names(forTagName: "work trip") == ["work trip", "work"])
+        #expect(ReminderRowVoiceControlNames.names(forTagName: "dad's  birthday\nplans") == ["dad's  birthday\nplans", "dad's"])
+        #expect(ReminderRowVoiceControlNames.names(forTagName: "") == [""])
+    }
 }
