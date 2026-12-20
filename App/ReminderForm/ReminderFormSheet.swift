@@ -231,7 +231,8 @@ private struct WhatSection: View {
     }
 
     private var tagsRow: some View {
-        NavigationLink(value: ReminderFormPage.tags) {
+        let label = Text("Tags", comment: "The reminder form's row that opens the Tags page.")
+        return NavigationLink(value: ReminderFormPage.tags) {
             LabeledContent {
                 if let tags = form.chosenTagsText {
                     // The person's own tag names, never translated.
@@ -240,9 +241,12 @@ private struct WhatSection: View {
                     Text("None", comment: "The reminder form's Tags row when no tag is chosen.")
                 }
             } label: {
-                Text("Tags", comment: "The reminder form's row that opens the Tags page.")
+                label
             }
         }
+        // On a received reminder's Edit form "Tap Tags" did nothing although the row is named Tags
+        // (#267's Voice Control check), so the label is also its input label (#649).
+        .accessibilityInputLabels([label])
     }
 }
 
