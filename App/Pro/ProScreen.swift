@@ -87,6 +87,8 @@ struct ProScreen: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isBusy || pro.price.amount == nil)
+                // Voice Control didn't answer to "Buy" or "Buy Pro" (#662), so each is a name.
+                .accessibilityInputLabels(buyInputLabels)
                 if pro.price == .unavailable {
                     Text("The price couldn't be loaded. Try again later.",
                          comment: "Pro screen: under the dimmed Buy button when the App Store gave no price for Pro.")
@@ -110,12 +112,27 @@ struct ProScreen: View {
         .listRowInsets(EdgeInsets()) // the buttons fill the row on a clear background
     }
 
-    @ViewBuilder private var buyLabel: some View {
+    private var buyLabel: Text {
         if let price = pro.price.amount {
             Text("Buy Pro for \(price)", comment: "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\".")
         } else {
             Text("Buy Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price.")
         }
+    }
+
+    /// The visible text first, then shorter names, and Purchase, the word Apple's purchase sheet uses.
+    private var buyInputLabels: [Text] {
+        var labels = [buyLabel]
+        // Without a price the visible text already is "Buy Pro".
+        if pro.price.amount != nil {
+            labels.append(Text("Buy Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price."))
+        }
+        labels += [
+            Text("Buy", comment: "A shorter Voice Control name for the Pro screen's Buy button: the first word of its text."),
+            Text("Purchase Pro", comment: "Voice Control name for the Pro screen's Buy button: Purchase is the word Apple's purchase sheet and Settings' Purchase Pro row use."),
+            Text("Purchase", comment: "A shorter Voice Control name for the Pro screen's Buy button: the word Apple's purchase sheet uses."),
+        ]
+        return labels
     }
 
     /// A Buy or Restore under way, so neither can be tapped twice.
