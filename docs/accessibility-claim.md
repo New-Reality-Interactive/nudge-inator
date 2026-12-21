@@ -41,6 +41,8 @@ App Store Connect › Apps › Nudge-inator › App Accessibility (iPhone only; 
 
 The agent's step stops here: you enter and publish.
 
+**Through the API instead of the form:** `python3 -I scripts/asc-accessibility.py show` reads what App Store Connect holds (GET only). `python3 -I scripts/asc-accessibility.py set` creates or updates the iPhone declaration to the answers above, as a draft, asking first; it never sends `publish`. `--url <address>` also sets the accessibility URL, which Apple says goes live at once for a live app. Publishing is the update request's `publish` attribute, or the form's Publish button, once 1.7.3 is live; the script leaves it to you.
+
 ## 3. Accessibility page draft
 
 For the person deciding whether to download. Everything above the rule and the bracketed notes stay out of the published page. Contact details stay out of this repo.
