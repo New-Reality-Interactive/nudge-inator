@@ -12,7 +12,7 @@ struct AcceptInviteTests {
     typealias Phone = SharingAdapterTests.Phone
 
     let network = FakeSharingNetwork()
-    let riley = InvitedPerson(name: "Riley Park", address: "riley.park@icloud.com")
+    let riley = InvitedPerson(name: "Riley Park", address: "riley.park@example.com")
 
     /// The sender's sheet didn't send the invite, which every test here needs.
     struct InviteNotSent: Error {}
