@@ -57,7 +57,7 @@ struct SwipeRemindersTile: View {
 }
 
 /// One of a list row's trailing actions (DESIGN.md, Swipe actions): its tile in the swipe, and the
-/// same action among the row's accessibility actions while VoiceOver runs.
+/// same action among the row's VoiceOver actions.
 struct RowAction: Identifiable {
     enum Kind: Hashable {
         case done
@@ -82,11 +82,9 @@ struct RowAction: Identifiable {
 extension View {
     /// The Reminders and Tags tabs' row actions (#429): a trailing swipe with the tiles in `actions`'
     /// order from the edge, no full swipe and nothing on the leading edge (ADR 0001), and the same
-    /// actions, in the same order, as the row's accessibility actions while VoiceOver runs. The tiles are left out while
+    /// actions, in the same order, as the row's VoiceOver actions. The tiles are left out while
     /// VoiceOver runs: it lists a row's swipe actions among its actions (My Day's rows showed it on
-    /// the phone), so each would be offered twice. The custom actions are left out while VoiceOver is
-    /// off for the same reason: Voice Control's "Show actions" lists both the tiles and the custom
-    /// actions (#651).
+    /// the phone), so each would be offered twice.
     func rowActions(_ actions: [RowAction]) -> some View {
         modifier(RowActionsModifier(actions: actions))
     }
@@ -100,10 +98,8 @@ private struct RowActionsModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
-                if voiceOverEnabled {
-                    ForEach(actions) { action in
-                        Button(action: action.voiceOverAction ?? action.action) { action.voiceOverLabel ?? action.label }
-                    }
+                ForEach(actions) { action in
+                    Button(action: action.voiceOverAction ?? action.action) { action.voiceOverLabel ?? action.label }
                 }
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
