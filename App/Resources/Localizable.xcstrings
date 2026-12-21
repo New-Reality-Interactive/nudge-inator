@@ -1363,15 +1363,6 @@
     "Build" : {
       "comment" : "About page: row showing the app's build number, such as \"12\"."
     },
-    "Buy" : {
-      "comment" : "A shorter Voice Control name for the Pro screen's Buy button: the first word of its text."
-    },
-    "Buy Pro" : {
-      "comment" : "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price."
-    },
-    "Buy Pro for %@" : {
-      "comment" : "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\"."
-    },
     "Can't Open Your Reminders" : {
       "comment" : "Title shown when the app can't read its stored reminders, for example before the first unlock after a restart."
     },
@@ -2835,10 +2826,13 @@
       "comment" : "Alarm sound name: a pulsing beep tone that ships with the app."
     },
     "Purchase" : {
-      "comment" : "A shorter Voice Control name for the Pro screen's Buy button: the word Apple's purchase sheet uses."
+      "comment" : "A shorter Voice Control name for the Pro screen's Buy button: the first word of its text."
     },
     "Purchase Pro" : {
-      "comment" : "Settings: the row that opens the Pro screen, where Pro is bought or restored.\nVoice Control name for the Pro screen's Buy button: Purchase is the word Apple's purchase sheet and Settings' Purchase Pro row use."
+      "comment" : "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price. Also the Settings row that opens the Pro screen, and a Voice Control name for the Buy button.\nSettings: the row that opens the Pro screen, where Pro is bought or restored."
+    },
+    "Purchase Pro for %@" : {
+      "comment" : "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\". Purchase is the word Apple's purchase sheet uses, and Voice Control answers to it, not to Buy (#662)."
     },
     "Purchases couldn't be restored. Try again later." : {
       "comment" : "Pro screen: message after Restore Purchases failed, for example with no connection to the App Store."

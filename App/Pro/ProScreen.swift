@@ -87,7 +87,6 @@ struct ProScreen: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isBusy || pro.price.amount == nil)
-                // Voice Control didn't answer to "Buy" or "Buy Pro" (#662), so each is a name.
                 .accessibilityInputLabels(buyInputLabels)
                 if pro.price == .unavailable {
                     Text("The price couldn't be loaded. Try again later.",
@@ -114,24 +113,20 @@ struct ProScreen: View {
 
     private var buyLabel: Text {
         if let price = pro.price.amount {
-            Text("Buy Pro for \(price)", comment: "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\".")
+            Text("Purchase Pro for \(price)", comment: "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\". Purchase is the word Apple's purchase sheet uses, and Voice Control answers to it, not to Buy (#662).")
         } else {
-            Text("Buy Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price.")
+            Text("Purchase Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price. Also the Settings row that opens the Pro screen, and a Voice Control name for the Buy button.")
         }
     }
 
-    /// The visible text first, then shorter names, and Purchase, the word Apple's purchase sheet uses.
+    /// The visible text first, then shorter names. Voice Control never heard "Buy" (#662).
     private var buyInputLabels: [Text] {
         var labels = [buyLabel]
-        // Without a price the visible text already is "Buy Pro".
+        // Without a price the visible text already is "Purchase Pro".
         if pro.price.amount != nil {
-            labels.append(Text("Buy Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price."))
+            labels.append(Text("Purchase Pro", comment: "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price. Also the Settings row that opens the Pro screen, and a Voice Control name for the Buy button."))
         }
-        labels += [
-            Text("Buy", comment: "A shorter Voice Control name for the Pro screen's Buy button: the first word of its text."),
-            Text("Purchase Pro", comment: "Voice Control name for the Pro screen's Buy button: Purchase is the word Apple's purchase sheet and Settings' Purchase Pro row use."),
-            Text("Purchase", comment: "A shorter Voice Control name for the Pro screen's Buy button: the word Apple's purchase sheet uses."),
-        ]
+        labels.append(Text("Purchase", comment: "A shorter Voice Control name for the Pro screen's Buy button: the first word of its text."))
         return labels
     }
 

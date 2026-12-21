@@ -2361,10 +2361,10 @@ final class ShotsUITests: XCTestCase {
     /// text, and in landscape, it starts below the screen (#630). Where it shows at once, as in
     /// portrait, nothing scrolls, so that shot stays as it was. Returns whether Buy is on screen.
     private func scrollToBuy() -> Bool {
-        let label = "Buy Pro for \(ShotPro.price)"
+        let label = "Purchase Pro for \(ShotPro.price)"
         let buy = app.buttons[label]
         // The price comes from the App Store stand-in after the screen opens; until then Buy is
-        // "Buy Pro". The wait is as before, so a slow price doesn't start a scroll in portrait;
+        // "Purchase Pro". The wait is as before, so a slow price doesn't start a scroll in portrait;
         // off screen Buy isn't built, so it costs those seconds once, at this one shot.
         if buy.waitForExistence(timeout: 5), buy.isHittable { return true }
         let mostScrolls = 6 // a bound, not a measure: the screen is about three pages at the largest text
