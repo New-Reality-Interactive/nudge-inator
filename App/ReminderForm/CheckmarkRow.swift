@@ -16,6 +16,24 @@ struct CheckmarkRow: View {
     }
 }
 
+/// A `CheckmarkRow` for a choice that turns on and off on its own, as a day of the week does.
+/// VoiceOver is given a switch for it: a button with the toggle and selected traits said "On" for
+/// a day just turned off (#640).
+struct CheckmarkSwitchRow: View {
+    let title: Text
+    /// Writing it may be refused, as for a repeat's last day, which stays on.
+    @Binding var isOn: Bool
+
+    var body: some View {
+        CheckmarkRow(title: title, isChecked: isOn) {
+            isOn.toggle()
+        }
+        .accessibilityRepresentation {
+            Toggle(isOn: $isOn) { title }
+        }
+    }
+}
+
 /// A choice's title with a checkmark when it's chosen: a `CheckmarkRow`'s. Whatever holds it marks it
 /// selected for VoiceOver.
 struct CheckmarkLabel: View {

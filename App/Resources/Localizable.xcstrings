@@ -88,7 +88,7 @@
       "comment" : "VoiceOver: spoken after Remove on a Waiting for You row on Now is confirmed, as the row goes. The placeholder is the reminder's title."
     },
     "%@ resumed. It nudges you when it's next due." : {
-      "comment" : "VoiceOver: spoken after Resume Reminder on a reminder's details. The placeholder is the reminder's title."
+      "comment" : "VoiceOver: spoken after Resume Reminder on a reminder's details, or after Choose a New Time's Save resumes it. The placeholder is the reminder's title."
     },
     "%@ sees how the reminders they send you are going: Done, Paused, Missed or Removed, and the last 7 days of a repeating one. They also see when you last opened the app." : {
       "comment" : "A connection's page: under Status Sharing when it's on. The argument is the other person's name, such as \"Alex Morgan\"."
@@ -1345,6 +1345,9 @@
     "Both nudges ring as alarms." : {
       "comment" : "How It Nudges footer, when a reminder sends two nudges, as a long Consistent wait can, and both ring as alarms."
     },
+    "Break Through" : {
+      "comment" : "A shorter Voice Control name for the Break Through Focus switch: the start of its title, in the words the title uses."
+    },
     "Break Through Focus" : {
       "comment" : "Reminder details, Schedule: the per-reminder switch that sends nudges as alarms.\nThe reminder form's switch: whether its nudges get through a Focus."
     },
@@ -1359,12 +1362,6 @@
     },
     "Build" : {
       "comment" : "About page: row showing the app's build number, such as \"12\"."
-    },
-    "Buy Pro" : {
-      "comment" : "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price."
-    },
-    "Buy Pro for %@" : {
-      "comment" : "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\"."
     },
     "Can't Open Your Reminders" : {
       "comment" : "Title shown when the app can't read its stored reminders, for example before the first unlock after a restart."
@@ -1632,6 +1629,9 @@
     },
     "Disconnected from %@." : {
       "comment" : "VoiceOver: spoken after Disconnect's sheet ends a connection, as the connection's page closes. The placeholder is the other person's name, such as \"Alex Morgan\"."
+    },
+    "Don't share" : {
+      "comment" : "A shorter Voice Control name for the Don't share this one switch: the start of its title, in the words the title uses."
     },
     "Don't share this one" : {
       "comment" : "Reminder details: on a received reminder, the switch that keeps its status from its sender."
@@ -2825,8 +2825,14 @@
     "Pulse" : {
       "comment" : "Alarm sound name: a pulsing beep tone that ships with the app."
     },
+    "Purchase" : {
+      "comment" : "A shorter Voice Control name for the Pro screen's Buy button: the first word of its text."
+    },
     "Purchase Pro" : {
-      "comment" : "Settings: the row that opens the Pro screen, where Pro is bought or restored."
+      "comment" : "Pro screen: the Buy button, dimmed, while the App Store hasn't given Pro's price. Also the Settings row that opens the Pro screen, and a Voice Control name for the Buy button.\nSettings: the row that opens the Pro screen, where Pro is bought or restored."
+    },
+    "Purchase Pro for %@" : {
+      "comment" : "Pro screen: the Buy button. The argument is Pro's price from the App Store, such as \"$4.99\". Purchase is the word Apple's purchase sheet uses, and Voice Control answers to it, not to Buy (#662)."
     },
     "Purchases couldn't be restored. Try again later." : {
       "comment" : "Pro screen: message after Restore Purchases failed, for example with no connection to the App Store."
@@ -2898,9 +2904,6 @@
           }
         }
       }
-    },
-    "Your own reminders and the ones you receive stay free." : {
-      "comment" : "Pro screen: under the list of what Pro adds, for a person without Pro."
     },
     "Relentless" : {
       "comment" : "Strength name, in the form and the Reminders and Filter Sent sheets: the reminder nudges hardest."
@@ -3021,14 +3024,14 @@
     "Send Each Other Reminders" : {
       "comment" : "How Sharing Works: the first page's heading, about what sharing is."
     },
+    "Send Reminders" : {
+      "comment" : "Pro screen: what Pro adds, sending reminders and Invites."
+    },
     "Send To" : {
       "comment" : "The reminder form's row that chooses who the reminder is sent to.\nTitle of the reminder form's Send To page."
     },
     "Send With" : {
       "comment" : "Invite Someone: heading of the list of ways to send the invite."
-    },
-    "Send Reminders" : {
-      "comment" : "Pro screen: what Pro adds, sending reminders and Invites."
     },
     "Send a Reminder" : {
       "comment" : "How Sharing Works: the third page's heading, about sending a reminder to a connection."
@@ -3036,11 +3039,11 @@
     "Send a Test Nudge" : {
       "comment" : "Settings: row that sends a notification in a few seconds, to see how a nudge looks."
     },
-    "Send the Invite" : {
-      "comment" : "How Sharing Works, Connect: the second numbered step."
-    },
     "Send reminders and Invites to your Connections." : {
       "comment" : "Pro screen: under Send Reminders, what the feature does."
+    },
+    "Send the Invite" : {
+      "comment" : "How Sharing Works, Connect: the second numbered step."
     },
     "Sending reminders needs Pro. You can still receive them." : {
       "comment" : "Under the Send To page's list of people for a person without Pro, and the VoiceOver hint on each of them: tapping one opens the Pro screen."
@@ -3787,6 +3790,9 @@
     },
     "Your choices are as they were. Try again." : {
       "comment" : "A connection's page: under Couldn't Save the Change."
+    },
+    "Your own reminders and the ones you receive stay free." : {
+      "comment" : "Pro screen: under the list of what Pro adds, for a person without Pro."
     },
     "Your own reminders haven't changed. The people you were connected with haven't been told, so they still see you as connected. To share with them again, invite them from Settings › Connections." : {
       "comment" : "The Apple Account Changed sheet: under what was removed, when connections were among it. A connection stays with the old Apple Account in iCloud, so the other people weren't told."

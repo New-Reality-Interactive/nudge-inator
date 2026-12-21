@@ -206,9 +206,23 @@ private struct FilterTokenView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityInputLabels(inputLabels)
         // The next token's label, in a removed token's place, is spoken after what VoiceOver is
         // saying, not over it.
         .speechAnnouncementsQueued()
+    }
+
+    /// What Voice Control calls the token: what it shows, as the label starts with "Remove"
+    /// (#648). A tag is named as `ReminderRowVoiceControlNames` says.
+    private var inputLabels: [Text] {
+        switch token.kind {
+        case .tag:
+            return ReminderRowVoiceControlNames.names(forTagName: token.tagName ?? "").map { Text(verbatim: $0) }
+        case .noTags:
+            return [Text("No Tags", comment: "My Day: the filter token that shows only reminders without tags.")]
+        case .fromOthers:
+            return [Text("From others", comment: "My Day: the filter token that shows only reminders someone sent this person.")]
+        }
     }
 
     private var label: Text {

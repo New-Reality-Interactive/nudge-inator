@@ -49,6 +49,7 @@ struct QuietHoursPage: View {
                     title: Text(Self.quietNowTitle)
                 )
             }
+            .accessibilityInputLabels([Text(Self.quietNowTitle)])
         } footer: {
             Text(wording.quietNowFooter(since: quietHours.quietNowSince))
         }

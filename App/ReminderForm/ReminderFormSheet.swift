@@ -231,7 +231,8 @@ private struct WhatSection: View {
     }
 
     private var tagsRow: some View {
-        NavigationLink(value: ReminderFormPage.tags) {
+        let label = Text("Tags", comment: "The reminder form's row that opens the Tags page.")
+        return NavigationLink(value: ReminderFormPage.tags) {
             LabeledContent {
                 if let tags = form.chosenTagsText {
                     // The person's own tag names, never translated.
@@ -240,9 +241,12 @@ private struct WhatSection: View {
                     Text("None", comment: "The reminder form's Tags row when no tag is chosen.")
                 }
             } label: {
-                Text("Tags", comment: "The reminder form's row that opens the Tags page.")
+                label
             }
         }
+        // On a received reminder's Edit form "Tap Tags" did nothing although the row is named Tags
+        // (#267's Voice Control check), so the label is also its input label (#649).
+        .accessibilityInputLabels([label])
     }
 }
 
@@ -305,6 +309,9 @@ private struct ScheduleSection: View {
 /// The Repeat row: a pop-up menu of Never, the presets, a divider and Custom, as in Apple's
 /// Reminders. A choice is the form's repeat at once (#283). Locked while nudging, it is plain
 /// text, as the form's other locked rows are.
+///
+/// Only the value is a control, so Voice Control is given the row's label as its menu's first
+/// name, then the value (#645). End Repeat's menu is named the same way.
 private struct RepeatRow: View {
     let form: ReminderForm
     let isLocked: Bool
@@ -332,6 +339,7 @@ private struct RepeatRow: View {
                 } label: {
                     value
                 }
+                .accessibilityInputLabels([label, value])
             } label: {
                 label
             }
@@ -368,6 +376,7 @@ private struct EndRepeatRows: View {
                 } label: {
                     value
                 }
+                .accessibilityInputLabels([label, value])
             } label: {
                 label
             }
@@ -510,6 +519,13 @@ private struct BreakThroughFocusSection: View {
             }
             .disabled(form.isBreakThroughFocusFixed)
             .lockedWhileNudging(isLocked)
+            // Voice Control didn't flip this switch for its full title, set as a name or not, but
+            // does for its first two words, so both are names, the title first (#646, checked on
+            // the iPhone).
+            .accessibilityInputLabels([
+                Text("Break Through Focus", comment: "The reminder form's switch: whether its nudges get through a Focus."),
+                Text("Break Through", comment: "A shorter Voice Control name for the Break Through Focus switch: the start of its title, in the words the title uses."),
+            ])
             if form.showsSound { SoundRow(sound: form.alarmSound) }
         } footer: {
             VStack(alignment: .leading, spacing: Design.Spacing.s1) {

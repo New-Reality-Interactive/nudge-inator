@@ -149,4 +149,31 @@ struct QuietHoursScheduleDraftTests {
         let time = try TimeOfDay(hour: 2, minute: 30)
         #expect(wording.time(of: wording.date(of: time)) == time)
     }
+
+    @Test func aProblemThatAppearsIsMentionedOnce() {
+        var mentions = QuietHoursProblemMentions(standing: [])
+        #expect(mentions.due(in: [.noDays]) == [.noDays])
+        mentions.mentioned([.noDays])
+        #expect(mentions.due(in: [.noDays]) == [])
+        #expect(mentions.due(in: [.startEqualsEnd, .noDays]) == [.startEqualsEnd])
+    }
+
+    /// A change within the wait cancels it before anything is told, so the problem stays due.
+    @Test func aProblemNotYetMentionedStaysDue() {
+        var mentions = QuietHoursProblemMentions(standing: [])
+        #expect(mentions.due(in: [.noDays]) == [.noDays])
+        #expect(mentions.due(in: [.startEqualsEnd, .noDays]) == [.startEqualsEnd, .noDays])
+    }
+
+    @Test func aProblemThatGoesAndComesBackIsMentionedAgain() {
+        var mentions = QuietHoursProblemMentions(standing: [])
+        mentions.mentioned([.noDays])
+        #expect(mentions.due(in: []) == [])
+        #expect(mentions.due(in: [.noDays]) == [.noDays])
+    }
+
+    @Test func aProblemThereWhenTheSheetOpensIsNotMentioned() {
+        var mentions = QuietHoursProblemMentions(standing: [.sameAsAnother])
+        #expect(mentions.due(in: [.sameAsAnother]) == [])
+    }
 }

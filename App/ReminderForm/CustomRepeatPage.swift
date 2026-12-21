@@ -107,20 +107,22 @@ private struct WeekdaysSection: View {
     var body: some View {
         Section {
             ForEach(Self.order, id: \.self) { weekday in
-                CheckmarkRow(title: Text(verbatim: form.name(of: weekday)),
-                             isChecked: form.customPageChoices.weekdays.contains(weekday)) {
-                    form.customPageChoices.toggle(weekday)
-                }
-                // Each day turns on and off on its own, as a checkbox does. Apple's docs give
-                // SwiftUI on iOS no checkbox trait (the checkbox toggle style is macOS only), so
-                // it's a toggle that is selected while chosen. What VoiceOver says is a device check.
-                .accessibilityAddTraits(.isToggle)
-                .lockedWhileNudging(isLocked)
+                CheckmarkSwitchRow(title: Text(verbatim: form.name(of: weekday)), isOn: isChosen(weekday))
+                    .lockedWhileNudging(isLocked)
             }
         } header: {
             OnHeader(isLocked: isLocked)
         } footer: {
             Text("Choose one or more days.", comment: "Under the Custom repeat page's weekdays.")
+        }
+    }
+
+    /// Whether `weekday` is chosen, for its row.
+    private func isChosen(_ weekday: RepeatRule.Weekday) -> Binding<Bool> {
+        Binding {
+            form.customPageChoices.weekdays.contains(weekday)
+        } set: { isChosen in
+            if isChosen != form.customPageChoices.weekdays.contains(weekday) { form.customPageChoices.toggle(weekday) }
         }
     }
 }

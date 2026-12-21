@@ -168,6 +168,9 @@ private struct NowHeader: View {
                 // The label color, as the mockup's big section header: a list header's own
                 // style would turn `.primary` gray.
                 .foregroundStyle(Color(uiColor: .label))
+                // Without this, VoiceOver read the title as plain text (docs/accessibility.md,
+                // VO4). Set on the title alone so the subhead and banners stay non-headings (#627).
+                .accessibilityAddTraits(.isHeader)
         }
         .textCase(nil)
     }

@@ -154,6 +154,8 @@ struct DisconnectChoiceOption: View {
             }
         }
         .accessibilityElement(children: .combine)
+        // The combined label runs on into the detail, so Voice Control is given the title (#646).
+        .accessibilityInputLabels([title])
         .accessibilityAddTraits(choice == value ? .isSelected : [])
         .rowPressHighlight()
     }

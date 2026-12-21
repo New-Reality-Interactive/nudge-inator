@@ -13,7 +13,7 @@ struct InviteWhileSharingOffTests {
     typealias Phone = TurnOffSharingTests.Phone
 
     let network = FakeSharingNetwork()
-    let riley = InvitedPerson(name: "Riley Park", address: "riley.park@icloud.com")
+    let riley = InvitedPerson(name: "Riley Park", address: "riley.park@example.com")
 
     /// Alex, with Sharing on, has invited Riley, whose phone has Sharing off and has never made
     /// the sharing model.

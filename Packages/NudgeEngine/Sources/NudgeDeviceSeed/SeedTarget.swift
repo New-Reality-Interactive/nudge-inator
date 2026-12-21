@@ -11,6 +11,8 @@ public protocol SeedTarget {
     var tags: [Tag] { get }
     func add(_ reminder: Reminder)
     func delete(_ reminderID: Reminder.ID)
+    /// Pauses the reminder as Pause Reminder does (#628).
+    func pause(_ reminderID: Reminder.ID)
     /// The new tag, or `nil` if it couldn't be made.
     func createTag(named name: String) -> Tag?
     func deleteTag(_ tagID: Tag.ID)

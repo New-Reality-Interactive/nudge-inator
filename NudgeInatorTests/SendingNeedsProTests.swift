@@ -11,8 +11,8 @@ struct SendingNeedsProTests {
 
     let maya = UUID()
     let sam = UUID()
-    let jordan = InvitedPerson(name: "Jordan Lee", address: "jordan.lee@icloud.com")
-    let riley = InvitedPerson(name: "Riley Park", address: "riley.park@icloud.com")
+    let jordan = InvitedPerson(name: "Jordan Lee", address: "jordan.lee@example.com")
+    let riley = InvitedPerson(name: "Riley Park", address: "riley.park@example.com")
 
     /// Connected with Maya and Sam.
     func phone(pro: Bool, seed: SharingData? = nil) async throws -> Phone {
@@ -345,7 +345,7 @@ struct SendingNeedsProFormTests {
         await phone.model.pro.check()
         #expect(sheet.page(pro: phone.model.pro) == .invite)
 
-        await #expect(throws: SharingModel.NeedsPro.self) { try await phone.sharing.invite(to: InvitedPerson(name: "Jordan Lee", address: "jordan.lee@icloud.com"), via: .copyLink) }
+        await #expect(throws: SharingModel.NeedsPro.self) { try await phone.sharing.invite(to: InvitedPerson(name: "Jordan Lee", address: "jordan.lee@example.com"), via: .copyLink) }
         sheet.inviteNeededPro()
 
         #expect(sheet.page(pro: phone.model.pro) == .pro)

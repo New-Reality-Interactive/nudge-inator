@@ -20,7 +20,7 @@
 # than the code. SHOTS_NOW=HH:mm (24-hour, such as 01:30) runs the walk as if it were that time of
 # day: the harness clock reads that time today from each launch on (#297).
 # SHOTS_KEEP_GOING=1 runs every test and lists every failure at the end; without it, the first
-# failed test on any simulator stops every simulator's run (#302).
+# failed test on any simulator stops every simulator's run (#302), except in an audit pass, below.
 # SHOTS_RESUME=1 continues an interrupted run (#488): every test that passed is kept in a ledger
 # (SHOTS_LEDGER, default .build/screenshots-ledger) as it passes, and a resumed run skips those, on
 # the same simulator and variant, and keeps their images. It does so only if the app, the harness
@@ -31,6 +31,11 @@
 # docs/screenshots/<today>-contrast. Each simulator's accessibility preferences are saved first and
 # put back afterwards, even after a failure or an interrupt, and the simulator is restarted and
 # Increase Contrast read back as off; the run fails if either doesn't hold (contrast_restore_one).
+# SHOTS_AUDIT=1 runs the accessibility audit pass instead of the walk (#269): the same tests, which
+# audit every shot as they take it (#270; ShotsUITests, "The audit pass"), and fail a test on
+# each issue they find; the run's output lists them with their screen, type and element. Off by
+# default, so the walk itself never audits. Its default folder is docs/screenshots/<today>-audit, a
+# resumed pass never reuses a walk's ledger, and it runs every test unless SHOTS_KEEP_GOING=0.
 # Each variant's run adds a record to the test metrics (scripts/metrics.sh, #303): pass, fail, or
 # stopped for a run that was cut short because another failed or the script was interrupted.
 # Writes <SHOTS_OUT>/<simulator>/<variant>/<screen>.png, a clone's under the simulator it clones.
@@ -44,7 +49,7 @@ SIMULATORS="${SIMULATORS-iPhone 15 Pro - iOS 26.5;iPhone 15 - iOS 27.2}"
 source scripts/screenshots-plan.sh
 source scripts/screenshots-watch.sh
 source scripts/metrics.sh
-out="${SHOTS_OUT:-docs/screenshots/$(date +%F)$([ "${SHOTS_CONTRAST:-0}" = 1 ] && echo -contrast)}"
+out="${SHOTS_OUT:-docs/screenshots/$(date +%F)$([ "${SHOTS_CONTRAST:-0}" = 1 ] && echo -contrast)$([ "${SHOTS_AUDIT:-0}" = 1 ] && echo -audit)}"
 defaults=(portrait landscape largest-text)
 
 # Prints the variants in $1 (separated by spaces), with "rtl" expanded to its three.
@@ -58,6 +63,8 @@ expand_variants() {
   done
 }
 
+# An audit pass runs every test by default, so its end lists every issue, not the first test's.
+keep_going="${SHOTS_KEEP_GOING:-${SHOTS_AUDIT:-0}}"
 lanes="$(shots_lanes "$SIMULATORS" "${SHOTS_VARIANTS:-${defaults[*]}}" "${SHOTS_PLAN:-}")" || exit 1
 ledger="${SHOTS_LEDGER:-$PWD/.build/screenshots-ledger}"
 out="$(mkdir -p "$out" && cd "$out" && pwd)"
@@ -66,11 +73,13 @@ logs="$PWD/.build/test-logs"
 mkdir -p "$build/Generated" "$logs"
 
 # What a passed test depends on: the sources it ran against, the clock it ran at and, only when
-# it was on, SHOTS_CONTRAST (so a default run's fingerprint is as before). Hashed by
+# they were on, SHOTS_CONTRAST and SHOTS_AUDIT (so a default run's fingerprint is as before): a
+# test the walk passed hasn't been audited. Hashed by
 # content, so an edit that isn't committed yet counts.
 fingerprint="$( { find scripts/screenshots App Packages NudgeInatorTests/Fakes.swift -type f \( -name '*.swift' -o -name '*.yml' \) -not -path '*/.build/*' -print0 2> /dev/null \
   | LC_ALL=C sort -z | xargs -0 shasum; echo "now=${SHOTS_NOW:-}"
-  [ "${SHOTS_CONTRAST:-0}" != 1 ] || echo "contrast=1"; } | shasum | cut -d' ' -f1)"
+  [ "${SHOTS_CONTRAST:-0}" != 1 ] || echo "contrast=1"
+  [ "${SHOTS_AUDIT:-0}" != 1 ] || echo "audit=1"; } | shasum | cut -d' ' -f1)"
 resume=0
 if [ "${SHOTS_RESUME:-0}" = 1 ]; then
   if [ "$(cat "$ledger/fingerprint" 2> /dev/null)" = "$fingerprint" ]; then
@@ -163,7 +172,7 @@ record_metrics() {
 record_failure() {
   echo "[$2] FAIL: $1 in $3, see $4" >&2
   echo "$1 on $2, $3" >> "$5"
-  [ "${SHOTS_KEEP_GOING:-0}" = 1 ] || kill -USR1 $$ 2>/dev/null
+  [ "$keep_going" = 1 ] || kill -USR1 $$ 2>/dev/null
 }
 
 # One simulator's run: its variants, one after the other. $1 is its name (a clone's has " clone <n>"
@@ -216,7 +225,7 @@ shoot() {
     echo "$name|$variant|$log|$failed_file|$began|" > "$metrics_file"
     touch "$started"
     TEST_RUNNER_SHOTS_DIR="$dir" TEST_RUNNER_SHOTS_ORIENTATION="$orientation" TEST_RUNNER_SHOTS_DIRECTION="$direction" \
-    TEST_RUNNER_SHOTS_NOW="${SHOTS_NOW:-}" \
+    TEST_RUNNER_SHOTS_NOW="${SHOTS_NOW:-}" TEST_RUNNER_SHOTS_AUDIT="${SHOTS_AUDIT:-}" \
       xcodebuild test-without-building -project "$build/NudgeShots.xcodeproj" -scheme NudgeShots \
       -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$build/derived" ${selection[@]+"${selection[@]}"} \
       2>&1 < /dev/null \
@@ -225,6 +234,8 @@ shoot() {
       || [ -s "$failed_file" ] \
       || record_failure "the run itself (no test named)" "$name" "$variant" "$log" "$failed_file"
     echo "[$name] $(ls "$dir" | wc -l | tr -d ' ') screenshots in $dir"
+    # The audit pass's issues, each with its screen, type and element (ShotsUITests.audit).
+    [ "${SHOTS_AUDIT:-0}" != 1 ] || LC_ALL=C sed -n "s/.* error: -\[[^]]*\] : failed - \(Audit: .*\)/[$name] \1 in $variant/p" "$log"
     if [ -n "${SHOTS_TESTS:-}" ] || [ "$resume" = 1 ]; then
       echo "[$name] wrote: $(find "$dir" -name '*.png' -newer "$started" -exec basename {} .png \; | sort | tr '\n' ' ')"
     fi
