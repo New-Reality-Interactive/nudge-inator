@@ -11,7 +11,7 @@ import Testing
 struct ConnectionsInviteTests {
     typealias Phone = SharingAdapterTests.Phone
 
-    let jordan = InvitedPerson(name: "Jordan Lee", address: "jordan.lee@icloud.com")
+    let jordan = InvitedPerson(name: "Jordan Lee", address: "jordan.lee@example.com")
 
     /// A launched phone with Connections open, where inviting starts.
     func launchedPhone(seed: SharingData = SharingData()) async throws -> Phone {
@@ -31,7 +31,7 @@ struct ConnectionsInviteTests {
         let kept = try #require(phone.sharing.data.connections.first)
         #expect(outcome == .invited(kept))
         #expect(kept.name == "Jordan Lee")
-        #expect(kept.address == "jordan.lee@icloud.com")
+        #expect(kept.address == "jordan.lee@example.com")
         #expect(kept.state == .invited)
         #expect(kept.invitedAt == phone.clock.now)
         // The adapter was asked for this connection's invite, to this person, by this route.
@@ -100,9 +100,9 @@ struct ConnectionsInviteTests {
 
     // MARK: Someone already connected, or already invited
 
-    @Test(arguments: ["jordan.lee@icloud.com", "  Jordan.Lee@iCloud.com "])
+    @Test(arguments: ["jordan.lee@example.com", "  Jordan.Lee@example.com "])
     func invitingSomeoneAlreadyConnectedSaysSoAndMakesNoSecondConnection(address: String) async throws {
-        let connected = SharingConnection(id: UUID(), name: "Jordan", state: .connected, address: "jordan.lee@icloud.com")
+        let connected = SharingConnection(id: UUID(), name: "Jordan", state: .connected, address: "jordan.lee@example.com")
         let phone = try await launchedPhone(seed: SharingData(connections: [connected]))
         phone.adapter.inviteAnswer = .sent
 
@@ -128,14 +128,14 @@ struct ConnectionsInviteTests {
     /// call at #194's phone check, over the mockup's name-or-address match). Someone who invited
     /// this person has no address here, so inviting them back isn't caught.
     @Test(arguments: [
-        SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@icloud.com"),
+        SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@example.com"),
         SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected),
     ])
     func theSameNameAtAnotherAddressIsSomeoneNew(connected: SharingConnection) async throws {
         let phone = try await launchedPhone(seed: SharingData(connections: [connected]))
         phone.adapter.inviteAnswer = .sent
 
-        guard case .invited = try await phone.sharing.invite(to: InvitedPerson(name: "sam ortiz", address: "sam.work@icloud.com"), via: .copyLink) else {
+        guard case .invited = try await phone.sharing.invite(to: InvitedPerson(name: "sam ortiz", address: "sam.work@example.com"), via: .copyLink) else {
             Issue.record("A name alone doesn't make someone connected")
             return
         }
@@ -143,7 +143,7 @@ struct ConnectionsInviteTests {
     }
 
     @Test func theSameNameAtAnotherAddressDoesntReplaceTheirInvite() async throws {
-        let first = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan@icloud.com", invitedAt: NewYork.local(2026, 10, 12, 9))
+        let first = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan@example.com", invitedAt: NewYork.local(2026, 10, 12, 9))
         let phone = try await launchedPhone(seed: SharingData(connections: [first]))
         phone.adapter.inviteAnswer = .sent
 
@@ -154,7 +154,7 @@ struct ConnectionsInviteTests {
     }
 
     @Test func someoneWithAnotherNameAndAddressIsInvited() async throws {
-        let connected = SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@icloud.com")
+        let connected = SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@example.com")
         let phone = try await launchedPhone(seed: SharingData(connections: [connected]))
         phone.adapter.inviteAnswer = .sent
 
@@ -166,9 +166,9 @@ struct ConnectionsInviteTests {
     }
 
     @Test func inviteAgainReplacesTheOldInviteWithTheNewOne() async throws {
-        let older = SharingConnection(id: UUID(), name: "Sam", state: .connected, address: "sam@icloud.com")
-        let wrong = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan@icloud.com", invitedAt: NewYork.local(2026, 10, 12, 9))
-        let later = SharingConnection(id: UUID(), name: "Priya", state: .invited, address: "priya@icloud.com", invitedAt: NewYork.local(2026, 10, 14, 9))
+        let older = SharingConnection(id: UUID(), name: "Sam", state: .connected, address: "sam@example.com")
+        let wrong = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan@example.com", invitedAt: NewYork.local(2026, 10, 12, 9))
+        let later = SharingConnection(id: UUID(), name: "Priya", state: .invited, address: "priya@example.com", invitedAt: NewYork.local(2026, 10, 14, 9))
         let phone = try await launchedPhone(seed: SharingData(connections: [older, wrong, later]))
         phone.adapter.inviteAnswer = .sent
 
@@ -176,7 +176,7 @@ struct ConnectionsInviteTests {
 
         let again = phone.sharing.data.connections[1]
         #expect(outcome == .invited(again))
-        #expect(again.address == "jordan.lee@icloud.com")
+        #expect(again.address == "jordan.lee@example.com")
         #expect(again.invitedAt == phone.clock.now)
         #expect(again.id != wrong.id)
         #expect(phone.sharing.data.connections.map(\.id) == [older.id, again.id, later.id])
@@ -184,7 +184,7 @@ struct ConnectionsInviteTests {
     }
 
     @Test func invitingSomeoneAlreadyInvitedReplacesTheirInvite() async throws {
-        let first = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan.lee@icloud.com", invitedAt: NewYork.local(2026, 10, 12, 9))
+        let first = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan.lee@example.com", invitedAt: NewYork.local(2026, 10, 12, 9))
         let phone = try await launchedPhone(seed: SharingData(connections: [first]))
         phone.adapter.inviteAnswer = .sent
 
@@ -196,7 +196,7 @@ struct ConnectionsInviteTests {
     }
 
     @Test func inviteAgainClosedLeavesTheOldInvite() async throws {
-        let wrong = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan@icloud.com", invitedAt: NewYork.local(2026, 10, 12, 9))
+        let wrong = SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan@example.com", invitedAt: NewYork.local(2026, 10, 12, 9))
         let phone = try await launchedPhone(seed: SharingData(connections: [wrong]))
         phone.adapter.inviteAnswer = .canceled
 
@@ -227,19 +227,19 @@ struct ConnectionsInviteTests {
     }
 
     @Test func anInviteWaitingToBeAcceptedIsFoundByTheAddressHoweverItIsWritten() async throws {
-        let waiting = SharingConnection(id: UUID(), name: "Jordan", state: .invited, address: "jordan.lee@icloud.com", invitedAt: NewYork.local(2026, 10, 12, 9))
-        let connected = SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@icloud.com")
+        let waiting = SharingConnection(id: UUID(), name: "Jordan", state: .invited, address: "jordan.lee@example.com", invitedAt: NewYork.local(2026, 10, 12, 9))
+        let connected = SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@example.com")
         let phone = try await launchedPhone(seed: SharingData(connections: [waiting, connected]))
 
-        #expect(phone.sharing.invitedConnection(for: InvitedPerson(name: "Jordan Lee", address: " Jordan.Lee@iCloud.com ")) == waiting)
+        #expect(phone.sharing.invitedConnection(for: InvitedPerson(name: "Jordan Lee", address: " Jordan.Lee@example.com ")) == waiting)
         // Connected is a different answer (the sheet says "Already Connected"), and the same name alone is someone new.
-        #expect(phone.sharing.invitedConnection(for: InvitedPerson(name: "Sam Ortiz", address: "sam@icloud.com")) == nil)
-        #expect(phone.sharing.invitedConnection(for: InvitedPerson(name: "Jordan Lee", address: "jordan@work.com")) == nil)
+        #expect(phone.sharing.invitedConnection(for: InvitedPerson(name: "Sam Ortiz", address: "sam@example.com")) == nil)
+        #expect(phone.sharing.invitedConnection(for: InvitedPerson(name: "Jordan Lee", address: "jordan@example.com")) == nil)
     }
 
     @Test func aListedConnectionIsFoundInAnyState() async throws {
-        let waiting = SharingConnection(id: UUID(), name: "Jordan", state: .invited, address: "jordan@icloud.com", invitedAt: NewYork.local(2026, 10, 12, 9))
-        let connected = SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@icloud.com")
+        let waiting = SharingConnection(id: UUID(), name: "Jordan", state: .invited, address: "jordan@example.com", invitedAt: NewYork.local(2026, 10, 12, 9))
+        let connected = SharingConnection(id: UUID(), name: "Sam Ortiz", state: .connected, address: "sam@example.com")
         let phone = try await launchedPhone(seed: SharingData(connections: [waiting, connected]))
 
         #expect(phone.sharing.listedConnection(waiting.id) == waiting)

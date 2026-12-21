@@ -3,7 +3,7 @@ import Testing
 
 /// Which ways an invite can go out for the address it is for (spec #127, Invite; #217's mockup).
 struct InviteRouteTests {
-    @Test(arguments: ["casey.morgan@icloud.com", "  Casey@iCloud.com ", "a@b.co"])
+    @Test(arguments: ["casey.morgan@example.com", "  Casey@example.com ", "a@example.com"])
     func anEmailAddressIsAnEmail(_ address: String) {
         #expect(InviteAddressKind(address: address) == .email)
     }
@@ -13,7 +13,7 @@ struct InviteRouteTests {
         #expect(InviteAddressKind(address: address) == .phone)
     }
 
-    @Test(arguments: ["", "  ", "casey", "casey@", "@icloud.com", "casey@icloud", "555", "12-34"])
+    @Test(arguments: ["", "  ", "casey", "casey@", "@example.com", "casey@icloud", "555", "12-34"])
     func anythingElseIsNeitherYet(_ address: String) {
         #expect(InviteAddressKind(address: address) == nil)
     }
@@ -45,8 +45,8 @@ struct InviteRouteTests {
     }
 
     @Test(arguments: [
-        ("  Casey@iCloud.com ", "Casey@iCloud.com"),
-        ("casey.morgan@icloud.com", "casey.morgan@icloud.com"),
+        ("  Casey@example.com ", "Casey@example.com"),
+        ("casey.morgan@example.com", "casey.morgan@example.com"),
     ])
     func anEmailIsLookedUpAsWrittenOnceTrimmed(address: String, key: String) {
         #expect(InviteAddressKind.email.lookupKey(for: address) == key)

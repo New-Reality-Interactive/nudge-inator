@@ -22,7 +22,7 @@ struct ConnectionChoicesTests {
         await alex.launch()
         await riley.launch()
         alex.adapter.inviteAnswer = .sent
-        guard case .invited(let invited) = try await alex.sharing.invite(to: InvitedPerson(name: "Riley Park", address: "riley.park@icloud.com"), via: .copyLink) else { throw InviteNotSent() }
+        guard case .invited(let invited) = try await alex.sharing.invite(to: InvitedPerson(name: "Riley Park", address: "riley.park@example.com"), via: .copyLink) else { throw InviteNotSent() }
         network.share(invited.id, from: alex.adapter, senderName: "Alex Morgan", with: [riley.adapter])
         network.tapInvite(invited.id, on: riley.adapter)
         await network.settle()

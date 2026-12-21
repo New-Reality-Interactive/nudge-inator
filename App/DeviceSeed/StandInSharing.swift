@@ -86,14 +86,14 @@ enum StandInSharing {
         return model
     }
 
-    /// The mockup's people: Riley connected (at riley.park@icloud.com), Jordan invited today and
+    /// The mockup's people: Riley connected (at riley.park@example.com), Jordan invited today and
     /// Priya 3 days ago.
     private static func seeded(now: Date) -> SharingData {
         SharingData(connections: [
             // With an address, so a check can invite it under another name and see "Already Connected".
             // The connection `NUDGE_SEED=received`'s reminders came through (ticket 197).
-            SharingConnection(id: SeedSet.standInConnectionID, name: "Riley Park", state: .connected, address: "riley.park@icloud.com", connectedAt: now.addingTimeInterval(-44 * 24 * 60 * 60)),
-            SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan.lee@icloud.com", invitedAt: now.addingTimeInterval(-20 * 60)),
+            SharingConnection(id: SeedSet.standInConnectionID, name: "Riley Park", state: .connected, address: "riley.park@example.com", connectedAt: now.addingTimeInterval(-44 * 24 * 60 * 60)),
+            SharingConnection(id: UUID(), name: "Jordan Lee", state: .invited, address: "jordan.lee@example.com", invitedAt: now.addingTimeInterval(-20 * 60)),
             SharingConnection(id: UUID(), name: "Priya Shah", state: .invited, address: "+1 (555) 010-4477", invitedAt: now.addingTimeInterval(-3 * 24 * 60 * 60)),
         ], activity: activity(now: now))
     }
@@ -120,7 +120,7 @@ enum StandInSharing {
     /// Invite he sent. Without Pro, Send To shows both with the Pro badge.
     private static func freeSeeded(now: Date) -> SharingData {
         let day: TimeInterval = 24 * 60 * 60
-        let maya = SharingConnection(id: UUID(), name: "Maya Torres", state: .connected, address: "maya.torres@icloud.com", invitedAt: now.addingTimeInterval(-13 * day), connectedAt: now.addingTimeInterval(-12 * day))
+        let maya = SharingConnection(id: UUID(), name: "Maya Torres", state: .connected, address: "maya.torres@example.com", invitedAt: now.addingTimeInterval(-13 * day), connectedAt: now.addingTimeInterval(-12 * day))
         let sam = SharingConnection(id: UUID(), name: "Sam Okafor", state: .connected, connectedAt: now.addingTimeInterval(-5 * day))
         let bins = Reminder(title: "Take the bins out", dueTime: now.addingTimeInterval(2 * day), strength: .gentle, createdAt: now.addingTimeInterval(-day))
         return SharingData(

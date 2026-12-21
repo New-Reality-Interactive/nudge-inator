@@ -14,7 +14,7 @@ struct ConnectionsListTests {
     }()
 
     func invite(_ name: String, sentAt: Date) -> SharingConnection {
-        SharingConnection(id: UUID(), name: name, state: .invited, address: "\(name)@icloud.com", invitedAt: sentAt)
+        SharingConnection(id: UUID(), name: name, state: .invited, address: "\(name)@example.com", invitedAt: sentAt)
     }
 
     @Test func noConnectionsAndNoInvitesIsTheEmptyState() {
