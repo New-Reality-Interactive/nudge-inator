@@ -23,7 +23,7 @@ The developer decided this on 2026-11-20. On 2026-11-27 they moved the App Store
 ## Pro
 
 - **Sending** reminders and Invites, and changing a reminder already sent: the sender pays. Receiving stays free so every Pro sender brings in free recipients who install the app.
-- Siri and Shortcuts (1.8.0), Apple Watch (1.9.0) and accent color (1.10.0).
+- Apple Watch (1.8.0), Siri and Shortcuts (1.9.0) and accent color (1.10.0).
 
 Sending is gated from 1.7.0; before it, sharing shipped ungated in TestFlight builds only. Every later Pro feature ships gated from its first version: its spec says `Tier: Pro`, and its gate ticket sits in its own milestone.
 
