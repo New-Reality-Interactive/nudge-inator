@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The website screenshots for a release (docs/agents/release.md, Website screenshots): the app page's
 # carousel slides, taken from one person's day by the screenshots harness's `testSiteShots`
-# (scripts/screenshots/), on the iOS 27.2 simulator in portrait, at 8:20 AM with the status bar
+# (scripts/screenshots/), on the iPhone 15 simulator with iOS 27.3 in portrait, at 8:20 AM with the status bar
 # overridden, then resized to 600 x 1302 and copied to <site repo>/shots/<version>/ as
 # carousel-<n>-<name>.png, and each tutorial page as tutorial-<slug>-<page>.png. It touches nothing else
 # in the site repository.
@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 version="${1:?usage: scripts/site-shots.sh <version>, such as 1.4.0}"
 site="${SITE_REPO:-/Users/bpm/Work/repositories/new-reality-interactive/nudge-inator}"
-simulator="iPhone 15 - iOS 27.2"
+simulator="iPhone 15 - iOS 27.3"
 [ -d "$site/shots" ] || { echo "FAIL: no $site/shots"; exit 1; }
 out="docs/screenshots/site-$version"
 source scripts/screenshots-simulator.sh

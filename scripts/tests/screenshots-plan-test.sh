@@ -5,8 +5,8 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 source scripts/screenshots-plan.sh
 
-pro="iPhone 15 Pro - iOS 26.5"
-plain="iPhone 15 - iOS 27.2"
+pro="iPhone 15 - iOS 26.5"
+plain="iPhone 18 Pro Max - iOS 27.3"
 unused="a default no plan asks for" # the default variants, where a plan replaces them
 failures=0
 

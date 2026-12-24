@@ -6,11 +6,13 @@ Reference moved out of `AGENTS.md`. The rules that change behaviour stay in `AGE
 
 Since the pace enhancement's ticket 01 (2026-10-21) the development Mac is an Apple M5 (macOS 26.6) with **Xcode 27.1** (27A9275), the iOS 27.1 SDK and Swift 6.4.
 
-The matrix's simulators were created by hand on that Mac, which is why `scripts/test.sh` picks them by name. The Mac also has `iPhone 15 - iOS 26.1` and `iPhone Duo - iOS 27.1` simulators, left out of the matrix for now (run them with `SIMULATORS`). With 26.1 dropped, nothing runs automatically at the minimum, so a change that leans on an API newer than 26.1 is worth a run there.
+The matrix's simulators were created by hand on that Mac, which is why `scripts/test.sh` picks them by name. The Mac was reinstalled by 2026-12-24 and now has Xcode 27.3 and no iOS 26.1 simulator; one can be created and run with `SIMULATORS`. With 26.1 dropped, nothing runs automatically at the minimum, so a change that leans on an API newer than 26.1 is worth a run there.
+
+Since 2026-12-24 the matrix is `iPhone 15 - iOS 26.5` and `iPhone 18 Pro Max - iOS 27.3` (the developer's choice; the 18 Pro Max one is paired with an `Apple Watch Series 12 (46mm)` simulator). The App Store and website screenshot scripts use `iPhone 15 - iOS 27.3`, for its screen size.
 
 ### Test iPhones
 
-An iPhone 15 on iOS 27.2.1 (updated from 27.0.1 on 2026-11-09; "Brian's iPhone" in `xcrun devicectl list devices`). It is the only one, which is why the iOS 26 path behind `if #available` is covered only by the tests `scripts/test.sh` runs on the iOS 26.5 simulator. Since the developer retired the simulator screenshot runs (2026-11-09), nothing looks at that path on screen: a known gap, accepted. If a phone on iOS 26.x arrives, record it here and change that rule.
+An iPhone 15 on iOS 27.3.1 (updated from 27.2.1 by 2026-12-24; "Brian's iPhone" in `xcrun devicectl list devices`). It is the only one, which is why the iOS 26 path behind `if #available` is covered only by the tests `scripts/test.sh` runs on the iOS 26.5 simulator. Since the developer retired the simulator screenshot runs (2026-11-09), nothing looks at that path on screen: a known gap, accepted. If a phone on iOS 26.x arrives, record it here and change that rule.
 
 The iPhone is the developer's personal phone, signed in to their own Apple Account: only Nudge-inator's data on it is disposable. A check that needs an iCloud sign-out, a sign-in or another account-level change runs on the iPad instead: an iPad (10th generation) on iPadOS 27.2.1 ("Brian's iPad"), signed in to the developer's own Apple Account (confirmed 2026-12-01), which they can swap for any account a check needs, with Developer Mode on and registered in the developer account (2026-11-13, #216). The iPhone-only app runs there in compatibility mode. Its first build needs `-allowProvisioningDeviceRegistration` beside `-allowProvisioningUpdates` to register a new device. The one sign-in the iPhone takes is a Sandbox Apple Account under Settings › Developer, which leaves their own account signed in (Sandbox purchases, below; the developer's decision, 2026-11-30, #482).
 
