@@ -19,7 +19,7 @@ Tests the `NudgeEngine` package on macOS, then builds the app once with `build-f
 
 CI (`.github/workflows/checks.yml`) runs `SIMULATORS= scripts/test.sh`: with `SIMULATORS` set but empty, only the steps that need no simulator run (the engine, its imports, the color sets, the screenshot plan, and a build of the app for the generic simulator destination that checks the String Catalogs), since GitHub's runners don't have the named simulators. CI only checks the catalogs and fails on one that is out of date: it never changes a file. The full suite is a local run.
 
-The simulators are chosen by their exact names: `SIMULATORS`, separated by `;` (for example `SIMULATORS="iPhone 15 - iOS 26.1" scripts/test.sh`). The script fails with a hint if one is missing. Create one with `xcrun simctl create "iPhone 15 Pro - iOS 26.5" "iPhone 15 Pro" com.apple.CoreSimulator.SimRuntime.iOS-26-5`, after installing its runtime with `xcodebuild -downloadPlatform iOS -buildVersion 26.5` or in Xcode > Settings > Components.
+The simulators are chosen by their exact names: `SIMULATORS`, separated by `;` (for example `SIMULATORS="iPhone 15 - iOS 26.1" scripts/test.sh`). The script fails with a hint if one is missing. Create one with `xcrun simctl create "iPhone 15 - iOS 26.5" "iPhone 15" com.apple.CoreSimulator.SimRuntime.iOS-26-5`, after installing its runtime with `xcodebuild -downloadPlatform iOS -buildVersion 26.5` or in Xcode > Settings > Components.
 
 ## VS Code
 

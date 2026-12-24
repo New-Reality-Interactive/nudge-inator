@@ -2,7 +2,7 @@
 # Runs every test: the NudgeEngine package, then the app tests on EACH simulator in the test
 # matrix (one per iOS version, named for it). Also builds the widget extension (it is a dependency
 # of the app scheme).
-# Env: SIMULATORS (simulator names separated by ";", default the iOS 26.5 and 27.2 ones below).
+# Env: SIMULATORS (simulator names separated by ";", default the iOS 26.5 and 27.3 ones below).
 # SIMULATORS= (set but empty) runs only the steps that need no simulator, as CI does.
 # ONLY=<Target>/<Suite>/<test> runs one test alone, for the red-green loop (below).
 # The String Catalogs (#350): a local run brings them up to date from the app build and names each one it
@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 source scripts/metrics.sh
 run_began="$(date +%s)"
 
-SIMULATORS="${SIMULATORS-iPhone 15 Pro - iOS 26.5;iPhone 15 - iOS 27.2}"
+SIMULATORS="${SIMULATORS-iPhone 15 - iOS 26.5;iPhone 18 Pro Max - iOS 27.3}"
 IFS=';' read -r -a simulators <<< "$SIMULATORS"
 failed=()
 

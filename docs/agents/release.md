@@ -39,7 +39,7 @@ When every other ticket of a feature is resolved and merged into its release bra
 
 1. **Release PR**, from `release/<version>` into `main`. The commits below are made on the release branch, and the PR's body lists the version's tickets as `Closes #<n>` lines, which close any ticket not already closed by hand. A ticket that needs the released build (above) gets no such line, and the body puts no closing keyword before its number. The agent opens one that:
    - adds the version mockup, `docs/mockups/<version>/` (such as `1.2.0`): copied from the latest version mockup, as the template's README says, drawing the app as built at that version with working mockup controls. Then the **drift check** (the developer's decision, 2026-11-17: the hand-drawn mockup had drifted from the app):
-     1. Run `scripts/screenshots.sh` once for the release, portrait, on the iOS 27.2 simulator (`device-testing.md`, Simulator screenshots).
+     1. Run `scripts/screenshots.sh` once for the release, portrait, on the iOS 27.3 simulator (`device-testing.md`, Simulator screenshots).
      2. Make a side-by-side contact sheet of each app screen and the mockup's matching screen (`scripts/contact-sheet.sh`, `scripts/mockup-shots.py`).
      3. List every divergence. Fix the HTML where the mockup is wrong. Where the app is wrong, write the developer a ticket; don't copy the bug into the mockup.
      4. Commit a small set of compressed as-built screenshots in the version mockup's folder, as reference; the HTML stays the design source for the next feature's change mockups.

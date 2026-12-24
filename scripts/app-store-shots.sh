@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The App Store screenshots for a release (#534): the product page's iPhone set, taken by the
 # screenshots harness's `testAppStoreShots` (scripts/screenshots/) from the same day as the website
-# screenshots (scripts/site-shots.sh), on the iPhone 15 simulator with iOS 27.2 in portrait, at
+# screenshots (scripts/site-shots.sh), on the iPhone 15 simulator with iOS 27.3 in portrait, at
 # 8:20 AM with the status bar overridden. The iPhone 15's screen is 1179 x 2556, one of the sizes
 # App Store Connect requires (iPhone with Dynamic Island, medium display), but XCTest saves it one
 # pixel narrower, so each image is scaled to that size; the script then checks each one's size and
@@ -12,7 +12,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 version="${1:?usage: scripts/app-store-shots.sh <version>, such as 1.7.0}"
-simulator="iPhone 15 - iOS 27.2"
+simulator="iPhone 15 - iOS 27.3"
 width=1179
 height=2556
 raw="docs/screenshots/app-store-$version-raw"
